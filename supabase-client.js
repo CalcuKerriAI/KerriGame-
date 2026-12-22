@@ -200,7 +200,7 @@ export async function joinGameRoom(roomCode) {
   if (!user) throw new Error("Сначала войдите в аккаунт.");
   return unwrap(supabase.from("game_rooms").update({
     guest_uid: user.id, status: "playing"
-  }).eq("room_code", roomCode).is("guest_uid", null).eq("status", "waiting").select("*").single());
+  }).eq("room_code", roomCode).neq("host_uid", user.id).is("guest_uid", null).eq("status", "waiting").select("*").single());
 }
 
 export async function updateGameRoom(roomCode, patch) {
