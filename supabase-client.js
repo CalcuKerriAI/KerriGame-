@@ -260,3 +260,53 @@ export async function leaveGameRoom(roomCode) {
   }
   throw new Error("Вы не участник этой комнаты.");
 }
+
+// ---- Supabase Auth for KRP login IDs ----
+export async function registerWithLogin({ loginId, password, displayName, username, bio = "", publicKey = null }) {
+  const email = loginIdToEmail(loginId);
+  if (String(password || "").length < 10) throw new Error("Пароль должен содержать минимум 10 символов.");
+  const cleanName = String(displayName || "").trim();
+  const cleanUsername = normalizeUsername(username);
+  if (cleanName.length < 2 || cleanName.length > 24) throw new Error("Никнейм должен содержать 2–24 символа.");
+  if (!/^[\\p{L}\\p{N}_]{3,20}$/u.test(cleanUsername)) throw new Error("Юзернейм: 3–20 букв, цифр или _.");
+  const { data, error } = await supabase.auth.signUp({ email, password });
+  if (error) throw error;
+  if (!data.user) throw new Error("Supabase не вернул пользователя после регистрации.");
+  if (!data.session) throw new Error("Регистрация создана, но вход не выполнен. Проверьте настройку подтверждения email в Supabase.");
+  const row = {
+    id: data.user.id,
+    login_id: String(loginId).toUpperCase(),
+    display_name: cleanName,
+    username: cleanUsername,
+    bio: String(bio).slice(0, 160),
+    public_key: publicKey
+  };
+  try {
+    await unwrap(supabase.from("profiles").insert(row));
+  } catch (profileError) {
+    await supabase.auth.signOut();
+    throw profileError;
+  }
+  return { user: data.user, profile: await readProfile(data.user.id) };
+}
+
+export async function signInWithLogin(loginId, password) {
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: loginIdToEmail(loginId),
+    password
+  });
+  if (error) throw error;
+  return { user: data.user, profile: await readProfile(data.user.id) };
+}
+
+export async function signOutAccount() {
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
+}
+
+export function onAccountChange(callback) {
+  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    callback(session?.user || null);
+  });
+  return () => data.subscription.unsubscribe();
+}
