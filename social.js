@@ -28,7 +28,7 @@ function setup(){
  const root=document.createElement("div");root.id="socialRoot";root.innerHTML=
  '<div class="social-overlay" id="accountModal" aria-hidden="true"><section class="social-sheet"><div class="soc-head"><div><div class="soc-title">Аккаунт</div><div class="soc-sub" id="accountSub">Вход и регистрация</div></div><button class="soc-close" data-close="accountModal">×</button></div><div id="accountBody"></div></section></div>'+
  '<div class="social-overlay" id="chatsModal" aria-hidden="true"><section class="social-sheet"><div class="soc-head"><div><div class="soc-title">Чаты</div><div class="soc-sub">Личные переписки</div></div><button class="soc-close" data-close="chatsModal">×</button></div><div id="chatsBody"></div></section></div>'+
- '<div class="social-context" id="messageContext"><div class="soc-context-card" id="contextCard"></div></div>'+
+ '<div class="soc-context" id="messageContext"><div class="soc-context-card" id="contextCard"></div></div>'+
  '<div class="social-overlay" id="inviteModal" aria-hidden="true"><section class="social-sheet"><div class="soc-head"><div class="soc-title">Пригласить в игру</div><button class="soc-close" data-close="inviteModal">×</button></div><div id="inviteBody"></div></section></div>'+
  '<input hidden id="avatarPicker" type="file" accept="image/*"><input hidden id="mediaPicker" type="file" accept="image/*,video/*">';
  document.body.append(root);
