@@ -344,3 +344,25 @@ export async function subscribeRoomPresence(roomCode, role, callback) {
   });
   return () => { supabase.removeChannel(channel); };
 }
+
+
+// Password-derived, per-user encrypted ECDH private-key backup.
+// The plaintext private key and the wrapping key never leave the browser.
+export async function savePrivateKeyBackup({ encryptedPrivateKey, salt, iv }) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.from("user_key_backups").upsert({
+    user_id: user.id,
+    encrypted_private_key: encryptedPrivateKey,
+    salt,
+    iv,
+    updated_at: new Date().toISOString()
+  }, { onConflict: "user_id" }));
+}
+
+export async function readPrivateKeyBackup() {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.from("user_key_backups").select("encrypted_private_key,salt,iv")
+    .eq("user_id", user.id).maybeSingle());
+}
