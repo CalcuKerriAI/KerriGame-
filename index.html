@@ -91,16 +91,19 @@ c.on('error',e=>toast(peerError(e)));
 }
 $('createBtn').onclick=()=>{
 if(!window.Peer){toast('Не загрузился модуль связи. Обновите страницу.');return}
-$('createBtn').disabled=true;$('createBtn').textContent='Создаём комнату…';
-let attempts=0;
+$('createBtn').disabled=true;$('createBtn').textContent='Подключаем сервер…';
+let attempts=0,finished=false,timer;
+const failCreate=message=>{if(finished)return;finished=true;clearTimeout(timer);toast(message);if(peer&&!peer.destroyed)peer.destroy();$('createBtn').disabled=false;$('createBtn').textContent='Создать игру'};
 const createShortRoom=()=>{
+  clearTimeout(timer);
   room=Array.from({length:6},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
   peer=makePeer(room);
-  peer.on('open',id=>{room=id;host=true;connected=false;showGame();$('status').textContent='Отправьте короткий код другу и дождитесь подключения';$('rematchBtn').disabled=true});
+  timer=setTimeout(()=>failCreate('Сервер комнат не ответил за 12 секунд. Проверьте WebSocket в браузере или сети.'),12000);
+  peer.on('open',id=>{if(finished)return;finished=true;clearTimeout(timer);room=id;host=true;connected=false;showGame();$('status').textContent='Отправьте короткий код другу и дождитесь подключения';$('rematchBtn').disabled=true});
   peer.on('connection',c=>{if(conn){c.close();return}wire(c,true)});
   peer.on('error',e=>{
     if(e&&e.type==='unavailable-id'&&attempts<5){attempts++;peer.destroy();createShortRoom();return}
-    toast(peerError(e));$('createBtn').disabled=false;$('createBtn').textContent='Создать игру';console.error('PeerJS create error:',e)
+    failCreate(peerError(e)+' [WebSocket: '+(e&&e.message?e.message:'без деталей')+']');console.error('PeerJS create error:',e)
   });
 };
 createShortRoom();
@@ -109,9 +112,12 @@ $('showJoinBtn').onclick=()=>{$('joinBox').classList.toggle('show');$('roomInput
 $('pasteBtn').onclick=async()=>{try{if(!navigator.clipboard||!navigator.clipboard.readText)throw new Error('clipboard unavailable');const value=(await navigator.clipboard.readText()).trim();if(!value){toast('Буфер обмена пуст');return}$('roomInput').value=value;$('roomInput').focus();$('roomInput').scrollLeft=$('roomInput').scrollWidth;toast('Код вставлен')}catch(e){toast('Разрешите доступ к буферу или вставьте код вручную');$('roomInput').focus()}};
 $('joinBtn').onclick=()=>{
 const id=$('roomInput').value.trim().toUpperCase();if(!id){toast('Введите код комнаты');return}if(id.length!==6){toast('Код комнаты должен содержать 6 символов');return}if(!window.Peer){toast('Не загрузился модуль связи');return}
-$('joinBtn').disabled=true;$('joinBtn').textContent='Подключаемся…';peer=makePeer();
-peer.on('open',()=>{room=id;host=false;wire(peer.connect(id,{reliable:true}))});
-peer.on('error',e=>{toast(peerError(e));$('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру';console.error('PeerJS join error:',e)});
+$('joinBtn').disabled=true;$('joinBtn').textContent='Подключаем сервер…';let finished=false,timer;
+const failJoin=message=>{if(finished)return;finished=true;clearTimeout(timer);toast(message);if(peer&&!peer.destroyed)peer.destroy();$('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру'};
+peer=makePeer();
+timer=setTimeout(()=>failJoin('Сервер комнат не ответил за 12 секунд. Проверьте WebSocket в браузере или сети.'),12000);
+peer.on('open',()=>{if(finished)return;clearTimeout(timer);room=id;host=false;conn=peer.connect(id,{reliable:true});timer=setTimeout(()=>failJoin('Комната не ответила за 12 секунд. Проверьте код и соединение.'),12000);conn.on('open',()=>{if(finished)return;finished=true;clearTimeout(timer);wire(conn,false)});conn.on('error',e=>failJoin(peerError(e)));});
+peer.on('error',e=>{failJoin(peerError(e)+' [WebSocket: '+(e&&e.message?e.message:'без деталей')+']');console.error('PeerJS join error:',e)});
 };
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(room);toast('Код скопирован')}catch(e){toast('Код комнаты: '+room)}};
 $('rematchBtn').onclick=()=>{reset();send({type:'rematch'})};
