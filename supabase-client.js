@@ -268,7 +268,7 @@ export async function registerWithLogin({ loginId, password, displayName, userna
   const cleanName = String(displayName || "").trim();
   const cleanUsername = normalizeUsername(username);
   if (cleanName.length < 2 || cleanName.length > 24) throw new Error("Никнейм должен содержать 2–24 символа.");
-  if (!/^[\\p{L}\\p{N}_]{3,20}$/u.test(cleanUsername)) throw new Error("Юзернейм: 3–20 букв, цифр или _.");
+  if (!/^[\p{L}\p{N}_]{3,20}$/u.test(cleanUsername)) throw new Error("Юзернейм: 3–20 букв, цифр или _.");
   const { data, error } = await supabase.auth.signUp({ email, password });
   if (error) throw error;
   if (!data.user) throw new Error("Supabase не вернул пользователя после регистрации.");
