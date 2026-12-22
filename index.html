@@ -107,7 +107,7 @@ const db = getDatabase(app);
 const $=id=>document.getElementById(id);
 let roomRef=null,roomUnsub=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false;
 const motionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let snowFrame=0,snowParticles=[],snowCtx=null,snowOn=localStorage.getItem('kerri-snow')==='1',textOn=localStorage.getItem('kerri-text')!=='0',kineticTimer=0;
+let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',textOn=localStorage.getItem('kerri-text')!=='0',kineticTimer=0;
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
 function setToggle(el,on){el.setAttribute('aria-checked',String(!!on))}
@@ -130,7 +130,9 @@ function setupKinetic(){
  return()=>{stopped=true;clearTimeout(kineticTimer)};
 }
 function initSnow(){
- const canvas=$('snowCanvas'),ctx=canvas.getContext('2d',{alpha:true});snowCtx=ctx;
+ const canvas=$('snowCanvas');
+ if(snowSync){snowSync();return}
+ const ctx=canvas.getContext('2d',{alpha:true});snowCtx=ctx;
  const resize=()=>{const dpr=Math.min(window.devicePixelRatio||1,1.5);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)};
  resize();window.addEventListener('resize',resize,{passive:true});
  const count=innerWidth<600?34:58;
@@ -139,10 +141,10 @@ function initSnow(){
   for(const p of snowParticles){p.phase+=.008;p.y+=p.v;p.x+=p.drift+Math.sin(p.phase)*.18;if(p.y>innerHeight+5){p.y=-5;p.x=Math.random()*innerWidth}if(p.x<-5)p.x=innerWidth+5;if(p.x>innerWidth+5)p.x=-5;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,'+p.alpha+')';ctx.fill()}
   snowFrame=requestAnimationFrame(draw);
  };
- const sync=()=>{canvas.classList.toggle('active',snowOn);if(snowOn&&!document.hidden&&!snowFrame)snowFrame=requestAnimationFrame(draw);else if(!snowOn&&snowFrame){cancelAnimationFrame(snowFrame);snowFrame=0;ctx.clearRect(0,0,innerWidth,innerHeight)}};
- document.addEventListener('visibilitychange',sync);sync();
+ snowSync=()=>{canvas.classList.toggle('active',snowOn);if(snowOn&&!document.hidden&&!snowFrame)snowFrame=requestAnimationFrame(draw);else if(!snowOn&&snowFrame){cancelAnimationFrame(snowFrame);snowFrame=0;ctx.clearRect(0,0,innerWidth,innerHeight)}};
+ document.addEventListener('visibilitychange',snowSync);snowSync();
 }
-function updateSnow(on){snowOn=on;localStorage.setItem('kerri-snow',on?'1':'0');setToggle($('snowToggle'),on);initSnow();}
+function updateSnow(on){snowOn=on;localStorage.setItem('kerri-snow',on?'1':'0');setToggle($('snowToggle'),on);if(snowSync)snowSync();else initSnow();}
 function updateText(on){textOn=on;localStorage.setItem('kerri-text',on?'1':'0');setToggle($('textToggle'),on);clearTimeout(kineticTimer);if(on&&motionOK)setupKinetic();else $('kineticLine').textContent='Ваш ход.';}
 $('settingsOpen').addEventListener('click',openSettings);$('settingsClose').addEventListener('click',closeSettings);
 $('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))closeSettings()});
