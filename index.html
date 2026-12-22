@@ -198,7 +198,7 @@ import * as SB from "./supabase-client.js?v=20261222-supabase1";
 
 (()=>{
 const $=id=>document.getElementById(id);
-let roomRef=null,roomUnsub=null,presenceUnsub=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false,movePending=false,roomGeneration=0;
+let roomRef=null,roomUnsub=null,presenceUnsub=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false,movePending=false,roomGeneration=0,guestGraceTimer=0;
 const motionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',sakuraFrame=0,sakuraParticles=[],sakuraSync=null,sakuraOn=localStorage.getItem('kerri-sakura')==='1',kineticTimer=0;
 if(snowOn&&sakuraOn){sakuraOn=false;localStorage.setItem('kerri-sakura','0')}
@@ -391,7 +391,7 @@ function render(){
 }
 function listenRoom(){
  if(roomUnsub)roomUnsub();if(presenceUnsub)presenceUnsub();
- const refresh=async row=>{try{const d=row||await SB.readGameRoom(room);if(!d){if(!leaving)toast("Комната закрыта");return}board=Array.isArray(d.board)&&d.board.length===9?d.board:Array(9).fill("");turn=d.turn==="O"?"O":"X";connected=host?!!window.__kerriPresence?.guestConnected:!!window.__kerriPresence?.hostConnected;render()}catch(e){if(!leaving)toast("Ошибка комнаты: "+SB.supabaseError(e))}};
+ const refresh=async row=>{try{const d=row||await SB.readGameRoom(room);if(!d){if(!leaving)toast("Комната закрыта");return}board=Array.isArray(d.board)&&d.board.length===9?d.board:Array(9).fill("");turn=d.turn==="O"?"O":"X";const presence=window.__kerriPresence||{hostConnected:false,guestConnected:false};connected=host?!!presence.guestConnected:!!presence.hostConnected;if(host&&d.guest_uid&&!presence.guestConnected){clearTimeout(guestGraceTimer);guestGraceTimer=setTimeout(async()=>{try{const latest=await SB.readGameRoom(room);if(latest?.guest_uid&&!window.__kerriPresence?.guestConnected)await SB.releaseGuestSlot(room)}catch(e){console.warn("Guest slot cleanup:",e)}},12000)}else if(presence.guestConnected)clearTimeout(guestGraceTimer);render()}catch(e){if(!leaving)toast("Ошибка комнаты: "+SB.supabaseError(e))}};
  window.__kerriPresence={hostConnected:false,guestConnected:false};
  roomUnsub=SB.subscribeToTable("game_rooms","room_code=eq."+room,p=>{if(p.eventType==="DELETE"){if(!leaving)toast("Комната закрыта");return}refresh(p.new)});
  SB.subscribeRoomPresence(room,host?"host":"guest",presence=>{window.__kerriPresence=presence;refresh()}).then(unsub=>{presenceUnsub=unsub;if(leaving&&presenceUnsub){presenceUnsub();presenceUnsub=null}}).catch(e=>toast(SB.supabaseError(e)));
@@ -433,7 +433,7 @@ $('joinBtn').onclick=joinRoom;
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(room);toast('Код скопирован')}catch(e){toast('Код комнаты: '+room)}};$('waitingCopy').onclick=async()=>{try{await navigator.clipboard.writeText(room);toast('Код скопирован')}catch(e){toast('Код комнаты: '+room)}};$('waitingExit').onclick=()=>$('leaveBtn').click();
 $('rematchBtn').onclick=reset;
 $('leaveBtn').onclick=async()=>{
- if(leaving)return;leaving=true;roomGeneration++;
+ if(leaving)return;leaving=true;clearTimeout(guestGraceTimer);roomGeneration++;
  const oldRoom=room,oldHost=host,oldUnsub=roomUnsub,oldPresence=presenceUnsub;
  roomUnsub=null;presenceUnsub=null;if(oldUnsub)oldUnsub();if(oldPresence)oldPresence();
  roomRef=null;connected=false;host=false;room='';board=Array(9).fill('');turn='X';renderedMarks=Array(9).fill(null);renderedWin='';
