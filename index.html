@@ -250,41 +250,16 @@ function openSettings(){$('settingsModal').classList.add('open');$('settingsModa
 function closeSettings(){$('settingsModal').classList.remove('open');$('settingsModal').setAttribute('aria-hidden','true')}
 function setupKinetic(){
  const line=$('kineticLine');if(!line)return;
- const phrases=[['Играй','вместе','с','друзьями'],['Создай','комнату','и','побеждай'],['Твой','ход','твоя','победа']];
- let phraseIndex=0,stopped=false,timer=0,animations=[];
- line.style.display='flex';line.style.alignItems='center';line.style.justifyContent='center';
- line.style.gap='.2em';line.style.whiteSpace='nowrap';line.style.padding='0 4px';
- const pause=ms=>new Promise(resolve=>{timer=setTimeout(resolve,ms)});
- const run=async()=>{
-  while(!stopped){
-   const words=phrases[phraseIndex++%phrases.length];
-   line.replaceChildren();animations=[];
-   const placed=words.map(word=>{const el=document.createElement('span');el.className='kinetic-word';el.textContent=word;el.style.opacity='0';el.style.filter='blur(3px)';line.appendChild(el);return el});
-   line.style.fontSize='clamp(17px,6vw,29px)';
-   const available=Math.max(120,line.clientWidth-26);
-   const gap=parseFloat(getComputedStyle(line).gap)||0;
-   const width=placed.reduce((sum,el)=>sum+el.getBoundingClientRect().width,0)+gap*(placed.length-1);
-   if(width>available)line.style.fontSize=Math.max(15,parseFloat(getComputedStyle(line).fontSize)*available/width)+'px';
-   await new Promise(resolve=>requestAnimationFrame(resolve));
-   const entrances=placed.map((el,i)=>el.animate([
-    {opacity:0,filter:'blur(3px)',transform:'translate3d(22px,0,0)'},
-    {opacity:1,filter:'blur(0)',transform:'translate3d(0,0,0)'}
-   ],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)',delay:i*145,fill:'forwards'}));
-   animations=entrances;
-   await Promise.all(entrances.map(a=>a.finished.catch(()=>{})));
-   if(stopped)return;
-   await pause(1050);
-   if(stopped)return;
-   const exits=placed.map((el,i)=>el.animate([
-    {opacity:1,filter:'blur(0)',transform:'translate3d(0,0,0)'},
-    {opacity:0,filter:'blur(2px)',transform:'translate3d(-12px,0,0)'}
-   ],{duration:230,easing:'ease-in',delay:i*35,fill:'forwards'}));
-   animations=exits;await Promise.all(exits.map(a=>a.finished.catch(()=>{})));
-   await pause(240);
-  }
- };
- run();
- return()=>{stopped=true;clearTimeout(timer);animations.forEach(a=>a.cancel());line.replaceChildren()};
+ line.replaceChildren();
+ line.textContent='Играй вместе с друзьями';
+ line.style.display='flex';
+ line.style.alignItems='center';
+ line.style.justifyContent='center';
+ line.style.gap='.2em';
+ line.style.whiteSpace='nowrap';
+ line.style.padding='0 4px';
+ line.style.fontSize='clamp(17px,6vw,29px)';
+ return()=>{};
 }
 function initSnow(){
  const canvas=$('snowCanvas');
