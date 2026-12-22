@@ -38,7 +38,7 @@ export function supabaseError(error) {
   if (!error) return "Неизвестная ошибка.";
   const message = String(error.message || "");
   if (/Invalid login credentials/i.test(message)) return "Неверный логин или пароль.";
-  if (/User already registered/i.test(message)) return "Этот логин уже зарегистрирован.";
+  if (/User already registered|already been registered|email.*already.*(registered|exists)|already exists/i.test(message)) return "Этот логин уже существует. Переключитесь на «Вход» или проверьте сохранённый логин KRP.";
   if (/duplicate key|unique constraint/i.test(message)) return "Этот юзернейм уже занят.";
   if (/Email not confirmed/i.test(message)) return "Подтвердите почту в настройках аккаунта.";
   if (/network|fetch failed|Failed to fetch/i.test(message)) return "Нет соединения. Проверьте интернет.";
@@ -193,11 +193,11 @@ export async function uploadAvatarFile(file) {
   if (!file || !file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
     throw new Error("Аватар должен быть изображением до 5 МБ.");
   }
-  const path = user.id + "/avatar-" + Date.now();
+  const path = user.id + "/avatar";
   await unwrap(supabase.storage.from("avatars").upload(path, file, { contentType: file.type, upsert: true }));
   const { data } = supabase.storage.from("avatars").getPublicUrl(path);
   await updateOwnProfile({ avatarUrl: data.publicUrl });
-  return data.publicUrl;
+  return data.publicUrl + "?v=" + Date.now();
 }
 
 export async function createGameRoom(roomCode, board = ["","","","","","","","",""]) {
@@ -282,27 +282,25 @@ export async function registerWithLogin({ loginId, password, displayName, userna
   const cleanUsername = normalizeUsername(username);
   if (cleanName.length < 2 || cleanName.length > 24) throw new Error("Никнейм должен содержать 2–24 символа.");
   if (!/^[\p{L}\p{N}_]{3,20}$/u.test(cleanUsername)) throw new Error("Юзернейм: 3–20 букв, цифр или _.");
-  const { data, error } = await supabase.auth.signUp({ email, password });
-  if (error) throw error;
-  if (!data.user) throw new Error("Supabase не вернул пользователя после регистрации.");
-  if (!data.session) throw new Error("Регистрация создана, но вход не выполнен. Проверьте настройку подтверждения email в Supabase.");
-  const row = {
-    id: data.user.id,
-    login_id: String(loginId).toUpperCase(),
-    display_name: cleanName,
-    username: cleanUsername,
-    bio: String(bio).slice(0, 160),
-    public_key: publicKey
-  };
-  try {
-    await unwrap(supabase.from("profiles").insert(row));
-  } catch (profileError) {
-    await supabase.auth.signOut();
-    throw profileError;
+  let authUser;
+  const signup = await supabase.auth.signUp({ email, password });
+  if (signup.error) {
+    if (!/already registered|already exists/i.test(String(signup.error.message || ""))) throw signup.error;
+    const recovery = await supabase.auth.signInWithPassword({ email, password });
+    if (recovery.error) throw new Error("Этот логин KRP уже занят. Если вы ранее пытались зарегистрироваться, попробуйте войти с тем же паролем.");
+    authUser = recovery.data.user;
+    const existing = await readProfile(authUser.id);
+    if (existing) throw new Error("Этот логин уже зарегистрирован. Переключитесь на «Вход».");
+  } else {
+    authUser = signup.data.user;
+    if (!authUser) throw new Error("Supabase не вернул пользователя после регистрации.");
+    if (!signup.data.session) throw new Error("Регистрация создана, но вход не выполнен. Проверьте настройку Confirm email в Supabase.");
   }
-  return { user: data.user, profile: await readProfile(data.user.id) };
+  const row = { id: authUser.id, login_id: String(loginId).toUpperCase(), display_name: cleanName, username: cleanUsername, bio: String(bio).slice(0, 160), public_key: publicKey };
+  try { await unwrap(supabase.from("profiles").insert(row)); }
+  catch (profileError) { await supabase.auth.signOut(); throw profileError; }
+  return { user: authUser, profile: await readProfile(authUser.id) };
 }
-
 export async function signInWithLogin(loginId, password) {
   const { data, error } = await supabase.auth.signInWithPassword({
     email: loginIdToEmail(loginId),
