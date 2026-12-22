@@ -53,75 +53,112 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 <div class="footer">KERRIPLAY · PLAY TOGETHER</div>
 </main>
 <div class="toast" id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script>
-(()=> {
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getDatabase, ref, get, set, update, onValue, onDisconnect, runTransaction, remove } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDK82kGlPXzs-wUuiCGZwreILWXhHo248",
+  authDomain: "kerrigame.firebaseapp.com",
+  databaseURL: "https://kerrigame-default-rtdb.firebaseio.com",
+  projectId: "kerrigame",
+  storageBucket: "kerrigame.firebasestorage.app",
+  messagingSenderId: "419227187846",
+  appId: "1:419227187846:web:c00bbf1744d3a7926fef07"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+(()=>{
 const $=id=>document.getElementById(id);
-let peer=null,conn=null,host=false,room='',board=Array(9).fill(''),turn='X',playing=false,ended=false,connected=false,toastTimer;
+let roomRef=null,roomUnsub=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false;
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-function makePeer(id){return new Peer(id||undefined,{debug:2,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}})}
-function peerError(e){const t=e&&e.type;return ({'peer-unavailable':'Комната не найдена или код введён неверно','network':'Не удалось открыть WebSocket сервера комнат (network). Возможна блокировка соединения сетью или DNS','server-error':'Сервер комнат не ответил (server-error)','socket-error':'Не удалось установить связь с сервером','socket-closed':'Соединение с сервером закрыто','browser-incompatible':'Браузер не поддерживает онлайн-соединение','webrtc':'Браузер не смог установить прямое соединение','unavailable-id':'Не удалось создать уникальную комнату','invalid-id':'Код комнаты имеет неверный формат','ssl-unavailable':'Для подключения нужен HTTPS'})[t]||('Ошибка подключения ('+(t||'неизвестно')+'): '+(e&&e.message?e.message:'без подробностей'))}
-function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2100)}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
 function showGame(){ $('lobby').style.display='none';$('game').classList.add('show');$('roomCode').textContent=room;render() }
 function render(){
 const winner=wins.find(line=>board[line[0]]&&board[line[0]]===board[line[1]]&&board[line[1]]===board[line[2]]);
 const draw=!winner&&board.every(Boolean);ended=!!winner||draw;
-$('status').textContent=!connected?'Ожидание второго игрока…':winner?(winner[0]===winner[1]?(winner[0]===(host?'X':'O')?'Вы победили':'Победил друг'):'Игра завершена'):draw?'Ничья':(turn===(host?'X':'O')?'Ваш ход':'Ход друга');
+$('status').textContent=!connected?'Ожидание второго игрока…':winner?(winner[0]===(host?'X':'O')?'Вы победили':'Победил друг'):draw?'Ничья':(turn===(host?'X':'O')?'Ваш ход':'Ход друга');
 $('playerX').classList.toggle('active',connected&&!ended&&turn==='X');$('playerO').classList.toggle('active',connected&&!ended&&turn==='O');
 $('rematchBtn').disabled=!connected||!ended;
 $('board').innerHTML='';
-board.forEach((v,i)=>{const b=document.createElement('button');b.className='cell'+(v?' '+v.toLowerCase():'')+(winner&&winner.includes(i)?' win':'');b.textContent=v==='X'?'×':v==='O'?'○':'';b.disabled=!connected||ended||!!v||turn!==(host?'X':'O');b.addEventListener('click',()=>move(i));$('board').appendChild(b)});
+board.forEach((v,i)=>{const b=document.createElement('button');b.className='cell'+(v?' '+v.toLowerCase():'');b.textContent=v;b.disabled=!connected||ended||!!v||turn!==(host?'X':'O');b.addEventListener('click',()=>move(i));$('board').appendChild(b)});
 }
-function send(data){if(conn&&conn.open)conn.send(data)}
-function state(){return {type:'state',board,turn,connected,ended}}
-function move(i){if(!connected||ended||board[i]||turn!==(host?'X':'O'))return;board[i]=turn;turn=turn==='X'?'O':'X';if(host)send(state());else send({type:'move',index:i});render()}
-function reset(){board=Array(9).fill('');turn='X';ended=false;render();if(host)send(state());else send({type:'rematch'})}
-function wire(c,isHost){
-conn=c;host=isHost;
-c.on('open',()=>{connected=true;if(host){send(state());toast('Друг подключился')}else{send({type:'hello'});toast('Вы подключились')}showGame()});
-c.on('data',d=>{
-if(!d||typeof d!=='object')return;
-if(d.type==='state'){board=Array.isArray(d.board)&&d.board.length===9?d.board:Array(9).fill('');turn=d.turn==='O'?'O':'X';connected=true;render()}
-if(d.type==='move'&&host&&Number.isInteger(d.index)&&d.index>=0&&d.index<9&&!board[d.index]&&!ended&&turn==='O'){board[d.index]='O';turn='X';send(state());render()}
-if(d.type==='hello'&&host){connected=true;send(state());render()}
-if(d.type==='rematch'&&host){reset()}
-});
-c.on('close',()=>{connected=false;$('status').textContent='Соединение потеряно. Друг отключился.';render()});
-c.on('error',e=>toast(peerError(e)));
+function listenRoom(){
+ if(roomUnsub)roomUnsub();
+ roomUnsub=onValue(roomRef,snap=>{
+   if(!snap.exists()){if(!leaving)toast('Комната закрыта');return}
+   const d=snap.val();
+   board=Array.isArray(d.board)&&d.board.length===9?d.board:Array(9).fill('');
+   turn=d.turn==='O'?'O':'X';
+   connected=host?!!d.guestConnected:!!d.hostConnected;
+   render();
+   if(!host&&!d.hostConnected)toast('Создатель комнаты отключился');
+ },err=>toast('Ошибка базы данных: '+err.message));
 }
-$('createBtn').onclick=()=>{
-if(!window.Peer){toast('Не загрузился модуль связи. Обновите страницу.');return}
-$('createBtn').disabled=true;$('createBtn').textContent='Подключаем сервер…';
-let attempts=0,finished=false,timer;
-const failCreate=message=>{if(finished)return;finished=true;clearTimeout(timer);toast(message);if(peer&&!peer.destroyed)peer.destroy();$('createBtn').disabled=false;$('createBtn').textContent='Создать игру'};
-const createShortRoom=()=>{
-  clearTimeout(timer);
-  room=Array.from({length:6},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
-  peer=makePeer(room);
-  timer=setTimeout(()=>failCreate('Сервер комнат не ответил за 12 секунд. Проверьте WebSocket в браузере или сети.'),12000);
-  peer.on('open',id=>{if(finished)return;finished=true;clearTimeout(timer);room=id;host=true;connected=false;showGame();$('status').textContent='Отправьте короткий код другу и дождитесь подключения';$('rematchBtn').disabled=true});
-  peer.on('connection',c=>{if(conn){c.close();return}wire(c,true)});
-  peer.on('error',e=>{
-    if(e&&e.type==='unavailable-id'&&attempts<5){attempts++;peer.destroy();createShortRoom();return}
-    failCreate(peerError(e)+' [WebSocket: '+(e&&e.message?e.message:'без деталей')+']');console.error('PeerJS create error:',e)
+async function move(i){
+ if(!connected||ended||board[i]||turn!==(host?'X':'O')||!roomRef)return;
+ const next=board.slice();next[i]=turn;
+ try{await update(roomRef,{board:next,turn:turn==='X'?'O':'X'})}
+ catch(e){toast('Не удалось отправить ход: '+e.message)}
+}
+async function reset(){
+ if(!roomRef)return;
+ try{await update(roomRef,{board:Array(9).fill(''),turn:'X'})}
+ catch(e){toast('Не удалось начать реванш: '+e.message)}
+}
+async function createRoom(){
+ if($('createBtn').disabled)return;
+ $('createBtn').disabled=true;$('createBtn').textContent='Создаём комнату…';
+ try{
+  let code='',path;
+  for(let i=0;i<8;i++){
+   code=Array.from({length:6},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+   path=ref(db,'rooms/'+code);
+   const existing=await get(path);
+   if(!existing.exists())break;
+   code='';
+  }
+  if(!code)throw new Error('Не удалось подобрать свободный код. Попробуйте ещё раз.');
+  room=code;roomRef=ref(db,'rooms/'+room);host=true;connected=false;board=Array(9).fill('');turn='X';leaving=false;
+  await set(roomRef,{board,turn,hostConnected:true,guestConnected:false,createdAt:Date.now()});
+  onDisconnect(roomRef).remove();
+  listenRoom();showGame();$('status').textContent='Отправьте короткий код другу и дождитесь подключения';
+  $('rematchBtn').disabled=true;
+ }catch(e){toast('Не удалось создать комнату: '+e.message);$('createBtn').disabled=false;$('createBtn').textContent='Создать игру'}
+}
+async function joinRoom(){
+ const id=$('roomInput').value.trim().toUpperCase();
+ if(!id){toast('Введите код комнаты');return}
+ if(id.length!==6){toast('Код комнаты должен содержать 6 символов');return}
+ $('joinBtn').disabled=true;$('joinBtn').textContent='Подключаемся…';
+ try{
+  const target=ref(db,'rooms/'+id);
+  const result=await runTransaction(target,current=>{
+   if(!current||current.guestConnected||!current.hostConnected)return;
+   current.guestConnected=true;return current;
   });
-};
-createShortRoom();
-};
+  if(!result.committed)throw new Error('Комната не найдена, уже занята или создатель отключился.');
+  room=id;roomRef=target;host=false;connected=true;leaving=false;board=Array.isArray(result.snapshot.val().board)?result.snapshot.val().board:Array(9).fill('');turn=result.snapshot.val().turn==='O'?'O':'X';
+  onDisconnect(ref(db,'rooms/'+room+'/guestConnected')).set(false);
+  listenRoom();showGame();toast('Вы подключились к комнате');
+ }catch(e){toast('Не удалось войти: '+e.message);$('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру'}
+}
+$('createBtn').onclick=createRoom;
 $('showJoinBtn').onclick=()=>{$('joinBox').classList.toggle('show');$('roomInput').focus()};
 $('pasteBtn').onclick=async()=>{try{if(!navigator.clipboard||!navigator.clipboard.readText)throw new Error('clipboard unavailable');const value=(await navigator.clipboard.readText()).trim();if(!value){toast('Буфер обмена пуст');return}$('roomInput').value=value;$('roomInput').focus();$('roomInput').scrollLeft=$('roomInput').scrollWidth;toast('Код вставлен')}catch(e){toast('Разрешите доступ к буферу или вставьте код вручную');$('roomInput').focus()}};
-$('joinBtn').onclick=()=>{
-const id=$('roomInput').value.trim().toUpperCase();if(!id){toast('Введите код комнаты');return}if(id.length!==6){toast('Код комнаты должен содержать 6 символов');return}if(!window.Peer){toast('Не загрузился модуль связи');return}
-$('joinBtn').disabled=true;$('joinBtn').textContent='Подключаем сервер…';let finished=false,timer;
-const failJoin=message=>{if(finished)return;finished=true;clearTimeout(timer);toast(message);if(peer&&!peer.destroyed)peer.destroy();$('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру'};
-peer=makePeer();
-timer=setTimeout(()=>failJoin('Сервер комнат не ответил за 12 секунд. Проверьте WebSocket в браузере или сети.'),12000);
-peer.on('open',()=>{if(finished)return;clearTimeout(timer);room=id;host=false;conn=peer.connect(id,{reliable:true});timer=setTimeout(()=>failJoin('Комната не ответила за 12 секунд. Проверьте код и соединение.'),12000);conn.on('open',()=>{if(finished)return;finished=true;clearTimeout(timer);wire(conn,false)});conn.on('error',e=>failJoin(peerError(e)));});
-peer.on('error',e=>{failJoin(peerError(e)+' [WebSocket: '+(e&&e.message?e.message:'без деталей')+']');console.error('PeerJS join error:',e)});
-};
+$('joinBtn').onclick=joinRoom;
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(room);toast('Код скопирован')}catch(e){toast('Код комнаты: '+room)}};
-$('rematchBtn').onclick=()=>{reset();send({type:'rematch'})};
-$('leaveBtn').onclick=()=>{if(conn)conn.close();if(peer)peer.destroy();peer=null;conn=null;connected=false;host=false;room='';board=Array(9).fill('');turn='X';$('game').classList.remove('show');$('lobby').style.display='';$('createBtn').disabled=false;$('createBtn').textContent='Создать игру';$('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру';$('joinBox').classList.remove('show')};
+$('rematchBtn').onclick=reset;
+$('leaveBtn').onclick=async()=>{
+ leaving=true;
+ try{
+  if(roomRef){if(host){await onDisconnect(roomRef).cancel();await remove(roomRef)}else{await onDisconnect(ref(db,'rooms/'+room+'/guestConnected')).cancel();await update(roomRef,{guestConnected:false})}}
+ }catch(e){console.warn('Room cleanup:',e)}
+ if(roomUnsub){roomUnsub();roomUnsub=null}
+ roomRef=null;connected=false;host=false;room='';board=Array(9).fill('');turn='X';
+ $('game').classList.remove('show');$('lobby').style.display='';$('createBtn').disabled=false;$('createBtn').textContent='Создать игру';$('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру';$('joinBox').classList.remove('show');
+};
 })();
 </script>
 </body>
