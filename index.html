@@ -24,7 +24,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .panel{border:1px solid var(--line);background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.035));backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:26px;padding:20px;box-shadow:0 24px 80px rgba(0,0,0,.24);animation:panelIn 1.35s cubic-bezier(.22,1,.36,1) both}@keyframes panelIn{from{opacity:0;transform:translateY(14px) scale(.985);filter:none}to{opacity:1;transform:translateY(0) scale(1);filter:none}}
 .actions{display:grid;gap:11px}.btn{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:17px 18px;min-height:56px;background:rgba(255,255,255,.075);backdrop-filter:none;-webkit-backdrop-filter:none;font-size:15px;font-weight:600;cursor:pointer;transform:translateZ(0);transition:transform .22s ease,background .22s ease,border-color .22s ease,box-shadow .22s ease}.btn:before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:radial-gradient(circle at 50% 0,rgba(255,255,255,.18),transparent 68%);opacity:0;filter:blur(12px);transition:opacity .85s cubic-bezier(.22,1,.36,1)}.btn:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.105);box-shadow:0 8px 30px rgba(255,255,255,.045)}.btn:hover:before{opacity:1}.btn:active{transform:scale(.975);filter:blur(.15px);background:rgba(255,255,255,.16);transition-duration:.34s}.btn.primary{background:rgba(245,245,247,.94);color:#101115;border-color:rgba(255,255,255,.9);box-shadow:0 5px 24px rgba(255,255,255,.07)}.btn.primary:hover{background:#fff;box-shadow:0 8px 34px rgba(255,255,255,.13)}.btn:disabled{opacity:.55;cursor:wait;box-shadow:none;filter:none}.btn:disabled::after{content:"";display:inline-block;width:11px;height:11px;margin-left:10px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-1px;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .join{display:flex;max-height:0;opacity:0;visibility:hidden;overflow:hidden;pointer-events:none;transform:translateY(-12px) scale(.985);filter:blur(5px);margin-top:0;gap:8px;flex-direction:column;transition:max-height .9s cubic-bezier(.22,1,.36,1),opacity .65s ease,transform .9s cubic-bezier(.22,1,.36,1),filter .7s ease,margin-top .9s ease,visibility 0s linear .9s}.join.show{max-height:260px;opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);filter:blur(0);margin-top:12px;transition:max-height .9s cubic-bezier(.22,1,.36,1),opacity .65s ease,transform .9s cubic-bezier(.22,1,.36,1),filter .7s ease,margin-top .9s ease,visibility 0s}.field{width:100%;min-width:0;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:16px;color:#fff;outline:none;font-size:16px;text-align:left;text-align-last:left;letter-spacing:1px;direction:ltr;white-space:nowrap;overflow-x:auto;text-overflow:clip}.field{transition:border-color .7s ease,background .7s ease,box-shadow .7s ease}.field:focus{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.055);box-shadow:0 0 0 4px rgba(255,255,255,.035)}.paste-btn{align-self:center;min-height:unset;padding:5px 14px;border:0;background:transparent;color:#fff;font-size:12px;font-weight:550;letter-spacing:.2px;opacity:.86;cursor:pointer;transition:opacity .5s ease,transform .5s cubic-bezier(.22,1,.36,1)}.paste-btn:active{opacity:1;transform:scale(.96)}.hint{color:#777b86;font-size:12px;text-align:center;line-height:1.5;margin:16px 3px 0}
-.game{display:none;opacity:0;transform:translateY(18px) scale(.985);filter:none;transition:opacity .3s ease,transform .38s cubic-bezier(.2,.8,.2,1)}.game.show{display:block;opacity:1;transform:translateY(0) scale(1);filter:blur(0)}.game.leaving{opacity:0;transform:translateY(20px) scale(.975);filter:blur(8px);pointer-events:none}.game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.game.bot-mode .game-top{display:none}.waiting-room{display:none;min-height:330px;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px 4px;gap:15px}.waiting-room.show{display:flex}.waiting-label{font-size:11px;letter-spacing:2.2px;color:#92949d;text-transform:uppercase}.waiting-code{font-size:clamp(42px,13vw,64px);font-weight:800;letter-spacing:7px;line-height:1.05;color:#fff}.waiting-copy{border:0;background:transparent;color:#fff;font-size:13px;font-weight:650;padding:7px 16px;cursor:pointer}.waiting-message{font-size:14px;color:#b9bbc3;margin-top:12px}.game-content.hidden{display:none}.room{font-size:12px;color:#9b9da6}.room strong{color:#fff;letter-spacing:1.5px}.copy{border:0;background:transparent;color:#c5c6cc;font-size:12px;padding:8px}
+.game{display:none;opacity:0;transform:translateY(18px) scale(.985);filter:none;transition:opacity .3s ease,transform .38s cubic-bezier(.2,.8,.2,1)}.game.show{display:block;opacity:1;transform:translateY(0) scale(1);filter:blur(0)}.game.leaving{opacity:0;transform:translateY(20px) scale(.975);filter:blur(8px);pointer-events:none}.game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.game.bot-mode .game-top{display:none}.waiting-room{position:relative;display:none;min-height:330px;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px 4px;gap:15px}.waiting-room.show{display:flex}.waiting-label{font-size:11px;letter-spacing:2.2px;color:#92949d;text-transform:uppercase}.waiting-code{font-size:clamp(42px,13vw,64px);font-weight:800;letter-spacing:7px;line-height:1.05;color:#fff}.waiting-copy{border:0;background:transparent;color:#fff;font-size:13px;font-weight:650;padding:7px 16px;cursor:pointer}.waiting-message{font-size:14px;color:#b9bbc3;margin-top:12px}.waiting-exit{position:absolute;right:2px;top:2px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.07);color:#fff;padding:9px 14px;font-size:12px;font-weight:600;cursor:pointer}.game-content.hidden{display:none}.room{font-size:12px;color:#9b9da6}.room strong{color:#fff;letter-spacing:1.5px}.copy{border:0;background:transparent;color:#c5c6cc;font-size:12px;padding:8px}
 .status{text-align:center;margin:15px 0 20px;font-size:15px;color:#d9dae0}.players{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.player{border:1px solid var(--line);background:rgba(255,255,255,.045);border-radius:15px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}.player.active{border-color:rgba(255,255,255,.52);background:rgba(255,255,255,.105)}.player small{font-size:11px;color:#8f929c}.symbol{font-size:21px;font-weight:650}
 .board{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:390px;margin:0 auto}.cell{aspect-ratio:1;border:1px solid rgba(255,255,255,.12);border-radius:19px;background:rgba(255,255,255,.055);backdrop-filter:none;-webkit-backdrop-filter:none;font-size:clamp(44px,14vw,68px);font-weight:500;display:grid;place-items:center;cursor:pointer;transform:translateZ(0);transition:background .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease}.cell:disabled{cursor:default}.cell:not(:disabled):hover{background:rgba(255,255,255,.095);border-color:rgba(255,255,255,.25);box-shadow:0 8px 25px rgba(255,255,255,.035)}.cell:not(:disabled):active{transform:scale(.965);filter:blur(.15px);transition-duration:.34s}.cell.x{color:#f4f4f6}.cell.o{color:#aeb3c0}.cell.win{background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.5)}
 .cell.marked{animation:markAppear .34s cubic-bezier(.16,1,.3,1) both}
@@ -83,6 +83,31 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .error-message{max-height:42svh;overflow-y:auto;overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap;color:#f4f4f5;font-size:14px;line-height:1.55;text-align:center;user-select:text;-webkit-user-select:text}
 .error-exit{align-self:center;width:min(100%,180px);min-height:46px;border:1px solid rgba(255,255,255,.24);border-radius:14px;background:#fff;color:#050505;font-size:14px;font-weight:650;cursor:pointer;margin-top:2px}
 .error-exit:active{transform:scale(.97)}
+/* Sakura theme */
+body.sakura{--line:rgba(255,180,211,.25);--muted:#d6a5bb;background:#120711;color:#fff0f7}
+body.sakura:before{inset:0;width:100%;height:100%;left:0;top:0;border-radius:0;opacity:.46;background:linear-gradient(180deg,rgba(13,4,13,.36),rgba(17,5,16,.82)),url("https://cdn.imagetourls.com/uploads/tyImg/ursWuroy.jpg") center/cover no-repeat}
+body.sakura:after{width:75vw;height:75vw;right:-25vw;bottom:-24vh;opacity:.3;background:radial-gradient(circle,#ff4f9b 0,rgba(210,47,119,.18) 38%,transparent 72%)}
+body.sakura .panel{border-color:rgba(255,170,207,.24);background:linear-gradient(145deg,rgba(68,18,47,.72),rgba(24,8,22,.78));box-shadow:0 24px 80px rgba(10,0,8,.35)}
+body.sakura .brand span,body.sakura .eyebrow{color:#ff9ac4}
+body.sakura .hero p,body.sakura .hint,body.sakura .version{color:#d6a5bb}
+body.sakura .settings-trigger,body.sakura .btn,body.sakura .player,body.sakura .cell{border-color:rgba(255,174,210,.25);background-color:rgba(91,22,58,.38);color:#ffe8f2}
+body.sakura .btn.primary{background:linear-gradient(135deg,#ff9ac4,#e94c91);border-color:#ffb4d2;color:#260b19;box-shadow:0 8px 28px rgba(238,65,139,.22)}
+body.sakura .btn.primary:hover{background:#ffb2d1}
+body.sakura .btn:disabled{background:rgba(85,35,60,.28);color:#9e7187;border-color:rgba(255,174,210,.1)}
+body.sakura .field{background:rgba(15,4,12,.55);border-color:rgba(255,174,210,.28);color:#fff0f7}
+body.sakura .field:focus{border-color:#ff9ac4;box-shadow:0 0 0 4px rgba(255,105,166,.12)}
+body.sakura .player.active,body.sakura .cell.win{background:rgba(238,65,139,.25);border-color:#ff9ac4}
+body.sakura .cell.x{color:#ffb1d0}body.sakura .cell.o{color:#ffc9df}
+body.sakura .win-strike line{stroke:#ff8fbd;filter:drop-shadow(0 0 5px rgba(255,90,158,.5))}
+body.sakura .status,body.sakura .symbol,body.sakura .waiting-code{color:#fff0f7}
+body.sakura .waiting-label,body.sakura .room,body.sakura .player small{color:#d99ab8}
+body.sakura .waiting-copy,body.sakura .copy{color:#ffb6d2}
+body.sakura .settings-sheet{border-color:rgba(255,174,210,.25);background:linear-gradient(145deg,rgba(62,17,43,.98),rgba(24,7,21,.98))}
+body.sakura .toggle[aria-checked="true"]{background:#ff8fbd;border-color:#ffc1da;box-shadow:0 0 18px rgba(255,105,166,.2)}
+body.sakura .toggle[aria-checked="true"] .toggle-thumb{background:#351025}
+body.sakura .toast{background:rgba(255,226,239,.96);color:#351025}
+.toggle:disabled{opacity:.35;filter:grayscale(1);cursor:not-allowed;pointer-events:none}
+
 </style>
 </head>
 <body>
@@ -98,7 +123,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 <p class="hint" id="lobbyHint">Один создаёт комнату, второй вводит полученный код. Никакой регистрации.</p>
 </section>
 <section class="panel game" id="game">
-<div class="waiting-room" id="waitingRoom"><div class="waiting-label">КОМНАТА ДЛЯ ИГРЫ</div><div class="waiting-code" id="waitingCode">——----</div><button class="waiting-copy" id="waitingCopy">Скопировать</button><div class="waiting-message">Ожидаем захода второго игрока</div></div><div class="game-content" id="gameContent"><div class="game-top"><div class="room">КОМНАТА <strong id="roomCode">———</strong></div><button class="copy" id="copyBtn">Скопировать код ↗</button></div>
+<div class="waiting-room" id="waitingRoom"><button class="waiting-exit" id="waitingExit" type="button">Выйти</button><div class="waiting-label">КОМНАТА ДЛЯ ИГРЫ</div><div class="waiting-code" id="waitingCode">——----</div><button class="waiting-copy" id="waitingCopy">Скопировать</button><div class="waiting-message">Ожидаем захода второго игрока</div></div><div class="game-content" id="gameContent"><div class="game-top"><div class="room">КОМНАТА <strong id="roomCode">———</strong></div><button class="copy" id="copyBtn">Скопировать код ↗</button></div>
 <div class="players"><div class="player" id="playerX"><div><small>ИГРОК 1</small><div>Вы / X</div></div><div class="symbol">×</div></div><div class="player" id="playerO"><div><small>ИГРОК 2</small><div>Друг / O</div></div><div class="symbol">○</div></div></div>
 <div class="status" id="status">Ожидание второго игрока…</div>
 <div class="board" id="board" aria-label="Игровое поле"></div>
@@ -107,7 +132,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 <div class="footer">KERRIPLAY · PLAY TOGETHER</div>
 </main>
 <canvas id="snowCanvas" aria-hidden="true"></canvas>
-<div class="modal-backdrop" id="settingsModal" aria-hidden="true"><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sheet-head"><div class="sheet-title" id="settingsTitle">Настройки</div><button class="sheet-close" id="settingsClose" aria-label="Закрыть">×</button></div><div class="settings-group-label">Оформление</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Снег</div><div class="setting-description">Лёгкие анимированные частицы поверх интерфейса</div></div><button class="toggle" id="snowToggle" role="switch" aria-checked="false" aria-label="Включить снег"><span class="toggle-thumb"></span></button></div><div class="settings-group-label" style="margin-top:20px">Режим игры</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Игра с ботом</div><div class="setting-description">Играть одному против компьютера</div></div><button class="toggle" id="botToggle" role="switch" aria-checked="false" aria-label="Включить игру с ботом"><span class="toggle-thumb"></span></button></div></section></div>
+<div class="modal-backdrop" id="settingsModal" aria-hidden="true"><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sheet-head"><div class="sheet-title" id="settingsTitle">Настройки</div><button class="sheet-close" id="settingsClose" aria-label="Закрыть">×</button></div><div class="settings-group-label">Оформление</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Снег</div><div class="setting-description">Лёгкие анимированные частицы поверх интерфейса</div></div><button class="toggle" id="snowToggle" role="switch" aria-checked="false" aria-label="Включить снег"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Сакура</div><div class="setting-description">Тёмно-розовое оформление с вашими обоями</div></div><button class="toggle" id="sakuraToggle" role="switch" aria-checked="false" aria-label="Включить оформление Сакура"><span class="toggle-thumb"></span></button></div><div class="settings-group-label" style="margin-top:20px">Режим игры</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Игра с ботом</div><div class="setting-description">Играть одному против компьютера</div></div><button class="toggle" id="botToggle" role="switch" aria-checked="false" aria-label="Включить игру с ботом"><span class="toggle-thumb"></span></button></div></section></div>
 <div class="toast" id="toast"></div>
 <div class="error-backdrop" id="errorModal" aria-hidden="true"><section class="error-dialog" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle"><div class="error-title" id="errorTitle">Ошибка подключения</div><div class="error-message" id="errorMessage"></div><button class="error-exit" id="errorExit" type="button">Выйти</button></section></div>
 
@@ -131,7 +156,8 @@ const db = getDatabase(app);
 const $=id=>document.getElementById(id);
 let roomRef=null,roomUnsub=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false,movePending=false,botModeActive=false,botOn=localStorage.getItem('kerri-bot')==='1';
 const motionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',kineticTimer=0;
+let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',sakuraOn=localStorage.getItem('kerri-sakura')==='1',kineticTimer=0;
+if(snowOn&&sakuraOn){sakuraOn=false;localStorage.setItem('kerri-sakura','0')}
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
 function showError(message){$('errorMessage').textContent=String(message||'Неизвестная ошибка');$('errorModal').classList.add('open');$('errorModal').setAttribute('aria-hidden','false')}
@@ -201,19 +227,21 @@ function initSnow(){
  snowSync=()=>{canvas.classList.toggle('active',snowOn);if(snowOn&&!document.hidden&&!snowFrame)snowFrame=requestAnimationFrame(draw);else if(!snowOn&&snowFrame){cancelAnimationFrame(snowFrame);snowFrame=0;ctx.clearRect(0,0,innerWidth,innerHeight)}};
  document.addEventListener('visibilitychange',snowSync);snowSync();
 }
-function updateSnow(on){snowOn=on;localStorage.setItem('kerri-snow',on?'1':'0');setToggle($('snowToggle'),on);if(snowSync)snowSync();else initSnow();}
+function syncThemeSettings(){document.body.classList.toggle('sakura',sakuraOn);setToggle($('snowToggle'),snowOn);setToggle($('sakuraToggle'),sakuraOn);$('snowToggle').disabled=sakuraOn;$('sakuraToggle').disabled=snowOn;}
+function updateSnow(on){if(on&&sakuraOn){toast('Сначала выключите оформление «Сакура»');return}snowOn=!!on;localStorage.setItem('kerri-snow',snowOn?'1':'0');syncThemeSettings();if(snowSync)snowSync();else initSnow();}
+function updateSakura(on){if(on&&snowOn){toast('Сначала выключите снег');return}sakuraOn=!!on;localStorage.setItem('kerri-sakura',sakuraOn?'1':'0');syncThemeSettings();}
 $('settingsOpen').addEventListener('click',openSettings);$('settingsClose').addEventListener('click',closeSettings);
 $('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))closeSettings()});
-$('snowToggle').addEventListener('click',()=>updateSnow(!snowOn));$('botToggle').addEventListener('click',()=>updateBot(!botOn));syncBotSetting();
+$('snowToggle').addEventListener('click',()=>updateSnow(!snowOn));$('sakuraToggle').addEventListener('click',()=>updateSakura(!sakuraOn));$('botToggle').addEventListener('click',()=>updateBot(!botOn));syncBotSetting();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
 document.addEventListener('selectstart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('dragstart',e=>e.preventDefault());
-setToggle($('snowToggle'),snowOn);setToggle($('botToggle'),botOn);initSnow();if(motionOK)setupKinetic();
+syncThemeSettings();setToggle($('botToggle'),botOn);initSnow();if(motionOK)setupKinetic();
 function syncBotSetting(){ $('createBtn').textContent=botOn?'Начать игру':'Создать игру';$('showJoinBtn').disabled=botOn;$('botModeWarning').classList.toggle('show',botOn);if(botOn){$('joinBox').classList.remove('show');$('joinBox').inert=true;$('joinBox').setAttribute('aria-hidden','true')} }
 function updateBot(on){botOn=!!on;localStorage.setItem('kerri-bot',botOn?'1':'0');setToggle($('botToggle'),botOn);syncBotSetting()}
 function showGame(){ $('lobby').style.display='none';$('game').classList.remove('leaving');$('game').classList.add('show');$('roomCode').textContent=room;$('waitingCode').textContent=room;$('waitingRoom').classList.toggle('show',!connected&&!botModeActive);$('gameContent').classList.toggle('hidden',!connected&&!botModeActive);$('game').classList.toggle('bot-mode',botModeActive);render() }
-let boardCells=[],renderedMarks=Array(9).fill(''),winOverlay=null,renderedWin='';
+let boardCells=[],renderedMarks=Array(9).fill(null),winOverlay=null,renderedWin='';
 function ensureBoard(){
  if(boardCells.length)return;
  const boardEl=$('board'),fragment=document.createDocumentFragment();
@@ -229,7 +257,7 @@ function render(){
  $('waitingRoom').classList.toggle('show',!connected&&!botModeActive);$('gameContent').classList.toggle('hidden',!connected&&!botModeActive);
  const winner=wins.find(line=>board[line[0]]&&board[line[0]]===board[line[1]]&&board[line[1]]===board[line[2]]);
  const draw=!winner&&board.every(Boolean);ended=!!winner||draw;
- $('status').textContent=!connected?'Ожидание второго игрока…':winner?(winner[0]===(host?'X':'O')?'Вы победили':'Победил друг'):draw?'Ничья':(turn===(host?'X':'O')?'Ваш ход':'Ход друга');
+ $('status').textContent=!connected?'Ожидание второго игрока…':winner?(winner[0]===(host?'X':'O')?'Вы победили':(botModeActive?'Победил бот':'Победил друг')):draw?'Ничья':(turn===(host?'X':'O')?'Ваш ход':(botModeActive?'Ход бота':'Ход друга'));
  $('playerX').classList.toggle('active',connected&&!ended&&turn==='X');$('playerO').classList.toggle('active',connected&&!ended&&turn==='O');
  $('rematchBtn').disabled=!connected||!ended;
  ensureBoard();
@@ -250,8 +278,11 @@ function render(){
    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
    svg.setAttribute('class','win-strike');svg.setAttribute('viewBox','0 0 300 300');svg.setAttribute('preserveAspectRatio','none');
    const first=winner[0],last=winner[2];
-   const x1=(first%3)*100+50,y1=Math.floor(first/3)*100+50;
-   const x2=(last%3)*100+50,y2=Math.floor(last/3)*100+50;
+   const cx1=(first%3)*100+50,cy1=Math.floor(first/3)*100+50;
+   const cx2=(last%3)*100+50,cy2=Math.floor(last/3)*100+50;
+   const dx=cx2-cx1,dy=cy2-cy1,length=Math.hypot(dx,dy)||1,extension=34;
+   const x1=cx1-dx/length*extension,y1=cy1-dy/length*extension;
+   const x2=cx2+dx/length*extension,y2=cy2+dy/length*extension;
    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
    line.setAttribute('x1',x1);line.setAttribute('y1',y1);line.setAttribute('x2',x2);line.setAttribute('y2',y2);
    line.setAttribute('pathLength','1');svg.appendChild(line);$('board').appendChild(svg);winOverlay=svg;
@@ -288,12 +319,17 @@ async function move(i){
  }finally{movePending=false;render()}
 }
 async function reset(){
- if(botModeActive){board=Array(9).fill('');turn='X';movePending=false;renderedMarks=Array(9).fill('');renderedWin='';if(winOverlay){winOverlay.remove();winOverlay=null}render();return}
+ if(!connected||!ended)return;
+ const empty=Array(9).fill('');
+ board=empty;turn='X';movePending=false;renderedMarks=Array(9).fill(null);renderedWin='';
+ if(winOverlay){winOverlay.remove();winOverlay=null}
+ render();
+ if(botModeActive)return;
  if(!roomRef)return;
- try{await update(roomRef,{board:Array(9).fill(''),turn:'X'})}
+ try{await update(roomRef,{board:empty,turn:'X'})}
  catch(e){toast('Не удалось начать реванш: '+e.message)}
 }
-function startBotGame(){botModeActive=true;roomRef=null;room='БОТ';host=true;connected=true;board=Array(9).fill('');turn='X';ended=false;movePending=false;renderedMarks=Array(9).fill('');renderedWin='';if(winOverlay){winOverlay.remove();winOverlay=null}$('playerX').querySelector('small').textContent='ИГРОК';$('playerX').querySelector('.player div div').textContent='Вы / X';$('playerO').querySelector('small').textContent='СОПЕРНИК';$('playerO').querySelector('.player div div').textContent='Бот / O';$('rematchBtn').disabled=true;showGame()}
+function startBotGame(){botModeActive=true;roomRef=null;room='БОТ';host=true;connected=true;board=Array(9).fill('');turn='X';ended=false;movePending=false;renderedMarks=Array(9).fill(null);renderedWin='';if(winOverlay){winOverlay.remove();winOverlay=null}$('playerX').querySelector('small').textContent='ИГРОК';$('playerX').querySelector('.player div div').textContent='Вы / X';$('playerO').querySelector('small').textContent='СОПЕРНИК';$('playerO').querySelector('.player div div').textContent='Бот / O';$('rematchBtn').disabled=true;showGame()}
 async function createRoom(){
  if(botOn){startBotGame();return}
  if($('createBtn').disabled)return;
@@ -308,7 +344,7 @@ async function createRoom(){
    code='';
   }
   if(!code)throw new Error('Не удалось подобрать свободный код. Попробуйте ещё раз.');
-  botModeActive=false;room=code;roomRef=ref(db,'rooms/'+room);host=true;connected=false;board=Array(9).fill('');turn='X';renderedMarks=Array(9).fill('');renderedWin='';if(winOverlay){winOverlay.remove();winOverlay=null}leaving=false;
+  botModeActive=false;room=code;roomRef=ref(db,'rooms/'+room);host=true;connected=false;board=Array(9).fill('');turn='X';renderedMarks=Array(9).fill(null);renderedWin='';if(winOverlay){winOverlay.remove();winOverlay=null}leaving=false;
   await set(roomRef,{board,turn,hostConnected:true,guestConnected:false,createdAt:Date.now()});
   await onDisconnect(roomRef).remove();
   listenRoom();showGame();$('status').textContent='Отправьте короткий код другу и дождитесь подключения';
@@ -345,7 +381,7 @@ $('createBtn').onclick=createRoom;
 $('showJoinBtn').onclick=()=>{const opening=!$('joinBox').classList.contains('show');$('joinBox').classList.toggle('show',opening);$('joinBox').inert=!opening;$('joinBox').setAttribute('aria-hidden',String(!opening));if(opening)setTimeout(()=>$('roomInput').focus(),260)};
 $('pasteBtn').onclick=async()=>{try{if(!navigator.clipboard||!navigator.clipboard.readText)throw new Error('clipboard unavailable');const value=(await navigator.clipboard.readText()).trim();if(!value){toast('Буфер обмена пуст');return}$('roomInput').value=value;$('roomInput').focus();$('roomInput').scrollLeft=$('roomInput').scrollWidth;toast('Код вставлен')}catch(e){toast('Разрешите доступ к буферу или вставьте код вручную');$('roomInput').focus()}};
 $('joinBtn').onclick=joinRoom;
-$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(room);toast('Код скопирован')}catch(e){toast('Код комнаты: '+room)}};$('waitingCopy').onclick=async()=>{try{await navigator.clipboard.writeText(room);toast('Код скопирован')}catch(e){toast('Код комнаты: '+room)}};
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(room);toast('Код скопирован')}catch(e){toast('Код комнаты: '+room)}};$('waitingCopy').onclick=async()=>{try{await navigator.clipboard.writeText(room);toast('Код скопирован')}catch(e){toast('Код комнаты: '+room)}};$('waitingExit').onclick=()=>$ ('leaveBtn').click();
 $('rematchBtn').onclick=reset;
 $('leaveBtn').onclick=()=>{
  if(leaving)return;
@@ -357,7 +393,7 @@ $('leaveBtn').onclick=()=>{
  roomUnsub=null;
  if(oldUnsub)oldUnsub();
  roomRef=null;connected=false;host=false;room='';board=Array(9).fill('');turn='X';
- renderedMarks=Array(9).fill('');renderedWin='';
+ renderedMarks=Array(9).fill(null);renderedWin='';
  if(winOverlay){winOverlay.remove();winOverlay=null}
  const wasBot=botModeActive;botModeActive=false;
  $('game').classList.add('leaving');
