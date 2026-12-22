@@ -14,7 +14,7 @@ The social layer uses the same Firebase project already configured in `index.htm
 From a local copy of this repository, with Firebase CLI installed and logged in:
 
 ```bash
-firebase deploy --only firestore:rules,storage
+firebase deploy --only firestore,storage
 ```
 
 The repository contains `firebase.json`, `firestore.rules`, and `storage.rules`. Do not launch the social features with open/test rules.
