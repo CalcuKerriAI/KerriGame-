@@ -134,10 +134,15 @@ async function joinRoom(){
  try{
   const target=ref(db,'rooms/'+id);
   const result=await runTransaction(target,current=>{
-   if(!current||current.guestConnected||!current.hostConnected)return;
+   if(!current||current.guestConnected)return;
    current.guestConnected=true;return current;
   });
-  if(!result.committed)throw new Error('Комната не найдена, уже занята или создатель отключился.');
+  if(!result.committed){
+   const check=await get(target);
+   if(!check.exists())throw new Error('Комната не найдена. Проверьте код или создайте новую.');
+   if(check.val().guestConnected)throw new Error('В этой комнате уже есть второй игрок.');
+   throw new Error('Не удалось занять комнату. Попробуйте ещё раз.');
+  }
   room=id;roomRef=target;host=false;connected=true;leaving=false;board=Array.isArray(result.snapshot.val().board)?result.snapshot.val().board:Array(9).fill('');turn=result.snapshot.val().turn==='O'?'O':'X';
   onDisconnect(ref(db,'rooms/'+room+'/guestConnected')).set(false);
   listenRoom();showGame();toast('Вы подключились к комнате');
