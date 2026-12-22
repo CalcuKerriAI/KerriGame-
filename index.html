@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#08090c">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="image" href="https://cdn.imagetourls.com/uploads/tyImg/ursWuroy.jpg" fetchpriority="high">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -83,29 +84,32 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .error-message{max-height:42svh;overflow-y:auto;overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap;color:#f4f4f5;font-size:14px;line-height:1.55;text-align:center;user-select:text;-webkit-user-select:text}
 .error-exit{align-self:center;width:min(100%,180px);min-height:46px;border:1px solid rgba(255,255,255,.24);border-radius:14px;background:#fff;color:#050505;font-size:14px;font-weight:650;cursor:pointer;margin-top:2px}
 .error-exit:active{transform:scale(.97)}
-/* Sakura theme */
-body.sakura{--line:rgba(255,180,211,.25);--muted:#d6a5bb;background:#120711;color:#fff0f7}
-body.sakura:before{inset:0;width:100%;height:100%;left:0;top:0;border-radius:0;opacity:.46;background:linear-gradient(180deg,rgba(13,4,13,.36),rgba(17,5,16,.82)),url("https://cdn.imagetourls.com/uploads/tyImg/ursWuroy.jpg") center/cover no-repeat}
-body.sakura:after{width:75vw;height:75vw;right:-25vw;bottom:-24vh;opacity:.3;background:radial-gradient(circle,#ff4f9b 0,rgba(210,47,119,.18) 38%,transparent 72%)}
-body.sakura .panel{border-color:rgba(255,170,207,.24);background:linear-gradient(145deg,rgba(68,18,47,.72),rgba(24,8,22,.78));box-shadow:0 24px 80px rgba(10,0,8,.35)}
-body.sakura .brand span,body.sakura .eyebrow{color:#ff9ac4}
-body.sakura .hero p,body.sakura .hint,body.sakura .version{color:#d6a5bb}
-body.sakura .settings-trigger,body.sakura .btn,body.sakura .player,body.sakura .cell{border-color:rgba(255,174,210,.25);background-color:rgba(91,22,58,.38);color:#ffe8f2}
-body.sakura .btn.primary{background:linear-gradient(135deg,#ff9ac4,#e94c91);border-color:#ffb4d2;color:#260b19;box-shadow:0 8px 28px rgba(238,65,139,.22)}
-body.sakura .btn.primary:hover{background:#ffb2d1}
-body.sakura .btn:disabled{background:rgba(85,35,60,.28);color:#9e7187;border-color:rgba(255,174,210,.1)}
-body.sakura .field{background:rgba(15,4,12,.55);border-color:rgba(255,174,210,.28);color:#fff0f7}
-body.sakura .field:focus{border-color:#ff9ac4;box-shadow:0 0 0 4px rgba(255,105,166,.12)}
-body.sakura .player.active,body.sakura .cell.win{background:rgba(238,65,139,.25);border-color:#ff9ac4}
-body.sakura .cell.x{color:#ffb1d0}body.sakura .cell.o{color:#ffc9df}
-body.sakura .win-strike line{stroke:#ff8fbd;filter:drop-shadow(0 0 5px rgba(255,90,158,.5))}
-body.sakura .status,body.sakura .symbol,body.sakura .waiting-code{color:#fff0f7}
-body.sakura .waiting-label,body.sakura .room,body.sakura .player small{color:#d99ab8}
-body.sakura .waiting-copy,body.sakura .copy{color:#ffb6d2}
-body.sakura .settings-sheet{border-color:rgba(255,174,210,.25);background:linear-gradient(145deg,rgba(62,17,43,.98),rgba(24,7,21,.98))}
-body.sakura .toggle[aria-checked="true"]{background:#ff8fbd;border-color:#ffc1da;box-shadow:0 0 18px rgba(255,105,166,.2)}
-body.sakura .toggle[aria-checked="true"] .toggle-thumb{background:#351025}
-body.sakura .toast{background:rgba(255,226,239,.96);color:#351025}
+/* Sakura theme — vivid pink palette with a cross-fade background */
+body{transition:background-color .65s ease,color .65s ease}
+body:before{transition:opacity .85s cubic-bezier(.22,1,.36,1),transform .85s ease}
+body.sakura{--line:rgba(255,79,155,.42);--muted:#ff8fbd;background:#10070d;color:#fff}
+body.sakura:before{inset:0;width:100%;height:100%;left:0;top:0;border-radius:0;opacity:1;background:linear-gradient(180deg,rgba(8,3,7,.2),rgba(8,3,7,.66)),url("https://cdn.imagetourls.com/uploads/tyImg/ursWuroy.jpg") center/cover no-repeat}
+body.sakura:after{width:75vw;height:75vw;right:-25vw;bottom:-24vh;opacity:.34;background:radial-gradient(circle,#ff1684 0,rgba(255,22,132,.18) 38%,transparent 72%)}
+body.sakura .panel{border-color:rgba(255,79,155,.48);background:linear-gradient(145deg,rgba(20,8,15,.78),rgba(8,5,9,.84));box-shadow:0 24px 80px rgba(0,0,0,.4)}
+body.sakura .brand span,body.sakura .eyebrow{color:#ff1684}
+body.sakura .hero p,body.sakura .hint,body.sakura .version{color:#ff9ac8}
+body.sakura .settings-trigger,body.sakura .btn,body.sakura .player,body.sakura .cell{border-color:rgba(255,79,155,.5);background-color:rgba(22,8,16,.68);color:#fff}
+body.sakura .btn.primary{background:linear-gradient(135deg,#ff1684,#ff5ba7);border-color:#ff8fbd;color:#16040d;box-shadow:0 8px 28px rgba(255,22,132,.34)}
+body.sakura .btn.primary:hover{background:#ff4b9d}
+body.sakura .btn:disabled{background:rgba(20,8,15,.52);color:#a76a87;border-color:rgba(255,79,155,.2)}
+body.sakura .field{background:rgba(8,3,7,.76);border-color:rgba(255,79,155,.48);color:#fff}
+body.sakura .field:focus{border-color:#ff1684;box-shadow:0 0 0 4px rgba(255,22,132,.2)}
+body.sakura .player.active,body.sakura .cell.win{background:rgba(255,22,132,.24);border-color:#ff1684}
+body.sakura .cell.x{color:#ff1684}body.sakura .cell.o{color:#ff8fbd}
+body.sakura .win-strike line{stroke:#ff1684;filter:drop-shadow(0 0 5px rgba(255,22,132,.65))}
+body.sakura .status,body.sakura .symbol,body.sakura .waiting-code{color:#fff}
+body.sakura .waiting-label,body.sakura .room,body.sakura .player small{color:#ff9ac8}
+body.sakura .waiting-copy,body.sakura .copy{color:#ff4b9d}
+body.sakura .settings-sheet{border-color:rgba(255,79,155,.45);background:linear-gradient(145deg,rgba(18,7,13,.98),rgba(7,4,7,.98))}
+body.sakura .toggle[aria-checked="true"]{background:#ff1684;border-color:#ff8fbd;box-shadow:0 0 18px rgba(255,22,132,.3)}
+body.sakura .toggle[aria-checked="true"] .toggle-thumb{background:#16040d}
+body.sakura .toast{background:rgba(255,230,242,.97);color:#260713}
+body.sakura .panel,body.sakura .settings-trigger,body.sakura .btn,body.sakura .player,body.sakura .cell,body.sakura .settings-sheet{transition:background-color .55s ease,border-color .55s ease,color .55s ease,box-shadow .55s ease,transform .55s cubic-bezier(.22,1,.36,1)}
 .toggle:disabled{opacity:.35;filter:grayscale(1);cursor:not-allowed;pointer-events:none}
 
 </style>
@@ -132,7 +136,7 @@ body.sakura .toast{background:rgba(255,226,239,.96);color:#351025}
 <div class="footer">KERRIPLAY · PLAY TOGETHER</div>
 </main>
 <canvas id="snowCanvas" aria-hidden="true"></canvas>
-<div class="modal-backdrop" id="settingsModal" aria-hidden="true"><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sheet-head"><div class="sheet-title" id="settingsTitle">Настройки</div><button class="sheet-close" id="settingsClose" aria-label="Закрыть">×</button></div><div class="settings-group-label">Оформление</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Снег</div><div class="setting-description">Лёгкие анимированные частицы поверх интерфейса</div></div><button class="toggle" id="snowToggle" role="switch" aria-checked="false" aria-label="Включить снег"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Сакура</div><div class="setting-description">Тёмно-розовое оформление с вашими обоями</div></div><button class="toggle" id="sakuraToggle" role="switch" aria-checked="false" aria-label="Включить оформление Сакура"><span class="toggle-thumb"></span></button></div><div class="settings-group-label" style="margin-top:20px">Режим игры</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Игра с ботом</div><div class="setting-description">Играть одному против компьютера</div></div><button class="toggle" id="botToggle" role="switch" aria-checked="false" aria-label="Включить игру с ботом"><span class="toggle-thumb"></span></button></div></section></div>
+<div class="modal-backdrop" id="settingsModal" aria-hidden="true"><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sheet-head"><div class="sheet-title" id="settingsTitle">Настройки</div><button class="sheet-close" id="settingsClose" aria-label="Закрыть">×</button></div><div class="settings-group-label">Оформление</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Снег</div><div class="setting-description">Лёгкие анимированные частицы поверх интерфейса</div></div><button class="toggle" id="snowToggle" role="switch" aria-checked="false" aria-label="Включить снег"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Сакура</div><div class="setting-description">Ярко-розовое оформление с вашими обоями</div></div><button class="toggle" id="sakuraToggle" role="switch" aria-checked="false" aria-label="Включить оформление Сакура"><span class="toggle-thumb"></span></button></div><div class="settings-group-label" style="margin-top:20px">Режим игры</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Игра с ботом</div><div class="setting-description">Играть одному против компьютера</div></div><button class="toggle" id="botToggle" role="switch" aria-checked="false" aria-label="Включить игру с ботом"><span class="toggle-thumb"></span></button></div></section></div>
 <div class="toast" id="toast"></div>
 <div class="error-backdrop" id="errorModal" aria-hidden="true"><section class="error-dialog" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle"><div class="error-title" id="errorTitle">Ошибка подключения</div><div class="error-message" id="errorMessage"></div><button class="error-exit" id="errorExit" type="button">Выйти</button></section></div>
 
@@ -301,8 +305,8 @@ function listenRoom(){
    if(!host&&!d.hostConnected)toast('Создатель комнаты отключился');
  },err=>toast('Ошибка базы данных: '+err.message));
 }
-function botScore(state,player){const win=wins.find(line=>state[line[0]]&&state[line[0]]===state[line[1]]&&state[line[1]]===state[line[2]]);if(win)return state[win[0]]==='O'?10:-10;if(state.every(Boolean))return 0;const scores=[];for(let i=0;i<9;i++)if(!state[i]){state[i]=player;const score=botScore(state,player==='O'?'X':'O');state[i]='';scores.push({i,score})}return player==='O'?Math.max(...scores.map(x=>x.score)):Math.min(...scores.map(x=>x.score))}
-function botMove(){if(!botModeActive||ended||turn!=='O')return;let best=-Infinity,choices=[];for(let i=0;i<9;i++)if(!board[i]){board[i]='O';const score=botScore(board,'X');board[i]='';if(score>best){best=score;choices=[i]}else if(score===best)choices.push(i)}if(choices.length){board[choices[Math.floor(Math.random()*choices.length)]]='O';turn='X';render()}}
+function findTacticalMove(mark){for(const line of wins){const cells=line.map(i=>board[i]);if(cells.filter(v=>v===mark).length===2&&cells.includes(''))return line[cells.indexOf('')]}return -1}
+function botMove(){if(!botModeActive||ended||turn!=='O')return;let choice=findTacticalMove('O');if(choice<0)choice=findTacticalMove('X');if(choice<0&&!board[4])choice=4;if(choice<0){const corners=[0,2,6,8].filter(i=>!board[i]);if(corners.length)choice=corners[Math.floor(Math.random()*corners.length)]}if(choice<0){const sides=[1,3,5,7].filter(i=>!board[i]);if(sides.length)choice=sides[Math.floor(Math.random()*sides.length)]}if(choice>=0){board[choice]='O';turn='X';render()}}
 async function move(i){
  if(!connected||ended||movePending||board[i]||turn!==(host?'X':'O')||(!roomRef&&!botModeActive))return;
  const previousBoard=board.slice(),previousTurn=turn;
@@ -321,7 +325,7 @@ async function move(i){
 async function reset(){
  if(!connected||!ended)return;
  const empty=Array(9).fill('');
- board=empty;turn='X';movePending=false;renderedMarks=Array(9).fill(null);renderedWin='';
+ board=empty;turn='X';movePending=false;renderedMarks=Array(9).fill(null);renderedWin='';boardCells.forEach(cell=>{cell.textContent='';cell.className='cell';cell.disabled=false});
  if(winOverlay){winOverlay.remove();winOverlay=null}
  render();
  if(botModeActive)return;
@@ -329,7 +333,7 @@ async function reset(){
  try{await update(roomRef,{board:empty,turn:'X'})}
  catch(e){toast('Не удалось начать реванш: '+e.message)}
 }
-function startBotGame(){botModeActive=true;roomRef=null;room='БОТ';host=true;connected=true;board=Array(9).fill('');turn='X';ended=false;movePending=false;renderedMarks=Array(9).fill(null);renderedWin='';if(winOverlay){winOverlay.remove();winOverlay=null}$('playerX').querySelector('small').textContent='ИГРОК';$('playerX').querySelector('.player div div').textContent='Вы / X';$('playerO').querySelector('small').textContent='СОПЕРНИК';$('playerO').querySelector('.player div div').textContent='Бот / O';$('rematchBtn').disabled=true;showGame()}
+function startBotGame(){closeSettings();botModeActive=true;roomRef=null;room='БОТ';host=true;connected=true;board=Array(9).fill('');turn='X';ended=false;movePending=false;renderedMarks=Array(9).fill(null);renderedWin='';if(winOverlay){winOverlay.remove();winOverlay=null}$('playerX').querySelector('small').textContent='ИГРОК';$('playerX').querySelector('.player div div').textContent='Вы / X';$('playerO').querySelector('small').textContent='СОПЕРНИК';$('playerO').querySelector('.player div div').textContent='Бот / O';$('rematchBtn').disabled=true;showGame()}
 async function createRoom(){
  if(botOn){startBotGame();return}
  if($('createBtn').disabled)return;
