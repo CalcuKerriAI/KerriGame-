@@ -116,8 +116,7 @@ function closeSettings(){$('settingsModal').classList.remove('open');$('settings
 function setupKinetic(){
  const line=$('kineticLine');if(!line)return;
  const phrases=[['Играй','вместе','с','друзьями'],['Создай','комнату','и','побеждай'],['Твой','ход','твоя','победа']];
- const speed=.2;
- const slow=ms=>ms/speed;
+ const speed=.85;
  let phraseIndex=0,stopped=false,timer=0,animations=[];
  line.style.display='flex';
  line.style.alignItems='center';
@@ -126,51 +125,56 @@ function setupKinetic(){
  line.style.whiteSpace='nowrap';
  line.style.fontSize='clamp(16px,6.2vw,30px)';
  const pause=ms=>new Promise(resolve=>{timer=setTimeout(resolve,ms)});
- const animate=(el,frames,baseDuration)=> {
-  const animation=el.animate(frames,{duration:slow(baseDuration),easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
+ const animate=(el,frames,duration,easing='cubic-bezier(.2,.8,.2,1)')=>{
+  const animation=el.animate(frames,{duration:Math.round(duration/speed),easing,fill:'forwards'});
   animations.push(animation);
   return animation.finished.catch(()=>{});
+ };
+ const fit=()=>{
+  line.style.fontSize='clamp(16px,6.2vw,30px)';
+  const max=line.parentElement.clientWidth-18;
+  if(line.scrollWidth>max){
+   const current=parseFloat(getComputedStyle(line).fontSize);
+   line.style.fontSize=Math.max(14,current*max/line.scrollWidth)+'px';
+  }
  };
  const run=async()=>{
   while(!stopped){
    const words=phrases[phraseIndex++%phrases.length];
    line.replaceChildren();animations=[];
-   const spans=words.map(word=>{
+   const placed=[];
+   for(let i=0;i<words.length;i++){
+    if(stopped)return;
+    const before=placed.map(el=>({el,left:el.getBoundingClientRect().left}));
     const el=document.createElement('span');
-    el.className='kinetic-word';el.textContent=word;
-    el.style.opacity='0';el.style.filter='blur(8px)';
-    el.style.transform='translate3d(0,13px,0) scale(.97)';
-    line.appendChild(el);return el;
-   });
-   const fit=()=>{
-    line.style.fontSize='clamp(16px,6.2vw,30px)';
-    const max=line.parentElement.clientWidth-18;
-    if(line.scrollWidth>max){
-     const current=parseFloat(getComputedStyle(line).fontSize);
-     line.style.fontSize=Math.max(14,current*max/line.scrollWidth)+'px';
-    }
-   };
-   fit();
-   for(let i=0;i<spans.length;i++){
-    if(stopped)return;
-    const el=spans[i];
-    await animate(el,[
-     {opacity:0,filter:'blur(8px)',transform:'translate3d(0,13px,0) scale(.97)'},
+    el.className='kinetic-word';el.textContent=words[i];
+    el.style.opacity='0';el.style.filter='blur(3.5px)';
+    el.style.transform=i===0?'translate3d(0,0,0) scale(.992)':'translate3d(88px,0,0) scale(.992)';
+    line.appendChild(el);placed.push(el);
+    fit();
+    const moves=before.map(item=>{
+     const nextLeft=item.el.getBoundingClientRect().left;
+     const delta=item.left-nextLeft;
+     return item.el.animate([
+      {transform:`translate3d(${delta}px,0,0)`},
+      {transform:'translate3d(0,0,0)'}
+     ],{duration:Math.round(430/speed),easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
+    });
+    const incoming=animate(el,[
+     {opacity:0,filter:'blur(3.5px)',transform:i===0?'translate3d(0,6px,0) scale(.992)':'translate3d(88px,0,0) scale(.992)'},
      {opacity:1,filter:'blur(0)',transform:'translate3d(0,0,0) scale(1)'}
-    ],420);
-    if(i<spans.length-1)await pause(slow(90));
+    ],i===0?340:430);
+    await Promise.all([incoming,...moves.map(a=>a.finished.catch(()=>{}))]);
+    if(i<words.length-1)await pause(Math.round(150/speed));
    }
    if(stopped)return;
-   await pause(slow(700));
+   await pause(900);
    if(stopped)return;
-   for(let i=spans.length-1;i>=0;i--){
-    if(stopped)return;
-    await animate(spans[i],[
-     {opacity:1,filter:'blur(0)',transform:'translate3d(0,0,0)'},
-     {opacity:0,filter:'blur(7px)',transform:'translate3d(0,-10px,0)'}
-    ],220);
-   }
-   await pause(slow(180));
+   await Promise.all(placed.map(el=>animate(el,[
+    {opacity:1,filter:'blur(0)',transform:'translate3d(0,0,0)'},
+    {opacity:0,filter:'blur(2.5px)',transform:'translate3d(0,-6px,0)'}
+   ],260,'cubic-bezier(.4,0,.2,1)')));
+   await pause(320);
   }
  };
  run();
