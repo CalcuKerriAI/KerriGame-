@@ -7,14 +7,13 @@ The social layer uses the same Firebase project already configured in `index.htm
 1. Firebase Console → Authentication → Sign-in method → enable **Email/Password**.
 2. Firebase Console → Firestore Database → create a database.
 3. Firebase Console → Storage → get started.
-4. In Authentication → Settings → Authorized domains, make sure the GitHub Pages domain is present.
+4. In Authentication → Settings → Authorized domains, make sure `calcukerriai.github.io` is present.
 
 ## Deploy security rules
 
 From a local copy of this repository, with Firebase CLI installed and logged in:
 
 ```bash
-firebase use kerrigame
 firebase deploy --only firestore:rules,storage
 ```
 
