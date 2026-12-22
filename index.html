@@ -133,9 +133,10 @@ function setupKinetic(){
  const fit=()=>{
   line.style.fontSize='clamp(16px,6.2vw,30px)';
   const max=line.parentElement.clientWidth-18;
-  if(line.scrollWidth>max){
+  const naturalWidth=placed.reduce((sum,el)=>sum+el.offsetWidth,0)+Math.max(0,placed.length-1)*parseFloat(getComputedStyle(line).columnGap||'0');
+  if(naturalWidth>max){
    const current=parseFloat(getComputedStyle(line).fontSize);
-   line.style.fontSize=Math.max(14,current*max/line.scrollWidth)+'px';
+   line.style.fontSize=Math.max(16,current*max/naturalWidth)+'px';
   }
  };
  const run=async()=>{
