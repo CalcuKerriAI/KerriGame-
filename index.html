@@ -69,7 +69,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .toggle[aria-checked="true"] .toggle-thumb{transform:translateX(22px);background:#17181c}
 .toggle:active .toggle-thumb{width:27px}
 .toggle:focus-visible{outline:2px solid #fff;outline-offset:4px}.btn:disabled{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.07);color:#696b73;box-shadow:none;cursor:not-allowed}.mode-warning{display:none;color:#ff666f;font-size:11px;text-align:center;line-height:1.4;margin:-2px 0 2px}.mode-warning.show{display:block}.actions .btn:disabled{opacity:.55}
-#snowCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:0;transition:opacity .8s ease}
+#snowCanvas,#sakuraCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:0;transition:opacity .8s ease}#sakuraCanvas{will-change:opacity}
 #snowCanvas.active{opacity:.75}
 @media(min-width:600px){.modal-backdrop{align-items:center}.settings-sheet{margin:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
@@ -136,6 +136,7 @@ body.sakura .panel,body.sakura .settings-trigger,body.sakura .btn,body.sakura .p
 <div class="footer">KERRIPLAY · PLAY TOGETHER</div>
 </main>
 <canvas id="snowCanvas" aria-hidden="true"></canvas>
+<canvas id="sakuraCanvas" aria-hidden="true"></canvas>
 <div class="modal-backdrop" id="settingsModal" aria-hidden="true"><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sheet-head"><div class="sheet-title" id="settingsTitle">Настройки</div><button class="sheet-close" id="settingsClose" aria-label="Закрыть">×</button></div><div class="settings-group-label">Оформление</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Снег</div><div class="setting-description">Лёгкие анимированные частицы поверх интерфейса</div></div><button class="toggle" id="snowToggle" role="switch" aria-checked="false" aria-label="Включить снег"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Сакура</div><div class="setting-description">Ярко-розовое оформление с вашими обоями</div></div><button class="toggle" id="sakuraToggle" role="switch" aria-checked="false" aria-label="Включить оформление Сакура"><span class="toggle-thumb"></span></button></div><div class="settings-group-label" style="margin-top:20px">Режим игры</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Игра с ботом</div><div class="setting-description">Играть одному против компьютера</div></div><button class="toggle" id="botToggle" role="switch" aria-checked="false" aria-label="Включить игру с ботом"><span class="toggle-thumb"></span></button></div></section></div>
 <div class="toast" id="toast"></div>
 <div class="error-backdrop" id="errorModal" aria-hidden="true"><section class="error-dialog" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle"><div class="error-title" id="errorTitle">Ошибка подключения</div><div class="error-message" id="errorMessage"></div><button class="error-exit" id="errorExit" type="button">Выйти</button></section></div>
@@ -160,7 +161,7 @@ const db = getDatabase(app);
 const $=id=>document.getElementById(id);
 let roomRef=null,roomUnsub=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false,movePending=false,botModeActive=false,botOn=localStorage.getItem('kerri-bot')==='1';
 const motionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',sakuraOn=localStorage.getItem('kerri-sakura')==='1',kineticTimer=0;
+let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,sakuraFrame=0,sakuraParticles=[],sakuraSync=null,sakuraOn=localStorage.getItem('kerri-snow')==='1',sakuraOn=localStorage.getItem('kerri-sakura')==='1',kineticTimer=0;
 if(snowOn&&sakuraOn){sakuraOn=false;localStorage.setItem('kerri-sakura','0')}
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
@@ -231,7 +232,7 @@ function initSnow(){
  snowSync=()=>{canvas.classList.toggle('active',snowOn);if(snowOn&&!document.hidden&&!snowFrame)snowFrame=requestAnimationFrame(draw);else if(!snowOn&&snowFrame){cancelAnimationFrame(snowFrame);snowFrame=0;ctx.clearRect(0,0,innerWidth,innerHeight)}};
  document.addEventListener('visibilitychange',snowSync);snowSync();
 }
-function syncThemeSettings(){document.body.classList.toggle('sakura',sakuraOn);setToggle($('snowToggle'),snowOn);setToggle($('sakuraToggle'),sakuraOn);$('snowToggle').disabled=sakuraOn;$('sakuraToggle').disabled=snowOn;}
+function syncThemeSettings(){document.body.classList.toggle('sakura',sakuraOn);setToggle($('snowToggle'),snowOn);setToggle($('sakuraToggle'),sakuraOn);$('snowToggle').disabled=sakuraOn;$('sakuraToggle').disabled=snowOn;if(sakuraSync)sakuraSync();}
 function updateSnow(on){if(on&&sakuraOn){toast('Сначала выключите оформление «Сакура»');return}snowOn=!!on;localStorage.setItem('kerri-snow',snowOn?'1':'0');syncThemeSettings();if(snowSync)snowSync();else initSnow();}
 function updateSakura(on){if(on&&snowOn){toast('Сначала выключите снег');return}sakuraOn=!!on;localStorage.setItem('kerri-sakura',sakuraOn?'1':'0');syncThemeSettings();}
 $('settingsOpen').addEventListener('click',openSettings);$('settingsClose').addEventListener('click',closeSettings);
@@ -241,7 +242,52 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
 document.addEventListener('selectstart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('dragstart',e=>e.preventDefault());
-syncThemeSettings();setToggle($('botToggle'),botOn);initSnow();if(motionOK)setupKinetic();
+syncThemeSettings();setToggle($('botToggle'),botOn);initSnow();initSakura();if(motionOK)setupKinetic();
+function initSakura(){
+ const canvas=$('sakuraCanvas'),ctx=canvas.getContext('2d',{alpha:true});
+ const resize=()=>{
+  const dpr=Math.min(window.devicePixelRatio||1,1.25);
+  canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+ };
+ resize();window.addEventListener('resize',resize,{passive:true});
+ const makePetal=()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight- innerHeight,
+  size:4.5+Math.random()*5.5,speed:.65+Math.random()*.8,drift:(Math.random()-.5)*.65,
+  phase:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.035,angle:Math.random()*Math.PI*2,
+  alpha:.58+Math.random()*.35,hue:Math.random()<.25?340:330});
+ const count=innerWidth<600?19:29;
+ sakuraParticles=Array.from({length:count},makePetal);
+ const draw=()=>{
+  sakuraFrame=0;if(!sakuraOn||document.hidden)return;
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  for(const p of sakuraParticles){
+   p.phase+=.018;p.angle+=p.spin;p.y+=p.speed;
+   p.x+=p.drift+Math.sin(p.phase)*.48;
+   if(p.y>innerHeight+24){p.y=-20-Math.random()*60;p.x=Math.random()*innerWidth}
+   if(p.x<-30)p.x=innerWidth+20;if(p.x>innerWidth+30)p.x=-20;
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
+   ctx.globalAlpha=p.alpha;
+   const w=p.size,h=p.size*1.48;
+   const grad=ctx.createLinearGradient(-w/2,-h/2,w/2,h/2);
+   grad.addColorStop(0,'#ffd5e8');grad.addColorStop(.48,p.hue===340?'#ff8dbb':'#ffadd0');grad.addColorStop(1,'#ed4e91');
+   ctx.fillStyle=grad;ctx.beginPath();
+   ctx.moveTo(0,h*.52);
+   ctx.bezierCurveTo(-w*.72,h*.05,-w*.62,-h*.48,0,-h*.5);
+   ctx.bezierCurveTo(w*.62,-h*.48,w*.72,h*.05,0,h*.52);
+   ctx.fill();
+   ctx.strokeStyle='rgba(255,235,245,.62)';ctx.lineWidth=.55;
+   ctx.beginPath();ctx.moveTo(0,h*.38);ctx.quadraticCurveTo(w*.08,0,0,-h*.4);ctx.stroke();
+   ctx.restore();
+  }
+  sakuraFrame=requestAnimationFrame(draw);
+ };
+ sakuraSync=()=>{
+  canvas.style.opacity=sakuraOn?'1':'0';
+  if(sakuraOn&&!document.hidden&&!sakuraFrame)sakuraFrame=requestAnimationFrame(draw);
+  else if(!sakuraOn&&sakuraFrame){cancelAnimationFrame(sakuraFrame);sakuraFrame=0;ctx.clearRect(0,0,innerWidth,innerHeight)}
+ };
+ document.addEventListener('visibilitychange',sakuraSync);sakuraSync();
+}
 function syncBotSetting(){ $('createBtn').textContent=botOn?'Начать игру':'Создать игру';$('showJoinBtn').disabled=botOn;$('botModeWarning').classList.toggle('show',botOn);if(botOn){$('joinBox').classList.remove('show');$('joinBox').inert=true;$('joinBox').setAttribute('aria-hidden','true')} }
 function updateBot(on){botOn=!!on;localStorage.setItem('kerri-bot',botOn?'1':'0');setToggle($('botToggle'),botOn);syncBotSetting()}
 function showGame(){ $('lobby').style.display='none';$('game').classList.remove('leaving');$('game').classList.add('show');$('roomCode').textContent=room;$('waitingCode').textContent=room;$('waitingRoom').classList.toggle('show',!connected&&!botModeActive);$('gameContent').classList.toggle('hidden',!connected&&!botModeActive);$('game').classList.toggle('bot-mode',botModeActive);render() }
