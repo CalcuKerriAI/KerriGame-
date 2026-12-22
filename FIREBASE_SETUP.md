@@ -17,7 +17,7 @@ From a local copy of this repository, with Firebase CLI installed and logged in:
 firebase deploy --only firestore,storage
 ```
 
-The repository contains `firebase.json`, `firestore.rules`, and `storage.rules`. Do not launch the social features with open/test rules.
+The repository contains `firebase.json`, `firestore.rules`, `firestore.indexes.json`, and `storage.rules`. Do not launch the social features with open/test rules.
 
 ## Current E2EE limitations — read before using
 
