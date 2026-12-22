@@ -381,7 +381,7 @@ $('createBtn').onclick=createRoom;
 $('showJoinBtn').onclick=()=>{const opening=!$('joinBox').classList.contains('show');$('joinBox').classList.toggle('show',opening);$('joinBox').inert=!opening;$('joinBox').setAttribute('aria-hidden',String(!opening));if(opening)setTimeout(()=>$('roomInput').focus(),260)};
 $('pasteBtn').onclick=async()=>{try{if(!navigator.clipboard||!navigator.clipboard.readText)throw new Error('clipboard unavailable');const value=(await navigator.clipboard.readText()).trim();if(!value){toast('Буфер обмена пуст');return}$('roomInput').value=value;$('roomInput').focus();$('roomInput').scrollLeft=$('roomInput').scrollWidth;toast('Код вставлен')}catch(e){toast('Разрешите доступ к буферу или вставьте код вручную');$('roomInput').focus()}};
 $('joinBtn').onclick=joinRoom;
-$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(room);toast('Код скопирован')}catch(e){toast('Код комнаты: '+room)}};$('waitingCopy').onclick=async()=>{try{await navigator.clipboard.writeText(room);toast('Код скопирован')}catch(e){toast('Код комнаты: '+room)}};$('waitingExit').onclick=()=>$ ('leaveBtn').click();
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(room);toast('Код скопирован')}catch(e){toast('Код комнаты: '+room)}};$('waitingCopy').onclick=async()=>{try{await navigator.clipboard.writeText(room);toast('Код скопирован')}catch(e){toast('Код комнаты: '+room)}};$('waitingExit').onclick=()=>$('leaveBtn').click();
 $('rematchBtn').onclick=reset;
 $('leaveBtn').onclick=()=>{
  if(leaving)return;
