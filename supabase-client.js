@@ -310,3 +310,37 @@ export function onAccountChange(callback) {
   });
   return () => data.subscription.unsubscribe();
 }
+
+
+export async function readGameRoom(roomCode) {
+  return unwrap(supabase.from("game_rooms").select("*").eq("room_code", roomCode).maybeSingle());
+}
+
+export async function releaseGuestSlot(roomCode) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.from("game_rooms").update({ guest_uid: null, status: "waiting" })
+    .eq("room_code", roomCode).eq("host_uid", user.id).select("*").single());
+}
+
+export async function subscribeRoomPresence(roomCode, role, callback) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  const channel = supabase.channel("kerriplay-room-presence-" + roomCode, {
+    config: { presence: { key: user.id } }
+  });
+  channel.on("presence", { event: "sync" }, () => {
+    const entries = Object.values(channel.presenceState()).flat();
+    callback({
+      hostConnected: entries.some(entry => entry.role === "host"),
+      guestConnected: entries.some(entry => entry.role === "guest")
+    });
+  });
+  channel.subscribe(async status => {
+    if (status === "SUBSCRIBED") {
+      const { error } = await channel.track({ uid: user.id, role, online_at: new Date().toISOString() });
+      if (error) console.warn("Room presence:", error.message);
+    }
+  });
+  return () => { supabase.removeChannel(channel); };
+}
