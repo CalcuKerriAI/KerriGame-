@@ -6,7 +6,7 @@ The social layer uses the same Firebase project already configured in `index.htm
 
 1. Firebase Console → Authentication → Sign-in method → enable **Email/Password**.
 2. Firebase Console → Firestore Database → create a database.
-3. Firebase Console → Storage → get started.
+3. Firebase Console → Storage → get started. **Cloud Storage for Firebase currently requires the Blaze pay-as-you-go plan**, even if your usage stays within no-cost quotas. Link billing only if you accept that requirement; set budget alerts first.
 4. In Authentication → Settings → Authorized domains, make sure `calcukerriai.github.io` is present.
 
 ## Deploy security rules
