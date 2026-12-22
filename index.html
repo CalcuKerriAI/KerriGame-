@@ -14,7 +14,7 @@
 <title>KerriPlay — играй вместе</title>
 <style>
 :root{color-scheme:dark;--bg:#08090c;--panel:rgba(255,255,255,.065);--line:rgba(255,255,255,.12);--muted:#92949d;--white:#f5f5f7;--ease:cubic-bezier(.2,.8,.2,1)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{ -webkit-user-select:none;user-select:none}html{margin:0;width:100%;min-height:100%;height:auto;background:#08090c}body{position:relative;margin:0;width:100%;min-height:100vh;min-height:100dvh;height:auto;overflow-x:hidden;overflow-y:auto;background:#08090c;color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,Arial,sans-serif;-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{ -webkit-user-select:none;user-select:none}html{margin:0;width:100%;min-height:100%;height:auto;background:#08090c}body{position:relative;margin:0;width:100%;min-height:100vh;min-height:100dvh;height:auto;overflow-x:hidden;overflow-y:hidden;background:#08090c;color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,Arial,sans-serif;-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto}
 body:before,body:after{content:"";position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:none;opacity:.075;animation:none}
 body:before{width:55vw;height:55vw;left:-18vw;top:3vh;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.22) 35%,transparent 70%)}
 body:after{width:60vw;height:60vw;right:-25vw;bottom:-12vh;background:radial-gradient(circle,#d9e0ef 0,rgba(210,220,240,.12) 34%,transparent 70%);animation-delay:-8s}
@@ -37,7 +37,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .game .panel,.player,.status,.game-actions{transition:opacity .42s ease,transform .55s cubic-bezier(.22,1,.36,1),background .45s ease,border-color .45s ease}
 .btn,.cell{transition-duration:.22s}
 
-.game-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}.btn.subtle{min-height:48px;padding:12px;font-size:13px}.footer{margin-top:auto;padding-top:35px;text-align:center;color:#656873;font-size:11px;letter-spacing:.5px}
+.game-actions{position:relative;z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}.game-actions button{position:relative;z-index:4;touch-action:manipulation;pointer-events:auto}.btn.subtle{min-height:48px;padding:12px;font-size:13px}.footer{margin-top:auto;padding-top:35px;text-align:center;color:#656873;font-size:11px;letter-spacing:.5px}
 .toast{position:fixed;z-index:5;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,20px) scale(.96);opacity:0;pointer-events:none;background:rgba(245,245,247,.92);backdrop-filter:none;-webkit-backdrop-filter:none;color:#15161a;padding:12px 17px;border-radius:100px;font-size:13px;font-weight:600;transition:transform .25s ease,opacity .25s ease,filter .25s ease;filter:none;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0) scale(1);filter:blur(0)}
 @media(min-height:850px){.hero{margin-bottom:38px}.panel{padding:24px}}
 
@@ -85,7 +85,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .error-exit{align-self:center;width:min(100%,180px);min-height:46px;border:1px solid rgba(255,255,255,.24);border-radius:14px;background:#fff;color:#050505;font-size:14px;font-weight:650;cursor:pointer;margin-top:2px}
 .error-exit:active{transform:scale(.97)}
 /* Sakura theme — vivid pink palette with a cross-fade background */
-body{transition:background-color .65s ease,color .65s ease}
+body.game-active{overflow-y:auto;overscroll-behavior-y:contain}body{transition:background-color .65s ease,color .65s ease}
 body:before{transition:opacity .85s cubic-bezier(.22,1,.36,1),transform .85s ease}
 body.sakura{--line:rgba(232,155,177,.48);--muted:#987784;background:#fff5f8;color:#573846}
 body.sakura:before{inset:0;width:100%;height:100%;left:0;top:0;border-radius:0;opacity:1;background:linear-gradient(180deg,rgba(255,247,250,.66),rgba(255,239,245,.78)),url("https://cdn.imagetourls.com/uploads/tyImg/ursWuroy.jpg") center/cover no-repeat}
@@ -291,7 +291,8 @@ function initSakura(){
 }
 function syncBotSetting(){ $('createBtn').textContent=botOn?'Начать игру':'Создать игру';$('showJoinBtn').disabled=botOn;$('botModeWarning').classList.toggle('show',botOn);if(botOn){$('joinBox').classList.remove('show');$('joinBox').inert=true;$('joinBox').setAttribute('aria-hidden','true')} }
 function updateBot(on){botOn=!!on;localStorage.setItem('kerri-bot',botOn?'1':'0');setToggle($('botToggle'),botOn);syncBotSetting()}
-function showGame(){ $('lobby').style.display='none';$('game').classList.remove('leaving');$('game').classList.add('show');$('roomCode').textContent=room;$('waitingCode').textContent=room;$('waitingRoom').classList.toggle('show',!connected&&!botModeActive);$('gameContent').classList.toggle('hidden',!connected&&!botModeActive);$('game').classList.toggle('bot-mode',botModeActive);render() }
+function setScreenMode(mode){document.body.classList.toggle('game-active',mode==='game');}
+function showGame(){setScreenMode('game');$('lobby').style.display='none';$('game').classList.remove('leaving');$('game').classList.add('show');$('roomCode').textContent=room;$('waitingCode').textContent=room;$('waitingRoom').classList.toggle('show',!connected&&!botModeActive);$('gameContent').classList.toggle('hidden',!connected&&!botModeActive);$('game').classList.toggle('bot-mode',botModeActive);render() }
 let boardCells=[],renderedMarks=Array(9).fill(null),winOverlay=null,renderedWin='';
 function ensureBoard(){
  if(boardCells.length)return;
@@ -380,7 +381,7 @@ async function reset(){
  try{await update(roomRef,{board:empty,turn:'X'})}
  catch(e){toast('Не удалось начать реванш: '+e.message)}
 }
-function startBotGame(){closeSettings();botModeActive=true;roomRef=null;room='БОТ';host=true;connected=true;board=Array(9).fill('');turn='X';ended=false;movePending=false;renderedMarks=Array(9).fill(null);renderedWin='';if(winOverlay){winOverlay.remove();winOverlay=null}$('playerX').querySelector('small').textContent='ИГРОК';$('playerX').querySelector('.player div div').textContent='Вы / X';$('playerO').querySelector('small').textContent='СОПЕРНИК';$('playerO').querySelector('.player div div').textContent='Бот / O';$('rematchBtn').disabled=true;showGame()}
+function startBotGame(){closeSettings();setScreenMode('game');botModeActive=true;roomRef=null;room='БОТ';host=true;connected=true;board=Array(9).fill('');turn='X';ended=false;movePending=false;renderedMarks=Array(9).fill(null);renderedWin='';if(winOverlay){winOverlay.remove();winOverlay=null}$('playerX').querySelector('small').textContent='ИГРОК';$('playerX').querySelector('div div').textContent='Вы / X';$('playerO').querySelector('small').textContent='СОПЕРНИК';$('playerO').querySelector('div div').textContent='Бот / O';$('rematchBtn').disabled=true;showGame()}
 async function createRoom(){
  if(botOn){startBotGame();return}
  if($('createBtn').disabled)return;
@@ -463,6 +464,7 @@ $('leaveBtn').onclick=()=>{
  // Do not wait for the network to switch screens.
  setTimeout(()=>{
   $('game').classList.remove('show','leaving');
+  setScreenMode('lobby');
   $('lobby').style.display='';
   $('createBtn').disabled=false;syncBotSetting();$('playerX').querySelector('small').textContent='ИГРОК 1';$('playerX').querySelector('div div').textContent='Вы / X';$('playerO').querySelector('small').textContent='ИГРОК 2';$('playerO').querySelector('div div').textContent='Друг / O';$('game').classList.remove('bot-mode');
   $('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру';
