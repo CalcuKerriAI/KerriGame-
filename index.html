@@ -352,7 +352,7 @@ function setScreenMode(mode){
  lobby.style.pointerEvents=inGame?'none':'auto';
  game.style.pointerEvents=inGame?'auto':'none';
 }
-function showGame(){setScreenMode('game');$('lobby').style.display='none';$('game').classList.remove('leaving');$('game').classList.add('show');$('roomCode').textContent=room;$('waitingCode').textContent=room;$('waitingRoom').classList.toggle('show',!connected&&!botModeActive);$('gameContent').classList.toggle('hidden',!connected&&!botModeActive);$('game').classList.toggle('bot-mode',botModeActive);render() }
+function showGame(){setScreenMode('game');$('lobby').style.display='none';$('game').style.display='block';$('game').classList.remove('leaving');$('game').classList.add('show');$('roomCode').textContent=room;$('waitingCode').textContent=room;$('waitingRoom').classList.toggle('show',!connected&&!botModeActive);$('gameContent').classList.toggle('hidden',!connected&&!botModeActive);$('game').classList.toggle('bot-mode',botModeActive);render() }
 let boardCells=[],renderedMarks=Array(9).fill(null),winOverlay=null,renderedWin='';
 function ensureBoard(){
  if(boardCells.length)return;
@@ -535,6 +535,7 @@ $('leaveBtn').onclick=()=>{
  $('joinBox').classList.remove('show');$('joinBox').inert=true;$('joinBox').setAttribute('aria-hidden','true');
  setTimeout(()=>{
   $('game').classList.remove('show','leaving');
+  $('game').style.display='none';
   $('lobby').classList.remove('screen-entering');
   $('createBtn').disabled=false;syncBotSetting();
   $('leaveBtn').disabled=false;leaving=false;
