@@ -103,7 +103,8 @@ export async function listFriends() {
   if (!user) throw new Error("Сначала войдите в аккаунт.");
   const links = await unwrap(supabase.from("friendships").select("friend_id").eq("user_id", user.id));
   if (!links.length) return [];
-  const rows = await unwrap(supabase.from("profiles").select("*").in("id", links.map(x => x.friend_id)));\n  return rows.map(row => ({ uid: row.id, loginId: row.login_id, displayName: row.display_name, username: row.username, bio: row.bio, avatarUrl: row.avatar_url, publicKey: row.public_key, createdAt: row.created_at }));
+  const rows = await unwrap(supabase.from("profiles").select("*").in("id", links.map(x => x.friend_id)));
+  return rows.map(row => ({ uid: row.id, loginId: row.login_id, displayName: row.display_name, username: row.username, bio: row.bio, avatarUrl: row.avatar_url, publicKey: row.public_key, createdAt: row.created_at }));
 }
 
 export async function listIncomingRequests() {
