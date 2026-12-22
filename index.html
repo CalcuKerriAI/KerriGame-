@@ -404,7 +404,20 @@ function listenRoom(){
  },err=>toast('Ошибка базы данных: '+err.message));
 }
 function findTacticalMove(mark){for(const line of wins){const cells=line.map(i=>board[i]);if(cells.filter(v=>v===mark).length===2&&cells.includes(''))return line[cells.indexOf('')]}return -1}
-function botMove(){if(!botModeActive||ended||turn!=='O')return;let choice=findTacticalMove('O');if(choice<0)choice=findTacticalMove('X');if(choice<0&&!board[4])choice=4;if(choice<0){const corners=[0,2,6,8].filter(i=>!board[i]);if(corners.length)choice=corners[Math.floor(Math.random()*corners.length)]}if(choice<0){const sides=[1,3,5,7].filter(i=>!board[i]);if(sides.length)choice=sides[Math.floor(Math.random()*sides.length)]}if(choice>=0){board[choice]='O';turn='X';render()}}
+function botMove(){
+ if(!botModeActive||ended||turn!=='O')return;
+ const free=board.map((v,i)=>v? -1:i).filter(i=>i>=0);
+ if(!free.length)return;
+ // Easy difficulty: the bot takes a winning move, but deliberately misses
+ // some blocks and sometimes chooses a non-optimal square so it can be beaten.
+ let choice=findTacticalMove('O');
+ if(choice<0&&Math.random()<.58)choice=free[Math.floor(Math.random()*free.length)];
+ if(choice<0&&Math.random()<.42)choice=findTacticalMove('X');
+ if(choice<0&&!board[4]&&Math.random()<.55)choice=4;
+ if(choice<0){const corners=[0,2,6,8].filter(i=>!board[i]);if(corners.length&&Math.random()<.5)choice=corners[Math.floor(Math.random()*corners.length)]}
+ if(choice<0)choice=free[Math.floor(Math.random()*free.length)];
+ board[choice]='O';turn='X';render();
+}
 async function move(i){
  if(!connected||ended||movePending||board[i]||turn!==(host?'X':'O')||(!roomRef&&!botModeActive))return;
  const previousBoard=board.slice(),previousTurn=turn;
