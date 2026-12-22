@@ -346,7 +346,10 @@ function setScreenMode(mode){
  const inGame=mode==='game';
  document.body.classList.toggle('game-active',inGame);
  const lobby=$('lobby'),game=$('game');
- lobby.inert=inGame;game.inert=!inGame;
+ // Explicitly synchronize inert attributes as well as the DOM properties.
+ // This avoids stale inert state on iOS Safari after returning from bot mode.
+ if(inGame){lobby.inert=true;lobby.setAttribute('inert','');game.inert=false;game.removeAttribute('inert')}
+ else{game.inert=true;game.setAttribute('inert','');lobby.inert=false;lobby.removeAttribute('inert')}
  lobby.setAttribute('aria-hidden',String(inGame));
  game.setAttribute('aria-hidden',String(!inGame));
  lobby.style.pointerEvents=inGame?'none':'auto';
