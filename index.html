@@ -555,6 +555,8 @@ $('leaveBtn').onclick=()=>{
  setTimeout(()=>{
   $('game').classList.remove('show','leaving');
   $('lobby').classList.remove('screen-entering');
+  // Clear the leave guard before enabling the start button; createRoom() checks it.
+  leaving=false;
   $('createBtn').disabled=false;syncBotSetting();
   $('leaveBtn').disabled=false;leaving=false;
  },560);
