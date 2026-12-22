@@ -522,6 +522,10 @@ $('leaveBtn').onclick=()=>{
  $('lobby').classList.add('screen-entering');
  $('game').classList.add('leaving');
  setScreenMode('lobby');
+ // The game section contains both the board and the room-code waiting screen.
+ // Hide the whole section immediately so neither can remain below the lobby.
+ $('game').hidden=true;
+ $('game').style.display='none';
  $('createBtn').disabled=true;
  const cleanup=(async()=>{
   if(!oldRoomRef||wasBot)return;
@@ -535,8 +539,6 @@ $('leaveBtn').onclick=()=>{
  $('joinBox').classList.remove('show');$('joinBox').inert=true;$('joinBox').setAttribute('aria-hidden','true');
  setTimeout(()=>{
   $('game').classList.remove('show','leaving');
-  $('game').style.display='none';
-  $('game').hidden=true;
   $('lobby').classList.remove('screen-entering');
   $('createBtn').disabled=false;syncBotSetting();
   $('leaveBtn').disabled=false;leaving=false;
