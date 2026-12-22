@@ -1,20 +1,9 @@
 import * as SB from "./supabase-client.js";
-const validUsername=value=>/^[\p{L}\p{N}_]{3,20}$/u.test(value);
-const profileBio=p=>p?.bio||((CREATOR_LOGIN_ID&&p?.loginId===CREATOR_LOGIN_ID)?"псевдосоздатель ии слопа":"");
-const profileBadge=p=>(CREATOR_LOGIN_ID&&p?.loginId===CREATOR_LOGIN_ID)?'<span class="soc-badge">петух</span>':"";
-const b64=a=>{const bytes=new Uint8Array(a);let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary)},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const safe=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;","'":"&#39;"}[c]));
-const toast=s=>{if(!$("toast"))return;$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(window._socialToast);window._socialToast=setTimeout(()=>$("toast").classList.remove("show"),3200)};
-const open=id=>{$(id)?.classList.add("open");$(id)?.setAttribute("aria-hidden","false")},close=id=>{$(id)?.classList.remove("open");$(id)?.setAttribute("aria-hidden","true");if(id==="messageContext")$("focusedMessage")?.remove()};
 const $=id=>document.getElementById(id),state={user:null,profile:null,key:null,aes:null,chat:null,replyTo:null,objectUrls:[],unsubMessages:null,unsubChats:null,unsubRequests:null,unsubInvites:null,press:null};
-const CREATOR_LOGIN_ID="";
-const LOGIN_ALPHABET="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const generateLoginId=()=>{const bytes=crypto.getRandomValues(new Uint8Array(10));const raw=Array.from(bytes,b=>LOGIN_ALPHABET[b%LOGIN_ALPHABET.length]).join("");return "KRP-"+raw.slice(0,5)+"-"+raw.slice(5)};
 const enc=new TextEncoder(),dec=new TextDecoder();
 const CREATOR_LOGIN_ID="";
 const LOGIN_ALPHABET="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const generateLoginId=()=>{const bytes=crypto.getRandomValues(new Uint8Array(10));const raw=Array.from(bytes,b=>LOGIN_ALPHABET[b%LOGIN_ALPHABET.length]).join("");return "KRP-"+raw.slice(0,5)+"-"+raw.slice(5)};
-const loginEmail=value=>{const v=String(value||"").trim();if(v.includes("@"))return v;const id=v.toUpperCase();if(!/^KRP-[A-HJ-NP-Z2-9]{5}-[A-HJ-NP-Z2-9]{5}$/.test(id))throw Error("Введите логин KRP-XXXXX-XXXXX.");return id.replace(/-/g,"").toLowerCase()+"@accounts.kerriplay.invalid"};
 const validUsername=value=>/^[\p{L}\p{N}_]{3,20}$/u.test(value);
 const profileBio=p=>p?.bio||((CREATOR_LOGIN_ID&&p?.loginId===CREATOR_LOGIN_ID)?"псевдосоздатель ии слопа":"");
 const profileBadge=p=>(CREATOR_LOGIN_ID&&p?.loginId===CREATOR_LOGIN_ID)?'<span class="soc-badge">петух</span>':"";
@@ -22,7 +11,6 @@ const b64=a=>{const bytes=new Uint8Array(a);let binary="";for(let i=0;i<bytes.le
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast=s=>{if(!$("toast"))return;$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(window._socialToast);window._socialToast=setTimeout(()=>$("toast").classList.remove("show"),3200)};
 const open=id=>{$(id)?.classList.add("open");$(id)?.setAttribute("aria-hidden","false")},close=id=>{$(id)?.classList.remove("open");$(id)?.setAttribute("aria-hidden","true");if(id==="messageContext")$("focusedMessage")?.remove()};
-
 function setup(){
  if($("socialRoot"))return;
  const css=document.createElement("style");css.textContent=
