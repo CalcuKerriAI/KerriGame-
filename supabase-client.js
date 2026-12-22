@@ -94,8 +94,15 @@ export async function sendFriendRequest(targetUid) {
   const user = await currentUser();
   if (!user) throw new Error("Сначала войдите в аккаунт.");
   if (targetUid === user.id) throw new Error("Нельзя добавить самого себя.");
-  return unwrap(supabase.from("friend_requests")
-    .insert({ from_uid: user.id, to_uid: targetUid, status: "pending" }).select().single());
+  try {
+    return await unwrap(supabase.from("friend_requests")
+      .insert({ from_uid: user.id, to_uid: targetUid, status: "pending" }).select().single());
+  } catch (error) {
+    if (/duplicate key|unique constraint/i.test(String(error.message || ""))) {
+      throw new Error("Заявка уже отправлена или ожидает ответа.");
+    }
+    throw error;
+  }
 }
 
 export async function listFriends() {
@@ -136,7 +143,13 @@ export async function getOrCreateChat(otherUid) {
   if (otherUid === user.id) throw new Error("Нельзя открыть чат с самим собой.");
   const [user_a, user_b] = [user.id, otherUid].sort();
   let chat = await unwrap(supabase.from("chats").select("*").eq("user_a", user_a).eq("user_b", user_b).maybeSingle());
-  if (!chat) chat = await unwrap(supabase.from("chats").insert({ user_a, user_b }).select("*").single());
+  if (chat) return chat;
+  try {
+    chat = await unwrap(supabase.from("chats").insert({ user_a, user_b }).select("*").single());
+  } catch (error) {
+    if (!/duplicate key|unique constraint/i.test(String(error.message || ""))) throw error;
+    chat = await unwrap(supabase.from("chats").select("*").eq("user_a", user_a).eq("user_b", user_b).single());
+  }
   return chat;
 }
 
