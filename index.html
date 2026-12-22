@@ -526,7 +526,8 @@ $('leaveBtn').onclick=()=>{
  // Hide the whole section immediately so neither can remain below the lobby.
  $('game').hidden=true;
  $('game').style.display='none';
- $('createBtn').disabled=true;
+ // Re-enable the lobby start button immediately after leaving.
+ $('createBtn').disabled=false;
  const cleanup=(async()=>{
   if(!oldRoomRef||wasBot)return;
   if(wasHost){await onDisconnect(oldRoomRef).cancel();await remove(oldRoomRef)}
