@@ -38,7 +38,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 <button class="btn primary" id="createBtn">Создать игру</button>
 <button class="btn" id="showJoinBtn">Присоединиться по коду</button>
 </div>
-<div class="join" id="joinBox"><input class="field" id="roomInput" placeholder="ВСТАВЬТЕ ИЛИ ВВЕДИТЕ ПОЛНЫЙ КОД" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="paste-btn" id="pasteBtn" type="button">Вставить</button><button class="btn primary" id="joinBtn">Войти в игру</button></div>
+<div class="join" id="joinBox"><input class="field" id="roomInput" placeholder="КОД ИЗ 6 СИМВОЛОВ" maxlength="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="paste-btn" id="pasteBtn" type="button">Вставить</button><button class="btn primary" id="joinBtn">Войти в игру</button></div>
 <p class="hint" id="lobbyHint">Один создаёт комнату, второй вводит полученный код. Никакой регистрации.</p>
 </section>
 <section class="panel game" id="game">
@@ -57,7 +57,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 const $=id=>document.getElementById(id);
 let peer=null,conn=null,host=false,room='',board=Array(9).fill(''),turn='X',playing=false,ended=false,connected=false,toastTimer;
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-function makePeer(){return new Peer(undefined,{host:'0.peerjs.com',port:443,path:'/',secure:true,debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}})}
+function makePeer(id){return new Peer(id||undefined,{host:'0.peerjs.com',port:443,path:'/',secure:true,debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}})}
 function peerError(e){const t=e&&e.type;return ({'peer-unavailable':'Комната не найдена или код введён неверно','network':'Нет связи с сервером комнат. Проверьте интернет','server-error':'Сервер комнат временно недоступен','socket-error':'Не удалось установить связь с сервером','socket-closed':'Соединение с сервером закрыто','browser-incompatible':'Браузер не поддерживает онлайн-соединение','webrtc':'Браузер не смог установить прямое соединение','unavailable-id':'Не удалось создать уникальную комнату','invalid-id':'Код комнаты имеет неверный формат','ssl-unavailable':'Для подключения нужен HTTPS'})[t]||('Ошибка подключения ('+(t||'неизвестно')+')')}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2100)}
 function showGame(){ $('lobby').style.display='none';$('game').classList.add('show');$('roomCode').textContent=room;render() }
@@ -90,15 +90,23 @@ c.on('error',e=>toast(peerError(e)));
 $('createBtn').onclick=()=>{
 if(!window.Peer){toast('Не загрузился модуль связи. Обновите страницу.');return}
 $('createBtn').disabled=true;$('createBtn').textContent='Создаём комнату…';
-peer=makePeer();
-peer.on('open',id=>{room=id;host=true;connected=false;showGame();$('status').textContent='Отправьте код другу и дождитесь подключения';$('rematchBtn').disabled=true});
-peer.on('connection',c=>{if(conn){c.close();return}wire(c,true)});
-peer.on('error',e=>{toast(peerError(e));$('createBtn').disabled=false;$('createBtn').textContent='Создать игру';console.error('PeerJS create error:',e)});
+let attempts=0;
+const createShortRoom=()=>{
+  room=Array.from({length:6},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+  peer=makePeer(room);
+  peer.on('open',id=>{room=id;host=true;connected=false;showGame();$('status').textContent='Отправьте короткий код другу и дождитесь подключения';$('rematchBtn').disabled=true});
+  peer.on('connection',c=>{if(conn){c.close();return}wire(c,true)});
+  peer.on('error',e=>{
+    if(e&&e.type==='unavailable-id'&&attempts<5){attempts++;peer.destroy();createShortRoom();return}
+    toast(peerError(e));$('createBtn').disabled=false;$('createBtn').textContent='Создать игру';console.error('PeerJS create error:',e)
+  });
+};
+createShortRoom();
 };
 $('showJoinBtn').onclick=()=>{$('joinBox').classList.toggle('show');$('roomInput').focus()};
 $('pasteBtn').onclick=async()=>{try{if(!navigator.clipboard||!navigator.clipboard.readText)throw new Error('clipboard unavailable');const value=(await navigator.clipboard.readText()).trim();if(!value){toast('Буфер обмена пуст');return}$('roomInput').value=value;$('roomInput').focus();$('roomInput').scrollLeft=$('roomInput').scrollWidth;toast('Код вставлен')}catch(e){toast('Разрешите доступ к буферу или вставьте код вручную');$('roomInput').focus()}};
 $('joinBtn').onclick=()=>{
-const id=$('roomInput').value.trim();if(!id){toast('Введите код комнаты');return}if(!window.Peer){toast('Не загрузился модуль связи');return}
+const id=$('roomInput').value.trim().toUpperCase();if(!id){toast('Введите код комнаты');return}if(id.length!==6){toast('Код комнаты должен содержать 6 символов');return}if(!window.Peer){toast('Не загрузился модуль связи');return}
 $('joinBtn').disabled=true;$('joinBtn').textContent='Подключаемся…';peer=makePeer();
 peer.on('open',()=>{room=id;host=false;wire(peer.connect(id,{reliable:true}))});
 peer.on('error',e=>{toast(peerError(e));$('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру';console.error('PeerJS join error:',e)});
