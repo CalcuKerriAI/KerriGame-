@@ -194,7 +194,7 @@ body.sakura .below-panel .version{color:#987784}
 <div class="error-backdrop" id="errorModal" aria-hidden="true"><section class="error-dialog" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle"><div class="error-title" id="errorTitle">Ошибка подключения</div><div class="error-message" id="errorMessage"></div><button class="error-exit" id="errorExit" type="button">Выйти</button></section></div>
 
 <script type="module">
-import * as SB from "./supabase-client.js";
+import * as SB from "./supabase-client.js?v=20261222-supabase1";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -447,6 +447,6 @@ $('leaveBtn').onclick=async()=>{
 };
 })();
 </script>
-<script type="module" src="./social.js?v=20261222-2225"></script>
+<script type="module" src="./social.js?v=20261222-supabase1"></script>
 </body>
 </html>
