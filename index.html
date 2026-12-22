@@ -211,7 +211,7 @@ const db = getDatabase(app);
 
 (()=>{
 const $=id=>document.getElementById(id);
-let roomRef=null,roomUnsub=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false,movePending=false,botModeActive=false,botOn=localStorage.getItem('kerri-bot')==='1';
+let roomRef=null,roomUnsub=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false,movePending=false,botModeActive=false,botOn=localStorage.getItem('kerri-bot')==='1',roomGeneration=0;
 const motionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',sakuraFrame=0,sakuraParticles=[],sakuraSync=null,sakuraOn=localStorage.getItem('kerri-sakura')==='1',kineticTimer=0;
 if(snowOn&&sakuraOn){sakuraOn=false;localStorage.setItem('kerri-sakura','0')}
@@ -456,25 +456,33 @@ async function reset(){
 }
 function startBotGame(){leaving=false;$('createBtn').disabled=false;$('game').classList.remove('leaving');closeSettings();setScreenMode('game');botModeActive=true;roomRef=null;room='БОТ';host=true;connected=true;board=Array(9).fill('');turn='X';ended=false;movePending=false;renderedMarks=Array(9).fill(null);renderedWin='';if(winOverlay){winOverlay.remove();winOverlay=null}$('playerX').querySelector('small').textContent='ИГРОК';$('playerX').querySelector('div div').textContent='Вы / X';$('playerO').querySelector('small').textContent='СОПЕРНИК';$('playerO').querySelector('div div').textContent='Бот / O';$('rematchBtn').disabled=true;showGame()}
 async function createRoom(){
+ if(leaving||$('createBtn').disabled)return;
  if(botOn){startBotGame();return}
- if($('createBtn').disabled)return;
+ const generation=++roomGeneration;
  $('createBtn').disabled=true;$('createBtn').textContent='Создаём комнату…';
+ let createdRef=null;
  try{
   let code='',path;
   for(let i=0;i<8;i++){
    code=Array.from({length:6},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
    path=ref(db,'rooms/'+code);
    const existing=await get(path);
+   if(generation!==roomGeneration||leaving)return;
    if(!existing.exists())break;
    code='';
   }
+  if(generation!==roomGeneration||leaving)return;
   if(!code)throw new Error('Не удалось подобрать свободный код. Попробуйте ещё раз.');
-  botModeActive=false;room=code;roomRef=ref(db,'rooms/'+room);host=true;connected=false;board=Array(9).fill('');turn='X';renderedMarks=Array(9).fill(null);renderedWin='';if(winOverlay){winOverlay.remove();winOverlay=null}leaving=false;
-  await set(roomRef,{board,turn,hostConnected:true,guestConnected:false,createdAt:Date.now()});
-  await onDisconnect(roomRef).remove();
+  botModeActive=false;room=code;createdRef=ref(db,'rooms/'+code);roomRef=createdRef;host=true;connected=false;board=Array(9).fill('');turn='X';renderedMarks=Array(9).fill(null);renderedWin='';if(winOverlay){winOverlay.remove();winOverlay=null}
+  await set(createdRef,{board,turn,hostConnected:true,guestConnected:false,createdAt:Date.now()});
+  if(generation!==roomGeneration||leaving){await remove(createdRef);return}
+  await onDisconnect(createdRef).remove();
+  if(generation!==roomGeneration||leaving){await onDisconnect(createdRef).cancel();await remove(createdRef);return}
   listenRoom();showGame();$('status').textContent='Отправьте короткий код другу и дождитесь подключения';
   $('rematchBtn').disabled=true;
- }catch(e){showError('Не удалось создать комнату: '+e.message);$('createBtn').disabled=false;syncBotSetting()}
+ }catch(e){
+  if(generation===roomGeneration&&!leaving){showError('Не удалось создать комнату: '+e.message);$('createBtn').disabled=false;syncBotSetting()}
+ }
 }
 async function joinRoom(){
  const id=$('roomInput').value.trim().toUpperCase();
@@ -511,6 +519,7 @@ $('rematchBtn').onclick=reset;
 $('leaveBtn').onclick=()=>{
  if(leaving)return;
  leaving=true;
+ roomGeneration++;
  const oldRoomRef=roomRef,oldRoom=room,wasHost=host,oldUnsub=roomUnsub,wasBot=botModeActive;
  roomUnsub=null;if(oldUnsub)oldUnsub();
  roomRef=null;connected=false;host=false;room='';board=Array(9).fill('');turn='X';
