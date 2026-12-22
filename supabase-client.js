@@ -196,8 +196,9 @@ export async function uploadAvatarFile(file) {
   const path = user.id + "/avatar";
   await unwrap(supabase.storage.from("avatars").upload(path, file, { contentType: file.type, upsert: true }));
   const { data } = supabase.storage.from("avatars").getPublicUrl(path);
-  await updateOwnProfile({ avatarUrl: data.publicUrl });
-  return data.publicUrl + "?v=" + Date.now();
+  const publicUrl = data.publicUrl + "?v=" + Date.now();
+  await updateOwnProfile({ avatarUrl: publicUrl });
+  return publicUrl;
 }
 
 export async function createGameRoom(roomCode, board = ["","","","","","","","",""]) {
@@ -289,6 +290,7 @@ export async function registerWithLogin({ loginId, password, displayName, userna
     const recovery = await supabase.auth.signInWithPassword({ email, password });
     if (recovery.error) throw new Error("Этот логин KRP уже занят. Если вы ранее пытались зарегистрироваться, попробуйте войти с тем же паролем.");
     authUser = recovery.data.user;
+    if (!authUser) throw new Error("Не удалось восстановить незавершённую регистрацию. Попробуйте обычный вход.");
     const existing = await readProfile(authUser.id);
     if (existing) throw new Error("Этот логин уже зарегистрирован. Переключитесь на «Вход».");
   } else {
