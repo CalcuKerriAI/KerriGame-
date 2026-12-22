@@ -296,7 +296,13 @@ export async function registerWithLogin({ loginId, password, displayName, userna
   } else {
     authUser = signup.data.user;
     if (!authUser) throw new Error("Supabase не вернул пользователя после регистрации.");
-    if (!signup.data.session) throw new Error("Регистрация создана, но вход не выполнен. Проверьте настройку Confirm email в Supabase.");
+    if (!signup.data.session) {
+      const autoLogin = await supabase.auth.signInWithPassword({ email, password });
+      if (autoLogin.error || !autoLogin.data.session) {
+        throw new Error("Аккаунт создан, но Supabase не выдал сессию. Отключите Confirm email в Authentication → Providers → Email, затем войдите с тем же логином и паролем.");
+      }
+      authUser = autoLogin.data.user;
+    }
   }
   const row = { id: authUser.id, login_id: String(loginId).toUpperCase(), display_name: cleanName, username: cleanUsername, bio: String(bio).slice(0, 160), public_key: publicKey };
   try { await unwrap(supabase.from("profiles").insert(row)); }
