@@ -431,7 +431,7 @@ async function reset(){
  try{await update(roomRef,{board:empty,turn:'X'})}
  catch(e){toast('Не удалось начать реванш: '+e.message)}
 }
-function startBotGame(){closeSettings();setScreenMode('game');botModeActive=true;roomRef=null;room='БОТ';host=true;connected=true;board=Array(9).fill('');turn='X';ended=false;movePending=false;renderedMarks=Array(9).fill(null);renderedWin='';if(winOverlay){winOverlay.remove();winOverlay=null}$('playerX').querySelector('small').textContent='ИГРОК';$('playerX').querySelector('div div').textContent='Вы / X';$('playerO').querySelector('small').textContent='СОПЕРНИК';$('playerO').querySelector('div div').textContent='Бот / O';$('rematchBtn').disabled=true;showGame()}
+function startBotGame(){leaving=false;$('createBtn').disabled=false;$('game').classList.remove('leaving');closeSettings();setScreenMode('game');botModeActive=true;roomRef=null;room='БОТ';host=true;connected=true;board=Array(9).fill('');turn='X';ended=false;movePending=false;renderedMarks=Array(9).fill(null);renderedWin='';if(winOverlay){winOverlay.remove();winOverlay=null}$('playerX').querySelector('small').textContent='ИГРОК';$('playerX').querySelector('div div').textContent='Вы / X';$('playerO').querySelector('small').textContent='СОПЕРНИК';$('playerO').querySelector('div div').textContent='Бот / O';$('rematchBtn').disabled=true;showGame()}
 async function createRoom(){
  if(botOn){startBotGame();return}
  if($('createBtn').disabled)return;
@@ -451,7 +451,7 @@ async function createRoom(){
   await onDisconnect(roomRef).remove();
   listenRoom();showGame();$('status').textContent='Отправьте короткий код другу и дождитесь подключения';
   $('rematchBtn').disabled=true;
- }catch(e){showError('Не удалось создать комнату: '+e.message);$('createBtn').disabled=false;$('createBtn').textContent='Создать игру'}
+ }catch(e){showError('Не удалось создать комнату: '+e.message);$('createBtn').disabled=false;syncBotSetting()}
 }
 async function joinRoom(){
  const id=$('roomInput').value.trim().toUpperCase();
@@ -514,8 +514,17 @@ $('leaveBtn').onclick=()=>{
    await update(oldRoomRef,{guestConnected:false});
   }
  })().catch(e=>console.warn('Room cleanup:',e));
- // Do not wait for the network to switch screens.
- setTimeout(()=>{
+ // Reset the interface synchronously so the next game can start immediately.
+ $('game').classList.remove('show','leaving');
+ setScreenMode('lobby');
+ $('lobby').style.display='';
+ $('createBtn').disabled=false;syncBotSetting();
+ $('playerX').querySelector('small').textContent='ИГРОК 1';$('playerX').querySelector('div div').textContent='Вы / X';
+ $('playerO').querySelector('small').textContent='ИГРОК 2';$('playerO').querySelector('div div').textContent='Друг / O';
+ $('game').classList.remove('bot-mode');
+ $('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру';
+ $('joinBox').classList.remove('show');$('joinBox').inert=true;$('joinBox').setAttribute('aria-hidden','true');
+ $('leaveBtn').disabled=false;leaving=false;
   $('game').classList.remove('show','leaving');
   setScreenMode('lobby');
   $('lobby').style.display='';
@@ -523,8 +532,7 @@ $('leaveBtn').onclick=()=>{
   $('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру';
   $('joinBox').classList.remove('show');$('joinBox').inert=true;$('joinBox').setAttribute('aria-hidden','true');
   $('leaveBtn').disabled=false;
-  leaving=false;
- },260);
+
 };
 })();
 </script>
