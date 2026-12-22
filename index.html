@@ -24,6 +24,15 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .game{display:none;opacity:0;transform:translateY(18px) scale(.985);filter:blur(7px);transition:opacity .7s ease,transform .9s cubic-bezier(.22,1,.36,1),filter .7s ease}.game.show{display:block;opacity:1;transform:translateY(0) scale(1);filter:blur(0)}.game.leaving{opacity:0;transform:translateY(20px) scale(.975);filter:blur(8px);pointer-events:none}.game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.room{font-size:12px;color:#9b9da6}.room strong{color:#fff;letter-spacing:1.5px}.copy{border:0;background:transparent;color:#c5c6cc;font-size:12px;padding:8px}
 .status{text-align:center;margin:15px 0 20px;font-size:15px;color:#d9dae0}.players{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.player{border:1px solid var(--line);background:rgba(255,255,255,.045);border-radius:15px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}.player.active{border-color:rgba(255,255,255,.52);background:rgba(255,255,255,.105)}.player small{font-size:11px;color:#8f929c}.symbol{font-size:21px;font-weight:650}
 .board{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:390px;margin:0 auto}.cell{aspect-ratio:1;border:1px solid rgba(255,255,255,.12);border-radius:19px;background:rgba(255,255,255,.055);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:clamp(44px,14vw,68px);font-weight:500;display:grid;place-items:center;cursor:pointer;transform:translateZ(0);transition:background .85s cubic-bezier(.22,1,.36,1),border-color .85s cubic-bezier(.22,1,.36,1),transform .78s cubic-bezier(.22,1,.36,1),box-shadow .9s cubic-bezier(.22,1,.36,1),filter .85s ease}.cell:disabled{cursor:default}.cell:not(:disabled):hover{background:rgba(255,255,255,.095);border-color:rgba(255,255,255,.25);box-shadow:0 8px 25px rgba(255,255,255,.035)}.cell:not(:disabled):active{transform:scale(.965);filter:blur(.15px);transition-duration:.34s}.cell.x{color:#f4f4f6}.cell.o{color:#aeb3c0}.cell.win{background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.5)}
+.cell.marked{animation:markAppear .34s cubic-bezier(.16,1,.3,1) both}
+@keyframes markAppear{0%{opacity:0;transform:scale(.62);filter:blur(5px)}72%{opacity:1;transform:scale(1.09);filter:blur(0)}100%{opacity:1;transform:scale(1)}}
+.board{position:relative}
+.win-strike{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}
+.win-strike line{stroke:#fff;stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(255,255,255,.28));stroke-dasharray:1;stroke-dashoffset:1;animation:drawWinLine 1.05s cubic-bezier(.22,.75,.22,1) forwards}
+@keyframes drawWinLine{to{stroke-dashoffset:0}}
+.game .panel,.player,.status,.game-actions{transition:opacity .42s ease,transform .55s cubic-bezier(.22,1,.36,1),background .45s ease,border-color .45s ease}
+.btn,.cell{transition-duration:.48s}
+
 .game-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}.btn.subtle{min-height:48px;padding:12px;font-size:13px}.footer{margin-top:auto;padding-top:35px;text-align:center;color:#656873;font-size:11px;letter-spacing:.5px}
 .toast{position:fixed;z-index:5;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,20px) scale(.96);opacity:0;pointer-events:none;background:rgba(245,245,247,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#15161a;padding:12px 17px;border-radius:100px;font-size:13px;font-weight:600;transition:transform .85s cubic-bezier(.22,1,.36,1),opacity .7s ease,filter .7s ease;filter:blur(5px);white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0) scale(1);filter:blur(0)}
 @media(min-height:850px){.hero{margin-bottom:38px}.panel{padding:24px}}
@@ -117,7 +126,7 @@ const db = getDatabase(app);
 
 (()=>{
 const $=id=>document.getElementById(id);
-let roomRef=null,roomUnsub=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false;
+let roomRef=null,roomUnsub=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false,movePending=false;
 const motionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',kineticTimer=0;
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -228,7 +237,19 @@ $('status').textContent=!connected?'Ожидание второго игрока
 $('playerX').classList.toggle('active',connected&&!ended&&turn==='X');$('playerO').classList.toggle('active',connected&&!ended&&turn==='O');
 $('rematchBtn').disabled=!connected||!ended;
 $('board').innerHTML='';
-board.forEach((v,i)=>{const b=document.createElement('button');b.className='cell'+(v?' '+v.toLowerCase():'');b.textContent=v;b.disabled=!connected||ended||!!v||turn!==(host?'X':'O');b.addEventListener('click',()=>move(i));$('board').appendChild(b)});
+board.forEach((v,i)=>{const b=document.createElement('button');b.className='cell'+(v?' '+v.toLowerCase():'');b.textContent=v;b.disabled=!connected||ended||movePending||!!v||turn!==(host?'X':'O');
+if(v)b.classList.add('marked');
+b.addEventListener('click',()=>move(i));$('board').appendChild(b)});
+if(winner){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('class','win-strike');svg.setAttribute('viewBox','0 0 300 300');svg.setAttribute('preserveAspectRatio','none');
+ const first=winner[0],last=winner[2];
+ const x1=(first%3)*100+50,y1=Math.floor(first/3)*100+50;
+ const x2=(last%3)*100+50,y2=Math.floor(last/3)*100+50;
+ const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+ line.setAttribute('x1',x1);line.setAttribute('y1',y1);line.setAttribute('x2',x2);line.setAttribute('y2',y2);
+ line.setAttribute('pathLength','1');svg.appendChild(line);$('board').appendChild(svg);
+}
 }
 function listenRoom(){
  if(roomUnsub)roomUnsub();
@@ -243,10 +264,18 @@ function listenRoom(){
  },err=>toast('Ошибка базы данных: '+err.message));
 }
 async function move(i){
- if(!connected||ended||board[i]||turn!==(host?'X':'O')||!roomRef)return;
+ if(!connected||ended||movePending||board[i]||turn!==(host?'X':'O')||!roomRef)return;
+ const previousBoard=board.slice(),previousTurn=turn;
  const next=board.slice();next[i]=turn;
- try{await update(roomRef,{board:next,turn:turn==='X'?'O':'X'})}
- catch(e){toast('Не удалось отправить ход: '+e.message)}
+ const nextTurn=turn==='X'?'O':'X';
+ // Render the move immediately; only the network sync happens in the background.
+ board=next;turn=nextTurn;movePending=true;render();
+ try{
+  await update(roomRef,{board:next,turn:nextTurn});
+ }catch(e){
+  board=previousBoard;turn=previousTurn;render();
+  toast('Не удалось отправить ход: '+e.message);
+ }finally{movePending=false;render()}
 }
 async function reset(){
  if(!roomRef)return;
