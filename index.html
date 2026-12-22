@@ -28,12 +28,45 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .toast{position:fixed;z-index:5;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,20px) scale(.96);opacity:0;pointer-events:none;background:rgba(245,245,247,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#15161a;padding:12px 17px;border-radius:100px;font-size:13px;font-weight:600;transition:transform .85s cubic-bezier(.22,1,.36,1),opacity .7s ease,filter .7s ease;filter:blur(5px);white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0) scale(1);filter:blur(0)}
 @media(min-height:850px){.hero{margin-bottom:38px}.panel{padding:24px}}
 
+
+/* KerriPlay monochrome refresh */
+.settings-trigger{width:42px;height:42px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.055);display:grid;place-items:center;color:#e9e9ed;cursor:pointer;transition:background .5s ease,transform .65s cubic-bezier(.2,.8,.2,1),border-color .5s ease}
+.settings-trigger:active{transform:rotate(24deg) scale(.92)}
+.settings-trigger svg{width:18px;height:18px;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.settings-trigger:hover svg{transform:rotate(35deg)}
+.header-actions{display:flex;align-items:center;gap:12px}
+.kinetic-stage{height:104px;display:grid;place-items:center;position:relative;overflow:hidden;isolation:isolate}
+.kinetic-line{position:relative;height:100%;width:100%;display:flex;align-items:center;justify-content:center;white-space:nowrap;letter-spacing:-2.7px;font-size:clamp(34px,9vw,47px);font-weight:680;line-height:1.04}
+.kinetic-word{display:inline-block;will-change:transform,opacity,filter;white-space:pre}
+.hero h1{height:104px;display:flex;align-items:center;justify-content:center;margin:0}
+.hero p{margin-top:11px}
+.modal-backdrop{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(0,0,0,.52);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s ease}
+.modal-backdrop.open{opacity:1;visibility:visible}
+.settings-sheet{width:min(100%,480px);border:1px solid rgba(255,255,255,.16);border-radius:28px;background:linear-gradient(145deg,rgba(37,38,43,.96),rgba(15,16,19,.97));box-shadow:0 25px 90px rgba(0,0,0,.55);padding:22px;transform:translateY(28px) scale(.98);transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+.modal-backdrop.open .settings-sheet{transform:translateY(0) scale(1)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.sheet-title{font-size:22px;font-weight:680;letter-spacing:-.7px}
+.sheet-close{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:rgba(255,255,255,.07);font-size:20px;line-height:1;cursor:pointer;color:#ddd}
+.settings-group-label{font-size:10px;letter-spacing:1.8px;color:#858791;text-transform:uppercase;margin:0 0 10px 2px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 0;border-top:1px solid rgba(255,255,255,.085)}
+.setting-copy{min-width:0}.setting-name{font-size:14px;font-weight:580}.setting-description{font-size:11px;color:#898c96;margin-top:5px;line-height:1.4}
+.toggle{flex:0 0 auto;width:54px;height:32px;padding:3px;border:1px solid rgba(255,255,255,.17);border-radius:99px;background:#303137;cursor:pointer;position:relative;transition:background .45s ease,border-color .45s ease,box-shadow .45s ease}
+.toggle .toggle-thumb{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:linear-gradient(145deg,#fff,#d7d7dc);box-shadow:0 2px 8px rgba(0,0,0,.38);transition:transform .62s cubic-bezier(.22,1,.36,1),width .35s ease}
+.toggle[aria-checked="true"]{background:#f1f1f4;border-color:#fff;box-shadow:0 0 18px rgba(255,255,255,.12)}
+.toggle[aria-checked="true"] .toggle-thumb{transform:translateX(22px);background:#17181c}
+.toggle:active .toggle-thumb{width:27px}
+.toggle:focus-visible{outline:2px solid #fff;outline-offset:4px}
+#snowCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:0;transition:opacity .8s ease}
+#snowCanvas.active{opacity:.75}
+@media(min-width:600px){.modal-backdrop{align-items:center}.settings-sheet{margin:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
 <main class="app">
-<header><div class="brand">Kerri<span>Play</span></div><div class="version">VERSION 1.0</div></header>
-<section class="hero"><div class="eyebrow">Игра для двоих</div><h1>Ваш ход.<br>Ваша победа.</h1><p>Крестики-нолики онлайн —<br>создай комнату и пригласи друга.</p></section>
+<header><div class="brand">Kerri<span>Play</span></div><div class="header-actions"><div class="version">VERSION 1.1</div><button class="settings-trigger" id="settingsOpen" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.76.7l-.04.07h-3.4l-.04-.08a1.7 1.7 0 0 0-1.76-.7l-.08.03-1.7-2.95.06-.06A1.7 1.7 0 0 0 9.64 15l-.08-.04v-3.4l.08-.04a1.7 1.7 0 0 0 .7-1.76l-.03-.08 2.95-1.7.06.06a1.7 1.7 0 0 0 1.88.34l.06-.04h3.4l.04.08a1.7 1.7 0 0 0 .7 1.76l.08.04v3.4z" transform="translate(-1 -1) scale(1.08)"/></svg></button></div></header>
+<section class="hero"><div class="eyebrow">Игра для двоих</div><h1><span class="kinetic-stage" id="kineticStage" aria-label="Ваш ход. Ваша победа."><span class="kinetic-line" id="kineticLine">Ваш ход.</span></span></h1><p>Крестики-нолики онлайн —<br>создай комнату и пригласи друга.</p></section>
 <section class="panel" id="lobby">
 <div class="actions">
 <button class="btn primary" id="createBtn">Создать игру</button>
@@ -51,6 +84,8 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 </section>
 <div class="footer">KERRIPLAY · PLAY TOGETHER</div>
 </main>
+<canvas id="snowCanvas" aria-hidden="true"></canvas>
+<div class="modal-backdrop" id="settingsModal" aria-hidden="true"><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sheet-head"><div class="sheet-title" id="settingsTitle">Настройки</div><button class="sheet-close" id="settingsClose" aria-label="Закрыть">×</button></div><div class="settings-group-label">Оформление</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Снег</div><div class="setting-description">Лёгкие анимированные частицы поверх интерфейса</div></div><button class="toggle" id="snowToggle" role="switch" aria-checked="false" aria-label="Включить снег"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Анимация текста</div><div class="setting-description">Плавное появление слов с эффектом Kinetic Center Build</div></div><button class="toggle" id="textToggle" role="switch" aria-checked="true" aria-label="Включить анимацию текста"><span class="toggle-thumb"></span></button></div></section></div>
 <div class="toast" id="toast"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -71,8 +106,49 @@ const db = getDatabase(app);
 (()=>{
 const $=id=>document.getElementById(id);
 let roomRef=null,roomUnsub=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false;
+const motionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let snowFrame=0,snowParticles=[],snowCtx=null,snowOn=localStorage.getItem('kerri-snow')==='1',textOn=localStorage.getItem('kerri-text')!=='0',kineticTimer=0;
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
+function setToggle(el,on){el.setAttribute('aria-checked',String(!!on))}
+function openSettings(){$('settingsModal').classList.add('open');$('settingsModal').setAttribute('aria-hidden','false')}
+function closeSettings(){$('settingsModal').classList.remove('open');$('settingsModal').setAttribute('aria-hidden','true')}
+function setupKinetic(){
+ const line=$('kineticLine');if(!line)return;
+ const phrases=[['Ваш','ход.'],['Играй','вместе.'],['Победа','близко.']];
+ let index=0,stopped=false;
+ const show=async()=>{
+  if(stopped||!textOn||!motionOK)return;
+  const words=phrases[index%phrases.length];index++;
+  line.replaceChildren();
+  const spans=[];
+  words.forEach((word,i)=>{const s=document.createElement('span');s.className='kinetic-word';s.textContent=(i?' ':'')+word;line.appendChild(s);spans.push(s)});
+  spans.forEach((s,i)=>{s.animate([{opacity:0,filter:'blur(5px)',transform:'translate3d(34px,5px,0) scale(.985)'},{opacity:1,filter:'blur(0)',transform:'translate3d(0,0,0) scale(1)'}],{duration:560,easing:'cubic-bezier(.2,.8,.2,1)',delay:i*230,fill:'forwards'})});
+  kineticTimer=window.setTimeout(show,2600);
+ };
+ if(textOn&&motionOK)show();
+ return()=>{stopped=true;clearTimeout(kineticTimer)};
+}
+function initSnow(){
+ const canvas=$('snowCanvas'),ctx=canvas.getContext('2d',{alpha:true});snowCtx=ctx;
+ const resize=()=>{const dpr=Math.min(window.devicePixelRatio||1,1.5);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)};
+ resize();window.addEventListener('resize',resize,{passive:true});
+ const count=innerWidth<600?34:58;
+ snowParticles=Array.from({length:count},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.7+Math.random()*1.8,v:.35+Math.random()*.7,drift:(Math.random()-.5)*.35,phase:Math.random()*6.28,alpha:.22+Math.random()*.48}));
+ const draw=()=>{snowFrame=0;if(!snowOn||document.hidden)return;ctx.clearRect(0,0,innerWidth,innerHeight);
+  for(const p of snowParticles){p.phase+=.008;p.y+=p.v;p.x+=p.drift+Math.sin(p.phase)*.18;if(p.y>innerHeight+5){p.y=-5;p.x=Math.random()*innerWidth}if(p.x<-5)p.x=innerWidth+5;if(p.x>innerWidth+5)p.x=-5;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,'+p.alpha+')';ctx.fill()}
+  snowFrame=requestAnimationFrame(draw);
+ };
+ const sync=()=>{canvas.classList.toggle('active',snowOn);if(snowOn&&!document.hidden&&!snowFrame)snowFrame=requestAnimationFrame(draw);else if(!snowOn&&snowFrame){cancelAnimationFrame(snowFrame);snowFrame=0;ctx.clearRect(0,0,innerWidth,innerHeight)}};
+ document.addEventListener('visibilitychange',sync);sync();
+}
+function updateSnow(on){snowOn=on;localStorage.setItem('kerri-snow',on?'1':'0');setToggle($('snowToggle'),on);initSnow();}
+function updateText(on){textOn=on;localStorage.setItem('kerri-text',on?'1':'0');setToggle($('textToggle'),on);clearTimeout(kineticTimer);if(on&&motionOK)setupKinetic();else $('kineticLine').textContent='Ваш ход.';}
+$('settingsOpen').addEventListener('click',openSettings);$('settingsClose').addEventListener('click',closeSettings);
+$('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))closeSettings()});
+$('snowToggle').addEventListener('click',()=>updateSnow(!snowOn));$('textToggle').addEventListener('click',()=>updateText(!textOn));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
+setToggle($('snowToggle'),snowOn);setToggle($('textToggle'),textOn);initSnow();if(textOn&&motionOK)setupKinetic();
 function showGame(){ $('lobby').style.display='none';$('game').classList.add('show');$('roomCode').textContent=room;render() }
 function render(){
 const winner=wins.find(line=>board[line[0]]&&board[line[0]]===board[line[1]]&&board[line[1]]===board[line[2]]);
@@ -121,7 +197,7 @@ async function createRoom(){
   if(!code)throw new Error('Не удалось подобрать свободный код. Попробуйте ещё раз.');
   room=code;roomRef=ref(db,'rooms/'+room);host=true;connected=false;board=Array(9).fill('');turn='X';leaving=false;
   await set(roomRef,{board,turn,hostConnected:true,guestConnected:false,createdAt:Date.now()});
-  onDisconnect(roomRef).remove();
+  await onDisconnect(roomRef).remove();
   listenRoom();showGame();$('status').textContent='Отправьте короткий код другу и дождитесь подключения';
   $('rematchBtn').disabled=true;
  }catch(e){toast('Не удалось создать комнату: '+e.message);$('createBtn').disabled=false;$('createBtn').textContent='Создать игру'}
@@ -135,13 +211,13 @@ async function joinRoom(){
   const target=ref(db,'rooms/'+id);
   const result=await runTransaction(target,current=>{
    if(!current||current.guestConnected)return;
-   current.guestConnected=true;return current;
-  });
+   return {...current,guestConnected:true};
+  },{applyLocally:false});
   if(!result.committed){
    const check=await get(target);
    if(!check.exists())throw new Error('Комната не найдена. Проверьте код или создайте новую.');
    if(check.val().guestConnected)throw new Error('В этой комнате уже есть второй игрок.');
-   throw new Error('Не удалось занять комнату. Попробуйте ещё раз.');
+   throw new Error('Сервер отклонил подключение. Проверьте права Realtime Database (Rules) и попробуйте снова.');
   }
   room=id;roomRef=target;host=false;connected=true;leaving=false;board=Array.isArray(result.snapshot.val().board)?result.snapshot.val().board:Array(9).fill('');turn=result.snapshot.val().turn==='O'?'O':'X';
   onDisconnect(ref(db,'rooms/'+room+'/guestConnected')).set(false);
