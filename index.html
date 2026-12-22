@@ -262,6 +262,11 @@ async function joinRoom(){
  $('joinBtn').disabled=true;$('joinBtn').textContent='Подключаемся…';
  try{
   const target=ref(db,'rooms/'+id);
+  // Prime the local RTDB cache before the transaction. Without this read,
+  // the first transaction callback may receive null and abort before server data arrives.
+  const preflight=await get(target);
+  if(!preflight.exists())throw new Error('Комната не найдена. Проверьте код или создайте новую.');
+  if(preflight.val().guestConnected)throw new Error('В этой комнате уже есть второй игрок.');
   const result=await runTransaction(target,current=>{
    if(!current||current.guestConnected)return;
    return {...current,guestConnected:true};
