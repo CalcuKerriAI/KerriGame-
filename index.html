@@ -140,6 +140,12 @@ body.sakura .settings-text{color:#8f596b}
 body.sakura .below-panel .version{color:#987784}
 @media(max-height:700px){.app{padding-top:calc(env(safe-area-inset-top) + 16px)}.logo-symbols{height:clamp(82px,23vw,116px);font-size:clamp(88px,25vw,124px)}.logo-name{font-size:clamp(34px,9vw,44px)}.hero-logo{margin-bottom:12px}.hero{margin-bottom:18px}}
 @media(prefers-reduced-motion:reduce){.logo-name{animation:none}}
+
+/* iOS tap recovery: inactive screens never sit above the active screen */
+#lobby[aria-hidden="true"],#game[aria-hidden="true"]{pointer-events:none!important}
+#lobby button,#game button{touch-action:manipulation}
+#lobby{position:relative;z-index:2}
+#game{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -326,7 +332,16 @@ function initSakura(){
 }
 function syncBotSetting(){ $('createBtn').textContent=botOn?'Начать игру':'Создать игру';$('showJoinBtn').disabled=botOn;$('botModeWarning').classList.toggle('show',botOn);if(botOn){$('joinBox').classList.remove('show');$('joinBox').inert=true;$('joinBox').setAttribute('aria-hidden','true')} }
 function updateBot(on){botOn=!!on;localStorage.setItem('kerri-bot',botOn?'1':'0');setToggle($('botToggle'),botOn);syncBotSetting()}
-function setScreenMode(mode){document.body.classList.toggle('game-active',mode==='game');}
+function setScreenMode(mode){
+ const inGame=mode==='game';
+ document.body.classList.toggle('game-active',inGame);
+ const lobby=$('lobby'),game=$('game');
+ lobby.inert=inGame;game.inert=!inGame;
+ lobby.setAttribute('aria-hidden',String(inGame));
+ game.setAttribute('aria-hidden',String(!inGame));
+ lobby.style.pointerEvents=inGame?'none':'auto';
+ game.style.pointerEvents=inGame?'auto':'none';
+}
 function showGame(){setScreenMode('game');$('lobby').style.display='none';$('game').classList.remove('leaving');$('game').classList.add('show');$('roomCode').textContent=room;$('waitingCode').textContent=room;$('waitingRoom').classList.toggle('show',!connected&&!botModeActive);$('gameContent').classList.toggle('hidden',!connected&&!botModeActive);$('game').classList.toggle('bot-mode',botModeActive);render() }
 let boardCells=[],renderedMarks=Array(9).fill(null),winOverlay=null,renderedWin='';
 function ensureBoard(){
@@ -484,6 +499,9 @@ $('leaveBtn').onclick=()=>{
  if(winOverlay){winOverlay.remove();winOverlay=null}
  const wasBot=botModeActive;botModeActive=false;
  $('game').classList.add('leaving');
+  // Unlock the lobby immediately; the fading game panel must not intercept taps.
+  setScreenMode('lobby');
+  $('lobby').style.display='';
  $('leaveBtn').disabled=true;
  const cleanup=(async()=>{
   if(!oldRoomRef||wasBot)return;
