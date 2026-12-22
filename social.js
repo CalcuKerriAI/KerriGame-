@@ -1,6 +1,7 @@
 import * as SB from "./supabase-client.js?v=20261222-supabase1";
 const $=id=>document.getElementById(id),state={user:null,profile:null,key:null,aes:null,chat:null,replyTo:null,objectUrls:[],unsubMessages:null,unsubChats:null,unsubRequests:null,unsubInvites:null,press:null};
 const enc=new TextEncoder(),dec=new TextDecoder();
+const gameKeyCache=new Map();
 const CREATOR_LOGIN_ID="";
 const LOGIN_ALPHABET="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const generateLoginId=()=>{const bytes=crypto.getRandomValues(new Uint8Array(10));const raw=Array.from(bytes,b=>LOGIN_ALPHABET[b%LOGIN_ALPHABET.length]).join("");return "KRP-"+raw.slice(0,5)+"-"+raw.slice(5)};
@@ -104,12 +105,17 @@ async function prepareSocialCrypto(){
  if(!state.profile)throw Error("Профиль не найден.");
  await ensureKey();
 }
+export async function getGameChatKey(roomCode,peerUid){
+ await prepareSocialCrypto();const cacheId=roomCode+":"+peerUid;
+ if(!gameKeyCache.has(cacheId))gameKeyCache.set(cacheId,await deriveKey(peerUid,"KerriPlay game chat:"+roomCode));
+ return gameKeyCache.get(cacheId);
+}
 export async function encryptGameMessage(roomCode,peerUid,text){
- await prepareSocialCrypto();const key=await deriveKey(peerUid,"KerriPlay game chat:"+roomCode);
+ const key=await getGameChatKey(roomCode,peerUid);
  return encrypt(key,enc.encode(JSON.stringify({text:String(text).slice(0,1000)})));
 }
 export async function decryptGameMessage(roomCode,peerUid,payload){
- await prepareSocialCrypto();const key=await deriveKey(peerUid,"KerriPlay game chat:"+roomCode);
+ const key=await getGameChatKey(roomCode,peerUid);
  const raw=await decrypt(key,payload);return JSON.parse(dec.decode(raw)).text||"";
 }
 SB.onAccountChange(async user=>{state.user=user?{...user,uid:user.id}:null;[state.unsubChats,state.unsubRequests,state.unsubInvites,state.unsubMessages].forEach(fn=>fn&&fn());state.profile=null;state.key=null;state.aes=null;state.chat=null;state.objectUrls.forEach(URL.revokeObjectURL);state.objectUrls=[];if(user){try{state.profile=await SB.readProfile(user.id);if(!state.key)state.key=await loadKey(user.id);if(state.profile){listenRequests();listenInvites()}}catch(e){console.error(e);toast(authError(e))}}setAccountLabel();if($("accountModal")?.classList.contains("open"))renderAccount()});
