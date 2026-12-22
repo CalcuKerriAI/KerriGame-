@@ -1,0 +1,38 @@
+# KerriPlay — Firebase setup
+
+The social layer uses the same Firebase project already configured in `index.html`.
+
+## Enable these services
+
+1. Firebase Console → Authentication → Sign-in method → enable **Email/Password**.
+2. Firebase Console → Firestore Database → create a database.
+3. Firebase Console → Storage → get started.
+4. In Authentication → Settings → Authorized domains, make sure the GitHub Pages domain is present.
+
+## Deploy security rules
+
+From a local copy of this repository, with Firebase CLI installed and logged in:
+
+```bash
+firebase use kerrigame
+firebase deploy --only firestore:rules,storage
+```
+
+The repository contains `firebase.json`, `firestore.rules`, and `storage.rules`. Do not launch the social features with open/test rules.
+
+## Current E2EE limitations — read before using
+
+The prototype uses browser Web Crypto: ECDH P-256 + HKDF + AES-256-GCM. Message text and selected media are encrypted in the browser before writing to Firestore. The private key is stored as a non-extractable CryptoKey in IndexedDB on that device.
+
+This is **not Signal Protocol**: there is no Double Ratchet, no forward secrecy, no post-compromise security, and no multi-device key synchronization or encrypted key backup. If browser data is cleared or the user changes device, old messages may become unreadable. Users should compare key fingerprints out of band before trusting a conversation. Do not describe this prototype as audited or suitable for high-risk communication.
+
+## Current feature status
+
+- Email/password registration and login: implemented in the client.
+- Profile display name and avatar: implemented; username changes are not yet exposed.
+- Friend requests: client and Firestore rules included.
+- Text chat and encrypted media payloads: client prototype.
+- Game invitations: Firestore listener and room-code handoff.
+- Voice messages and calls: intentionally absent.
+
+Before public launch, add automated Firestore rules tests, rate limiting for friend requests, abuse/report/block flows, upload quotas, email verification enforcement, a recovery strategy, and an independently reviewed E2EE protocol.
