@@ -61,6 +61,16 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 @media(min-width:600px){.modal-backdrop{align-items:center}.settings-sheet{margin:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* Centered error dialog */
+.error-backdrop{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}
+.error-backdrop.open{opacity:1;visibility:visible}
+.error-dialog{width:min(100%,390px);max-height:min(78svh,560px);display:flex;flex-direction:column;gap:16px;padding:25px 22px 20px;border:1px solid rgba(255,255,255,.2);border-radius:24px;background:#050505;color:#fff;box-shadow:0 24px 90px rgba(0,0,0,.7);transform:translateY(12px) scale(.98);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.error-backdrop.open .error-dialog{transform:translateY(0) scale(1)}
+.error-title{font-size:19px;font-weight:680;letter-spacing:-.4px;text-align:center}
+.error-message{max-height:42svh;overflow-y:auto;overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap;color:#f4f4f5;font-size:14px;line-height:1.55;text-align:center;user-select:text;-webkit-user-select:text}
+.error-exit{align-self:center;width:min(100%,180px);min-height:46px;border:1px solid rgba(255,255,255,.24);border-radius:14px;background:#fff;color:#050505;font-size:14px;font-weight:650;cursor:pointer;margin-top:2px}
+.error-exit:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -87,6 +97,8 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 <canvas id="snowCanvas" aria-hidden="true"></canvas>
 <div class="modal-backdrop" id="settingsModal" aria-hidden="true"><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sheet-head"><div class="sheet-title" id="settingsTitle">Настройки</div><button class="sheet-close" id="settingsClose" aria-label="Закрыть">×</button></div><div class="settings-group-label">Оформление</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Снег</div><div class="setting-description">Лёгкие анимированные частицы поверх интерфейса</div></div><button class="toggle" id="snowToggle" role="switch" aria-checked="false" aria-label="Включить снег"><span class="toggle-thumb"></span></button></div></section></div>
 <div class="toast" id="toast"></div>
+<div class="error-backdrop" id="errorModal" aria-hidden="true"><section class="error-dialog" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle"><div class="error-title" id="errorTitle">Ошибка подключения</div><div class="error-message" id="errorMessage"></div><button class="error-exit" id="errorExit" type="button">Выйти</button></section></div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getDatabase, ref, get, set, update, onValue, onDisconnect, runTransaction, remove } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
@@ -110,6 +122,9 @@ const motionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',kineticTimer=0;
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
+function showError(message){$('errorMessage').textContent=String(message||'Неизвестная ошибка');$('errorModal').classList.add('open');$('errorModal').setAttribute('aria-hidden','false')}
+function closeError(){$('errorModal').classList.remove('open');$('errorModal').setAttribute('aria-hidden','true')}
+$('errorExit').addEventListener('click',()=>{closeError();$('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру'});
 function setToggle(el,on){el.setAttribute('aria-checked',String(!!on))}
 function openSettings(){$('settingsModal').classList.add('open');$('settingsModal').setAttribute('aria-hidden','false')}
 function closeSettings(){$('settingsModal').classList.remove('open');$('settingsModal').setAttribute('aria-hidden','true')}
@@ -253,7 +268,7 @@ async function createRoom(){
   await onDisconnect(roomRef).remove();
   listenRoom();showGame();$('status').textContent='Отправьте короткий код другу и дождитесь подключения';
   $('rematchBtn').disabled=true;
- }catch(e){toast('Не удалось создать комнату: '+e.message);$('createBtn').disabled=false;$('createBtn').textContent='Создать игру'}
+ }catch(e){showError('Не удалось создать комнату: '+e.message);$('createBtn').disabled=false;$('createBtn').textContent='Создать игру'}
 }
 async function joinRoom(){
  const id=$('roomInput').value.trim().toUpperCase();
@@ -280,7 +295,7 @@ async function joinRoom(){
   room=id;roomRef=target;host=false;connected=true;leaving=false;board=Array.isArray(result.snapshot.val().board)?result.snapshot.val().board:Array(9).fill('');turn=result.snapshot.val().turn==='O'?'O':'X';
   onDisconnect(ref(db,'rooms/'+room+'/guestConnected')).set(false);
   listenRoom();showGame();toast('Вы подключились к комнате');
- }catch(e){toast('Не удалось войти: '+e.message);$('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру'}
+ }catch(e){showError('Не удалось войти: '+e.message);$('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру'}
 }
 $('createBtn').onclick=createRoom;
 $('showJoinBtn').onclick=()=>{const opening=!$('joinBox').classList.contains('show');$('joinBox').classList.toggle('show',opening);$('joinBox').inert=!opening;$('joinBox').setAttribute('aria-hidden',String(!opening));if(opening)setTimeout(()=>$('roomInput').focus(),260)};
