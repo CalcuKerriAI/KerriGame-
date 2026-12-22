@@ -116,22 +116,78 @@ function closeSettings(){$('settingsModal').classList.remove('open');$('settings
 function setupKinetic(){
  const line=$('kineticLine');if(!line)return;
  const phrases=[['Играй','вместе','с','друзьями'],['Создай','комнату','и','побеждай'],['Твой','ход','твоя','победа']];
- let index=0,stopped=false;
- const show=()=>{
-  if(stopped||!motionOK)return;
-  const words=phrases[index%phrases.length];index++;
-  line.replaceChildren();
-  const spans=[];
-  words.forEach(word=>{const s=document.createElement('span');s.className='kinetic-word';s.textContent=word;line.appendChild(s);spans.push(s)});
-  line.style.fontSize='clamp(16px,6.2vw,30px)';
-  const available=Math.max(150,line.parentElement.clientWidth-12);
-  const measured=line.scrollWidth;
-  if(measured>available){const current=parseFloat(getComputedStyle(line).fontSize);line.style.fontSize=Math.max(15,current*available/measured)+'px'}
-  spans.forEach(s=>s.animate([{opacity:0,filter:'blur(7px)',transform:'translate3d(22px,0,0) scale(.985)'},{opacity:1,filter:'blur(0)',transform:'translate3d(0,0,0) scale(1)'}],{duration:680,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}));
-  kineticTimer=window.setTimeout(show,2800);
+ const speed=.2;
+ const duration=ms=>ms/speed;
+ let phraseIndex=0,stopped=false,cycleTimer=0,active=[];
+ const easing='cubic-bezier(.2,.8,.2,1)';
+ line.style.position='relative';
+ line.style.overflow='visible';
+ line.style.fontSize='clamp(16px,6.2vw,30px)';
+ const wait=ms=>new Promise(resolve=>{cycleTimer=setTimeout(resolve,ms)});
+ const animate=(el,frames,ms,ease=easing)=>{
+  const a=el.animate(frames,{duration:duration(ms),easing:ease,fill:'forwards'});
+  active.push(a);
+  return a.finished.catch(()=>{});
  };
- if(motionOK)show();
- return()=>{stopped=true;clearTimeout(kineticTimer)};
+ const pose=(x,y=0,scale=1,blur=0,opacity=1)=>({
+  opacity,
+  filter:'blur('+blur+'px)',
+  transform:'translate(-50%,-50%) translate3d('+x+'px,'+y+'px,0) scale('+scale+')'
+ });
+ const run=async()=>{
+  while(!stopped){
+   const words=phrases[phraseIndex];
+   phraseIndex=(phraseIndex+1)%phrases.length;
+   line.replaceChildren();active=[];
+   line.style.fontSize='clamp(16px,6.2vw,30px)';
+   const spans=[],widths=[];
+   for(const word of words){
+    const el=document.createElement('span');
+    el.className='kinetic-word';
+    el.textContent=word;
+    el.style.cssText='position:absolute;left:50%;top:50%;white-space:nowrap;will-change:transform,opacity,filter;';
+    line.appendChild(el);spans.push(el);widths.push(el.getBoundingClientRect().width);
+   }
+   const gap=10;
+   let total=widths.reduce((a,b)=>a+b,0)+gap*(widths.length-1);
+   const maxWidth=Math.max(150,line.parentElement.clientWidth-16);
+   if(total>maxWidth){
+    const current=parseFloat(getComputedStyle(line).fontSize);
+    line.style.fontSize=Math.max(15,current*maxWidth/total)+'px';
+    widths.splice(0,widths.length,...spans.map(el=>el.getBoundingClientRect().width));
+    total=widths.reduce((a,b)=>a+b,0)+gap*(widths.length-1);
+   }
+   const positions=()=>{let cursor=-total/2;return widths.map(w=>{const x=cursor+w/2;cursor+=w+gap;return x})};
+   let xs=[];
+   for(let i=0;i<spans.length&&!stopped;i++){
+    const next=positions();
+    if(i===0){
+     const el=spans[i];el.style.transform=pose(0,6,.992,3.5,0).transform;el.style.opacity='0';el.style.filter='blur(3.5px)';
+     await animate(el,[pose(0,6,.992,3.5,0),{...pose(0,2.1,.998,1.575,.78),offset:.58},pose(0,0,1,0,1)],340);
+    }else{
+     const jobs=[];
+     for(let j=0;j<i;j++){
+      const el=spans[j],from=xs[j],to=next[j];
+      jobs.push(animate(el,[pose(from),{...pose(from+(to-from)*.58,0,1,.8,1),offset:.52},pose(to)],430));
+     }
+     const el=spans[i],target=next[i],from=target+88;
+     el.style.transform=pose(from,0,.992,3.5,0).transform;el.style.opacity='0';el.style.filter='blur(3.5px)';
+     jobs.push(animate(el,[pose(from,0,.992,3.5,0),{...pose(from+(target-from)*.72,0,.998,1.33,.84),offset:.6},pose(target)],430));
+     await Promise.all(jobs);
+    }
+    xs=next;
+    spans.slice(0,i+1).forEach((el,j)=>{el.style.transform=pose(xs[j]).transform;el.style.opacity='1';el.style.filter='blur(0px)'});
+   }
+   if(stopped)return;
+   await wait(duration(980));
+   if(stopped)return;
+   await Promise.all(spans.map((el,i)=>animate(el,[pose(xs[i]),{...pose(xs[i],-2.7,1,1.375,.62),offset:.52},pose(xs[i],-6,1,2.5,0)],260,'cubic-bezier(.4,0,.2,1)')));
+   line.replaceChildren();
+   await wait(duration(220));
+  }
+ };
+ run();
+ return()=>{stopped=true;clearTimeout(cycleTimer);active.forEach(a=>a.cancel());line.replaceChildren()};
 }
 function initSnow(){
  const canvas=$('snowCanvas');
