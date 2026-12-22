@@ -40,7 +40,7 @@ function setup(){
  $("waitingRoom")?.insertAdjacentHTML("beforeend",'<button class="soc-btn" id="inviteFriendsBtn" style="max-width:230px;margin-top:10px">Пригласить</button>');
  $("inviteFriendsBtn")?.addEventListener("click",openInviteFriends);
 }
-function setAccountLabel(){if($("accountOpen"))$("accountOpen").textContent=state.profile?.displayName||"Аккаунт"}
+function setAccountLabel(){if($("accountOpen"))$("accountOpen").textContent="Аккаунт"}
 function renderAccount(){
  const body=$("accountBody");
  if(!state.user){
