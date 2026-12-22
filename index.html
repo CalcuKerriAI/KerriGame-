@@ -32,12 +32,12 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 /* KerriPlay monochrome refresh */
 .settings-trigger{width:42px;height:42px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.055);display:grid;place-items:center;color:#e9e9ed;cursor:pointer;transition:background .5s ease,transform .65s cubic-bezier(.2,.8,.2,1),border-color .5s ease}
 .settings-trigger:active{transform:rotate(24deg) scale(.92)}
-.settings-trigger svg{width:18px;height:18px;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.settings-trigger svg{width:19px;height:19px;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
 .settings-trigger:hover svg{transform:rotate(35deg)}
 .header-actions{display:flex;align-items:center;gap:12px}
 .kinetic-stage{height:104px;display:grid;place-items:center;position:relative;overflow:hidden;isolation:isolate}
-.kinetic-line{position:relative;height:100%;width:100%;display:flex;align-items:center;justify-content:center;white-space:nowrap;letter-spacing:-2.7px;font-size:clamp(34px,9vw,47px);font-weight:680;line-height:1.04}
-.kinetic-word{display:inline-block;will-change:transform,opacity,filter;white-space:pre}
+.kinetic-line{position:relative;height:100%;width:100%;display:flex;align-items:center;justify-content:center;gap:.2em;white-space:nowrap;letter-spacing:-1.35px;font-size:clamp(16px,6.2vw,30px);font-weight:680;line-height:1.04}
+.kinetic-word{display:inline-block;will-change:transform,opacity,filter;white-space:nowrap}
 .hero h1{height:104px;display:flex;align-items:center;justify-content:center;margin:0}
 .hero p{margin-top:11px}
 .modal-backdrop{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(0,0,0,.52);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s ease}
@@ -65,7 +65,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 </head>
 <body>
 <main class="app">
-<header><div class="brand">Kerri<span>Play</span></div><div class="header-actions"><div class="version">VERSION 1.1</div><button class="settings-trigger" id="settingsOpen" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.76.7l-.04.07h-3.4l-.04-.08a1.7 1.7 0 0 0-1.76-.7l-.08.03-1.7-2.95.06-.06A1.7 1.7 0 0 0 9.64 15l-.08-.04v-3.4l.08-.04a1.7 1.7 0 0 0 .7-1.76l-.03-.08 2.95-1.7.06.06a1.7 1.7 0 0 0 1.88.34l.06-.04h3.4l.04.08a1.7 1.7 0 0 0 .7 1.76l.08.04v3.4z" transform="translate(-1 -1) scale(1.08)"/></svg></button></div></header>
+<header><div class="brand">Kerri<span>Play</span></div><div class="header-actions"><div class="version">VERSION 1.1</div><button class="settings-trigger" id="settingsOpen" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.65 2.86-.08-.02a1.65 1.65 0 0 0-1.72.68l-.04.07h-3.3l-.04-.07a1.65 1.65 0 0 0-1.72-.68l-.08.02-1.65-2.86.06-.06A1.65 1.65 0 0 0 7.9 15l-.08-.04v-3.3l.08-.04a1.65 1.65 0 0 0 .68-1.72l-.02-.08 2.86-1.65.06.06a1.65 1.65 0 0 0 1.82.33l.04-.08h3.3l.04.08a1.65 1.65 0 0 0 .68 1.72l.08.04v3.3z" transform="translate(-1 -1) scale(1.08)"/></svg></button></div></header>
 <section class="hero"><div class="eyebrow">Игра для двоих</div><h1><span class="kinetic-stage" id="kineticStage" aria-label="Ваш ход. Ваша победа."><span class="kinetic-line" id="kineticLine">Ваш ход.</span></span></h1><p>Крестики-нолики онлайн —<br>создай комнату и пригласи друга.</p></section>
 <section class="panel" id="lobby">
 <div class="actions">
@@ -85,7 +85,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 <div class="footer">KERRIPLAY · PLAY TOGETHER</div>
 </main>
 <canvas id="snowCanvas" aria-hidden="true"></canvas>
-<div class="modal-backdrop" id="settingsModal" aria-hidden="true"><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sheet-head"><div class="sheet-title" id="settingsTitle">Настройки</div><button class="sheet-close" id="settingsClose" aria-label="Закрыть">×</button></div><div class="settings-group-label">Оформление</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Снег</div><div class="setting-description">Лёгкие анимированные частицы поверх интерфейса</div></div><button class="toggle" id="snowToggle" role="switch" aria-checked="false" aria-label="Включить снег"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Анимация текста</div><div class="setting-description">Плавное появление слов с эффектом Kinetic Center Build</div></div><button class="toggle" id="textToggle" role="switch" aria-checked="true" aria-label="Включить анимацию текста"><span class="toggle-thumb"></span></button></div></section></div>
+<div class="modal-backdrop" id="settingsModal" aria-hidden="true"><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sheet-head"><div class="sheet-title" id="settingsTitle">Настройки</div><button class="sheet-close" id="settingsClose" aria-label="Закрыть">×</button></div><div class="settings-group-label">Оформление</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Снег</div><div class="setting-description">Лёгкие анимированные частицы поверх интерфейса</div></div><button class="toggle" id="snowToggle" role="switch" aria-checked="false" aria-label="Включить снег"><span class="toggle-thumb"></span></button></div></section></div>
 <div class="toast" id="toast"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -107,7 +107,7 @@ const db = getDatabase(app);
 const $=id=>document.getElementById(id);
 let roomRef=null,roomUnsub=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false;
 const motionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',textOn=localStorage.getItem('kerri-text')!=='0',kineticTimer=0;
+let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',kineticTimer=0;
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
 function setToggle(el,on){el.setAttribute('aria-checked',String(!!on))}
@@ -115,18 +115,22 @@ function openSettings(){$('settingsModal').classList.add('open');$('settingsModa
 function closeSettings(){$('settingsModal').classList.remove('open');$('settingsModal').setAttribute('aria-hidden','true')}
 function setupKinetic(){
  const line=$('kineticLine');if(!line)return;
- const phrases=[['Ваш','ход.'],['Играй','вместе.'],['Победа','близко.']];
+ const phrases=[['Играй','вместе','с','друзьями'],['Создай','комнату','и','побеждай'],['Твой','ход','твоя','победа']];
  let index=0,stopped=false;
- const show=async()=>{
-  if(stopped||!textOn||!motionOK)return;
+ const show=()=>{
+  if(stopped||!motionOK)return;
   const words=phrases[index%phrases.length];index++;
   line.replaceChildren();
   const spans=[];
-  words.forEach((word,i)=>{const s=document.createElement('span');s.className='kinetic-word';s.textContent=(i?' ':'')+word;line.appendChild(s);spans.push(s)});
-  spans.forEach((s,i)=>{s.animate([{opacity:0,filter:'blur(5px)',transform:'translate3d(34px,5px,0) scale(.985)'},{opacity:1,filter:'blur(0)',transform:'translate3d(0,0,0) scale(1)'}],{duration:560,easing:'cubic-bezier(.2,.8,.2,1)',delay:i*230,fill:'forwards'})});
-  kineticTimer=window.setTimeout(show,2600);
+  words.forEach(word=>{const s=document.createElement('span');s.className='kinetic-word';s.textContent=word;line.appendChild(s);spans.push(s)});
+  line.style.fontSize='clamp(16px,6.2vw,30px)';
+  const available=Math.max(150,line.parentElement.clientWidth-12);
+  const measured=line.scrollWidth;
+  if(measured>available){const current=parseFloat(getComputedStyle(line).fontSize);line.style.fontSize=Math.max(15,current*available/measured)+'px'}
+  spans.forEach(s=>s.animate([{opacity:0,filter:'blur(7px)',transform:'translate3d(22px,0,0) scale(.985)'},{opacity:1,filter:'blur(0)',transform:'translate3d(0,0,0) scale(1)'}],{duration:680,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}));
+  kineticTimer=window.setTimeout(show,2800);
  };
- if(textOn&&motionOK)show();
+ if(motionOK)show();
  return()=>{stopped=true;clearTimeout(kineticTimer)};
 }
 function initSnow(){
@@ -145,12 +149,11 @@ function initSnow(){
  document.addEventListener('visibilitychange',snowSync);snowSync();
 }
 function updateSnow(on){snowOn=on;localStorage.setItem('kerri-snow',on?'1':'0');setToggle($('snowToggle'),on);if(snowSync)snowSync();else initSnow();}
-function updateText(on){textOn=on;localStorage.setItem('kerri-text',on?'1':'0');setToggle($('textToggle'),on);clearTimeout(kineticTimer);if(on&&motionOK)setupKinetic();else $('kineticLine').textContent='Ваш ход.';}
 $('settingsOpen').addEventListener('click',openSettings);$('settingsClose').addEventListener('click',closeSettings);
 $('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))closeSettings()});
-$('snowToggle').addEventListener('click',()=>updateSnow(!snowOn));$('textToggle').addEventListener('click',()=>updateText(!textOn));
+$('snowToggle').addEventListener('click',()=>updateSnow(!snowOn));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
-setToggle($('snowToggle'),snowOn);setToggle($('textToggle'),textOn);initSnow();if(textOn&&motionOK)setupKinetic();
+setToggle($('snowToggle'),snowOn);initSnow();if(motionOK)setupKinetic();
 function showGame(){ $('lobby').style.display='none';$('game').classList.add('show');$('roomCode').textContent=room;render() }
 function render(){
 const winner=wins.find(line=>board[line[0]]&&board[line[0]]===board[line[1]]&&board[line[1]]===board[line[2]]);
