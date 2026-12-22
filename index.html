@@ -398,15 +398,15 @@ function listenRoom(){
  refresh();
 }
 function findTacticalMove(mark){for(const line of wins){const cells=line.map(i=>board[i]);if(cells.filter(v=>v===mark).length===2&&cells.includes(''))return line[cells.indexOf('')]}return -1}
-async async function move(i){
+async function move(i){
  if(!connected||ended||movePending||board[i]||turn!==(host?"X":"O")||!roomRef)return;
  const previousBoard=board.slice(),previousTurn=turn,next=board.slice();next[i]=turn;const nextTurn=turn==="X"?"O":"X";board=next;turn=nextTurn;movePending=true;render();
  try{await SB.updateGameRoom(room,{board:next,turn:nextTurn})}catch(e){board=previousBoard;turn=previousTurn;render();toast("Не удалось отправить ход: "+SB.supabaseError(e))}finally{movePending=false;render()}
 }
-async async function reset(){
+async function reset(){
  if(!connected||!ended)return;const empty=Array(9).fill("");board=empty;turn="X";movePending=false;renderedMarks=Array(9).fill(null);renderedWin="";boardCells.forEach(cell=>{cell.textContent="";cell.className="cell";cell.disabled=false});if(winOverlay){winOverlay.remove();winOverlay=null}render();if(!roomRef)return;try{await SB.updateGameRoom(room,{board:empty,turn:"X"})}catch(e){toast("Не удалось начать реванш: "+SB.supabaseError(e))}
 }
-async async function createRoom(){
+async function createRoom(){
  if(leaving||$("createBtn").disabled)return;
  const user=await SB.currentUser().catch(()=>null);if(!user){toast("Для игры онлайн войдите или создайте аккаунт.");$("accountOpen")?.click();return}
  const generation=++roomGeneration;$("createBtn").disabled=true;$("createBtn").textContent="Создаём комнату…";
@@ -419,7 +419,7 @@ async async function createRoom(){
   listenRoom();showGame();$("status").textContent="Отправьте короткий код другу и дождитесь подключения";$("rematchBtn").disabled=true;
  }catch(e){if(generation===roomGeneration&&!leaving){showError("Не удалось создать комнату: "+SB.supabaseError(e));$("createBtn").disabled=false;$("createBtn").textContent="Создать игру"}}
 }
-async async function joinRoom(){
+async function joinRoom(){
  const id=$("roomInput").value.trim().toUpperCase();if(!id){toast("Введите код комнаты");return}if(id.length!==6){toast("Код комнаты должен содержать 6 символов");return}
  const user=await SB.currentUser().catch(()=>null);if(!user){toast("Для игры онлайн войдите или создайте аккаунт.");$("accountOpen")?.click();return}
  $("joinBtn").disabled=true;$("joinBtn").textContent="Подключаемся…";
