@@ -20,8 +20,8 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .hero{text-align:center;margin-bottom:30px;animation:panelIn 1.35s cubic-bezier(.22,1,.36,1) both}.eyebrow{font-size:11px;letter-spacing:2.6px;text-transform:uppercase;color:#92949d;margin-bottom:13px}.hero h1{font-size:clamp(36px,10vw,49px);letter-spacing:-2.7px;line-height:1.02;margin:0;font-weight:680}.hero p{margin:14px 0 0;color:#a1a3ab;font-size:14px;line-height:1.5}
 .panel{border:1px solid var(--line);background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.035));backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blur(26px) saturate(135%);border-radius:26px;padding:20px;box-shadow:0 24px 80px rgba(0,0,0,.24);animation:panelIn 1.35s cubic-bezier(.22,1,.36,1) both}@keyframes panelIn{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(8px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 .actions{display:grid;gap:11px}.btn{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:17px 18px;min-height:56px;background:rgba(255,255,255,.075);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:15px;font-weight:600;cursor:pointer;transform:translateZ(0);transition:transform .78s cubic-bezier(.22,1,.36,1),background .85s cubic-bezier(.22,1,.36,1),border-color .85s cubic-bezier(.22,1,.36,1),box-shadow .9s cubic-bezier(.22,1,.36,1),filter .85s ease}.btn:before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:radial-gradient(circle at 50% 0,rgba(255,255,255,.18),transparent 68%);opacity:0;filter:blur(12px);transition:opacity .85s cubic-bezier(.22,1,.36,1)}.btn:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.105);box-shadow:0 8px 30px rgba(255,255,255,.045)}.btn:hover:before{opacity:1}.btn:active{transform:scale(.975);filter:blur(.15px);background:rgba(255,255,255,.16);transition-duration:.34s}.btn.primary{background:rgba(245,245,247,.94);color:#101115;border-color:rgba(255,255,255,.9);box-shadow:0 5px 24px rgba(255,255,255,.07)}.btn.primary:hover{background:#fff;box-shadow:0 8px 34px rgba(255,255,255,.13)}.btn:disabled{opacity:.55;cursor:wait;box-shadow:none;filter:none}.btn:disabled::after{content:"";display:inline-block;width:11px;height:11px;margin-left:10px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-1px;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.join{display:none;margin-top:12px;gap:8px;flex-direction:column}.join.show{display:flex}.field{width:100%;min-width:0;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:16px;color:#fff;outline:none;font-size:16px;text-align:left;text-align-last:left;letter-spacing:1px;direction:ltr;white-space:nowrap;overflow-x:auto;text-overflow:clip}.field{transition:border-color .7s ease,background .7s ease,box-shadow .7s ease}.field:focus{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.055);box-shadow:0 0 0 4px rgba(255,255,255,.035)}.paste-btn{align-self:center;min-height:unset;padding:5px 14px;border:0;background:transparent;color:#fff;font-size:12px;font-weight:550;letter-spacing:.2px;opacity:.86;cursor:pointer;transition:opacity .5s ease,transform .5s cubic-bezier(.22,1,.36,1)}.paste-btn:active{opacity:1;transform:scale(.96)}.hint{color:#777b86;font-size:12px;text-align:center;line-height:1.5;margin:16px 3px 0}
-.game{display:none}.game.show{display:block}.game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.room{font-size:12px;color:#9b9da6}.room strong{color:#fff;letter-spacing:1.5px}.copy{border:0;background:transparent;color:#c5c6cc;font-size:12px;padding:8px}
+.join{display:flex;max-height:0;opacity:0;visibility:hidden;overflow:hidden;pointer-events:none;transform:translateY(-12px) scale(.985);filter:blur(5px);margin-top:0;gap:8px;flex-direction:column;transition:max-height .9s cubic-bezier(.22,1,.36,1),opacity .65s ease,transform .9s cubic-bezier(.22,1,.36,1),filter .7s ease,margin-top .9s ease,visibility 0s linear .9s}.join.show{max-height:260px;opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);filter:blur(0);margin-top:12px;transition:max-height .9s cubic-bezier(.22,1,.36,1),opacity .65s ease,transform .9s cubic-bezier(.22,1,.36,1),filter .7s ease,margin-top .9s ease,visibility 0s}.field{width:100%;min-width:0;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:16px;color:#fff;outline:none;font-size:16px;text-align:left;text-align-last:left;letter-spacing:1px;direction:ltr;white-space:nowrap;overflow-x:auto;text-overflow:clip}.field{transition:border-color .7s ease,background .7s ease,box-shadow .7s ease}.field:focus{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.055);box-shadow:0 0 0 4px rgba(255,255,255,.035)}.paste-btn{align-self:center;min-height:unset;padding:5px 14px;border:0;background:transparent;color:#fff;font-size:12px;font-weight:550;letter-spacing:.2px;opacity:.86;cursor:pointer;transition:opacity .5s ease,transform .5s cubic-bezier(.22,1,.36,1)}.paste-btn:active{opacity:1;transform:scale(.96)}.hint{color:#777b86;font-size:12px;text-align:center;line-height:1.5;margin:16px 3px 0}
+.game{display:none;opacity:0;transform:translateY(18px) scale(.985);filter:blur(7px);transition:opacity .7s ease,transform .9s cubic-bezier(.22,1,.36,1),filter .7s ease}.game.show{display:block;opacity:1;transform:translateY(0) scale(1);filter:blur(0)}.game.leaving{opacity:0;transform:translateY(20px) scale(.975);filter:blur(8px);pointer-events:none}.game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.room{font-size:12px;color:#9b9da6}.room strong{color:#fff;letter-spacing:1.5px}.copy{border:0;background:transparent;color:#c5c6cc;font-size:12px;padding:8px}
 .status{text-align:center;margin:15px 0 20px;font-size:15px;color:#d9dae0}.players{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.player{border:1px solid var(--line);background:rgba(255,255,255,.045);border-radius:15px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}.player.active{border-color:rgba(255,255,255,.52);background:rgba(255,255,255,.105)}.player small{font-size:11px;color:#8f929c}.symbol{font-size:21px;font-weight:650}
 .board{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:390px;margin:0 auto}.cell{aspect-ratio:1;border:1px solid rgba(255,255,255,.12);border-radius:19px;background:rgba(255,255,255,.055);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:clamp(44px,14vw,68px);font-weight:500;display:grid;place-items:center;cursor:pointer;transform:translateZ(0);transition:background .85s cubic-bezier(.22,1,.36,1),border-color .85s cubic-bezier(.22,1,.36,1),transform .78s cubic-bezier(.22,1,.36,1),box-shadow .9s cubic-bezier(.22,1,.36,1),filter .85s ease}.cell:disabled{cursor:default}.cell:not(:disabled):hover{background:rgba(255,255,255,.095);border-color:rgba(255,255,255,.25);box-shadow:0 8px 25px rgba(255,255,255,.035)}.cell:not(:disabled):active{transform:scale(.965);filter:blur(.15px);transition-duration:.34s}.cell.x{color:#f4f4f6}.cell.o{color:#aeb3c0}.cell.win{background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.5)}
 .game-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}.btn.subtle{min-height:48px;padding:12px;font-size:13px}.footer{margin-top:auto;padding-top:35px;text-align:center;color:#656873;font-size:11px;letter-spacing:.5px}
@@ -72,7 +72,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 <button class="btn primary" id="createBtn">Создать игру</button>
 <button class="btn" id="showJoinBtn">Присоединиться по коду</button>
 </div>
-<div class="join" id="joinBox"><input class="field" id="roomInput" placeholder="Введите код" maxlength="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="paste-btn" id="pasteBtn" type="button">Вставить</button><button class="btn primary" id="joinBtn">Войти в игру</button></div>
+<div class="join" id="joinBox" inert aria-hidden="true"><input class="field" id="roomInput" placeholder="Введите код" maxlength="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="paste-btn" id="pasteBtn" type="button">Вставить</button><button class="btn primary" id="joinBtn">Войти в игру</button></div>
 <p class="hint" id="lobbyHint">Один создаёт комнату, второй вводит полученный код. Никакой регистрации.</p>
 </section>
 <section class="panel game" id="game">
@@ -117,77 +117,64 @@ function setupKinetic(){
  const line=$('kineticLine');if(!line)return;
  const phrases=[['Играй','вместе','с','друзьями'],['Создай','комнату','и','побеждай'],['Твой','ход','твоя','победа']];
  const speed=.2;
- const duration=ms=>ms/speed;
- let phraseIndex=0,stopped=false,cycleTimer=0,active=[];
- const easing='cubic-bezier(.2,.8,.2,1)';
- line.style.position='relative';
- line.style.overflow='visible';
+ const slow=ms=>ms/speed;
+ let phraseIndex=0,stopped=false,timer=0,animations=[];
+ line.style.display='flex';
+ line.style.alignItems='center';
+ line.style.justifyContent='center';
+ line.style.gap='.22em';
+ line.style.whiteSpace='nowrap';
  line.style.fontSize='clamp(16px,6.2vw,30px)';
- const wait=ms=>new Promise(resolve=>{cycleTimer=setTimeout(resolve,ms)});
- const animate=(el,frames,ms,ease=easing)=>{
-  const a=el.animate(frames,{duration:duration(ms),easing:ease,fill:'forwards'});
-  active.push(a);
-  return a.finished.catch(()=>{});
+ const pause=ms=>new Promise(resolve=>{timer=setTimeout(resolve,ms)});
+ const animate=(el,frames,baseDuration)=> {
+  const animation=el.animate(frames,{duration:slow(baseDuration),easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
+  animations.push(animation);
+  return animation.finished.catch(()=>{});
  };
- const pose=(x,y=0,scale=1,blur=0,opacity=1)=>({
-  opacity,
-  filter:'blur('+blur+'px)',
-  transform:'translate(-50%,-50%) translate3d('+x+'px,'+y+'px,0) scale('+scale+')'
- });
  const run=async()=>{
   while(!stopped){
-   const words=phrases[phraseIndex];
-   phraseIndex=(phraseIndex+1)%phrases.length;
-   line.replaceChildren();active=[];
-   line.style.fontSize='clamp(16px,6.2vw,30px)';
-   const spans=[],widths=[];
-   for(const word of words){
+   const words=phrases[phraseIndex++%phrases.length];
+   line.replaceChildren();animations=[];
+   const spans=words.map(word=>{
     const el=document.createElement('span');
-    el.className='kinetic-word';
-    el.textContent=word;
-    el.style.cssText='position:absolute;left:50%;top:50%;white-space:nowrap;will-change:transform,opacity,filter;';
-    line.appendChild(el);spans.push(el);widths.push(el.getBoundingClientRect().width);
-   }
-   const gap=10;
-   let total=widths.reduce((a,b)=>a+b,0)+gap*(widths.length-1);
-   const maxWidth=Math.max(150,line.parentElement.clientWidth-16);
-   if(total>maxWidth){
-    const current=parseFloat(getComputedStyle(line).fontSize);
-    line.style.fontSize=Math.max(15,current*maxWidth/total)+'px';
-    widths.splice(0,widths.length,...spans.map(el=>el.getBoundingClientRect().width));
-    total=widths.reduce((a,b)=>a+b,0)+gap*(widths.length-1);
-   }
-   const positions=()=>{let cursor=-total/2;return widths.map(w=>{const x=cursor+w/2;cursor+=w+gap;return x})};
-   let xs=[];
-   for(let i=0;i<spans.length&&!stopped;i++){
-    const next=positions();
-    if(i===0){
-     const el=spans[i];el.style.transform=pose(0,6,.992,3.5,0).transform;el.style.opacity='0';el.style.filter='blur(3.5px)';
-     await animate(el,[pose(0,6,.992,3.5,0),{...pose(0,2.1,.998,1.575,.78),offset:.58},pose(0,0,1,0,1)],340);
-    }else{
-     const jobs=[];
-     for(let j=0;j<i;j++){
-      const el=spans[j],from=xs[j],to=next[j];
-      jobs.push(animate(el,[pose(from),{...pose(from+(to-from)*.58,0,1,.8,1),offset:.52},pose(to)],430));
-     }
-     const el=spans[i],target=next[i],from=target+88;
-     el.style.transform=pose(from,0,.992,3.5,0).transform;el.style.opacity='0';el.style.filter='blur(3.5px)';
-     jobs.push(animate(el,[pose(from,0,.992,3.5,0),{...pose(from+(target-from)*.72,0,.998,1.33,.84),offset:.6},pose(target)],430));
-     await Promise.all(jobs);
+    el.className='kinetic-word';el.textContent=word;
+    el.style.opacity='0';el.style.filter='blur(8px)';
+    el.style.transform='translate3d(0,13px,0) scale(.97)';
+    line.appendChild(el);return el;
+   });
+   const fit=()=>{
+    line.style.fontSize='clamp(16px,6.2vw,30px)';
+    const max=line.parentElement.clientWidth-18;
+    if(line.scrollWidth>max){
+     const current=parseFloat(getComputedStyle(line).fontSize);
+     line.style.fontSize=Math.max(14,current*max/line.scrollWidth)+'px';
     }
-    xs=next;
-    spans.slice(0,i+1).forEach((el,j)=>{el.style.transform=pose(xs[j]).transform;el.style.opacity='1';el.style.filter='blur(0px)'});
+   };
+   fit();
+   for(let i=0;i<spans.length;i++){
+    if(stopped)return;
+    const el=spans[i];
+    await animate(el,[
+     {opacity:0,filter:'blur(8px)',transform:'translate3d(0,13px,0) scale(.97)'},
+     {opacity:1,filter:'blur(0)',transform:'translate3d(0,0,0) scale(1)'}
+    ],420);
+    if(i<spans.length-1)await pause(slow(90));
    }
    if(stopped)return;
-   await wait(duration(980));
+   await pause(slow(700));
    if(stopped)return;
-   await Promise.all(spans.map((el,i)=>animate(el,[pose(xs[i]),{...pose(xs[i],-2.7,1,1.375,.62),offset:.52},pose(xs[i],-6,1,2.5,0)],260,'cubic-bezier(.4,0,.2,1)')));
-   line.replaceChildren();
-   await wait(duration(220));
+   for(let i=spans.length-1;i>=0;i--){
+    if(stopped)return;
+    await animate(spans[i],[
+     {opacity:1,filter:'blur(0)',transform:'translate3d(0,0,0)'},
+     {opacity:0,filter:'blur(7px)',transform:'translate3d(0,-10px,0)'}
+    ],220);
+   }
+   await pause(slow(180));
   }
  };
  run();
- return()=>{stopped=true;clearTimeout(cycleTimer);active.forEach(a=>a.cancel());line.replaceChildren()};
+ return()=>{stopped=true;clearTimeout(timer);animations.forEach(animation=>animation.cancel());line.replaceChildren()};
 }
 function initSnow(){
  const canvas=$('snowCanvas');
@@ -210,7 +197,7 @@ $('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal')
 $('snowToggle').addEventListener('click',()=>updateSnow(!snowOn));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
 setToggle($('snowToggle'),snowOn);initSnow();if(motionOK)setupKinetic();
-function showGame(){ $('lobby').style.display='none';$('game').classList.add('show');$('roomCode').textContent=room;render() }
+function showGame(){ $('lobby').style.display='none';$('game').classList.remove('leaving');$('game').classList.add('show');$('roomCode').textContent=room;render() }
 function render(){
 const winner=wins.find(line=>board[line[0]]&&board[line[0]]===board[line[1]]&&board[line[1]]===board[line[2]]);
 const draw=!winner&&board.every(Boolean);ended=!!winner||draw;
@@ -286,13 +273,16 @@ async function joinRoom(){
  }catch(e){toast('Не удалось войти: '+e.message);$('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру'}
 }
 $('createBtn').onclick=createRoom;
-$('showJoinBtn').onclick=()=>{$('joinBox').classList.toggle('show');$('roomInput').focus()};
+$('showJoinBtn').onclick=()=>{const opening=!$('joinBox').classList.contains('show');$('joinBox').classList.toggle('show',opening);$('joinBox').inert=!opening;$('joinBox').setAttribute('aria-hidden',String(!opening));if(opening)setTimeout(()=>$('roomInput').focus(),260)};
 $('pasteBtn').onclick=async()=>{try{if(!navigator.clipboard||!navigator.clipboard.readText)throw new Error('clipboard unavailable');const value=(await navigator.clipboard.readText()).trim();if(!value){toast('Буфер обмена пуст');return}$('roomInput').value=value;$('roomInput').focus();$('roomInput').scrollLeft=$('roomInput').scrollWidth;toast('Код вставлен')}catch(e){toast('Разрешите доступ к буферу или вставьте код вручную');$('roomInput').focus()}};
 $('joinBtn').onclick=joinRoom;
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(room);toast('Код скопирован')}catch(e){toast('Код комнаты: '+room)}};
 $('rematchBtn').onclick=reset;
 $('leaveBtn').onclick=async()=>{
+ if(leaving)return;
  leaving=true;
+ $('game').classList.add('leaving');
+ await new Promise(resolve=>setTimeout(resolve,720));
  try{
   if(roomRef){if(host){await onDisconnect(roomRef).cancel();await remove(roomRef)}else{await onDisconnect(ref(db,'rooms/'+room+'/guestConnected')).cancel();await update(roomRef,{guestConnected:false})}}
  }catch(e){console.warn('Room cleanup:',e)}
