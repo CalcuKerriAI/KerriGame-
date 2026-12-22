@@ -63,7 +63,7 @@ export async function readProfile(uid) {
   const row = await unwrap(supabase.from("profiles").select("*").eq("id", uid).maybeSingle());
   return row ? {
     uid: row.id, loginId: row.login_id, displayName: row.display_name,
-    username: row.username, bio: row.bio, avatarUrl: row.avatar_url,
+    username: row.username, bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url,
     publicKey: row.public_key, createdAt: row.created_at
   } : null;
 }
@@ -73,12 +73,12 @@ export async function findProfileByUsername(username) {
   const row = await unwrap(supabase.from("profiles").select("*").eq("username", normalized).maybeSingle());
   return row ? {
     uid: row.id, loginId: row.login_id, displayName: row.display_name,
-    username: row.username, bio: row.bio, avatarUrl: row.avatar_url,
+    username: row.username, bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url,
     publicKey: row.public_key, createdAt: row.created_at
   } : null;
 }
 
-export async function updateOwnProfile({ displayName, username, bio, publicKey, avatarUrl }) {
+export async function updateOwnProfile({ displayName, username, bio, publicKey, avatarUrl, bannerUrl }) {
   const user = await currentUser();
   if (!user) throw new Error("Сначала войдите в аккаунт.");
   const patch = {};
@@ -87,6 +87,7 @@ export async function updateOwnProfile({ displayName, username, bio, publicKey, 
   if (bio !== undefined) patch.bio = String(bio).slice(0, 160);
   if (publicKey !== undefined) patch.public_key = publicKey;
   if (avatarUrl !== undefined) patch.avatar_url = avatarUrl;
+  if (bannerUrl !== undefined) patch.banner_url = bannerUrl;
   return unwrap(supabase.from("profiles").update(patch).eq("id", user.id).select("*").single());
 }
 
@@ -111,7 +112,7 @@ export async function listFriends() {
   const links = await unwrap(supabase.from("friendships").select("friend_id").eq("user_id", user.id));
   if (!links.length) return [];
   const rows = await unwrap(supabase.from("profiles").select("*").in("id", links.map(x => x.friend_id)));
-  return rows.map(row => ({ uid: row.id, loginId: row.login_id, displayName: row.display_name, username: row.username, bio: row.bio, avatarUrl: row.avatar_url, publicKey: row.public_key, createdAt: row.created_at }));
+  return rows.map(row => ({ uid: row.id, loginId: row.login_id, displayName: row.display_name, username: row.username, bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, publicKey: row.public_key, createdAt: row.created_at }));
 }
 
 export async function listIncomingRequests() {
@@ -193,8 +194,9 @@ export async function uploadAvatarFile(file) {
   if (!file || !file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
     throw new Error("Аватар должен быть изображением до 5 МБ.");
   }
-  const path = user.id + "/avatar";
-  await unwrap(supabase.storage.from("avatars").upload(path, file, { contentType: file.type, upsert: true }));
+  const ext = (file.name || "").split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "") || "img";
+  const path = user.id + "/avatar-" + crypto.randomUUID() + "." + ext;
+  await unwrap(supabase.storage.from("avatars").upload(path, file, { contentType: file.type, cacheControl: "31536000", upsert: false }));
   const { data } = supabase.storage.from("avatars").getPublicUrl(path);
   const publicUrl = data.publicUrl + "?v=" + Date.now();
   await updateOwnProfile({ avatarUrl: publicUrl });
