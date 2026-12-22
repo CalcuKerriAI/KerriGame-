@@ -153,11 +153,11 @@ export async function listMessages(chatId, count = 100) {
     .order("created_at", { ascending: true }).limit(Math.min(200, Math.max(1, count))));
 }
 
-export async function sendChatMessage(chatId, payload) {
+export async function sendChatMessage(chatId, payload, messageId = null) {
   const user = await currentUser();
   if (!user) throw new Error("Сначала войдите в аккаунт.");
   const message = await unwrap(supabase.from("messages")
-    .insert({ chat_id: chatId, sender_uid: user.id, payload }).select("*").single());
+    .insert({ ...(messageId ? { id: messageId } : {}), chat_id: chatId, sender_uid: user.id, payload }).select("*").single());
   await unwrap(supabase.from("chats").update({ last_message_at: new Date().toISOString() }).eq("id", chatId));
   return message;
 }
