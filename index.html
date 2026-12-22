@@ -466,7 +466,7 @@ const generation=++roomGeneration;
   listenRoom();showGame();$('status').textContent='Отправьте короткий код другу и дождитесь подключения';
   $('rematchBtn').disabled=true;
  }catch(e){
-  if(generation===roomGeneration&&!leaving){showError('Не удалось создать комнату: '+e.message);$('createBtn').disabled=false;}
+  if(generation===roomGeneration&&!leaving){showError('Не удалось создать комнату: '+e.message);$('createBtn').disabled=false;$('createBtn').textContent='Создать игру';}
  }
 }
 async function joinRoom(){
@@ -539,7 +539,7 @@ $('leaveBtn').onclick=()=>{
   $('lobby').classList.remove('screen-entering');
   // Clear the leave guard before enabling the start button; createRoom() checks it.
   leaving=false;
-  $('createBtn').disabled=false;
+  $('createBtn').disabled=false;$('createBtn').textContent='Создать игру';
   $('leaveBtn').disabled=false;leaving=false;
  },560);
 };
