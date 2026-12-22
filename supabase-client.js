@@ -366,3 +366,16 @@ export async function readPrivateKeyBackup() {
   return unwrap(supabase.from("user_key_backups").select("encrypted_private_key,salt,iv")
     .eq("user_id", user.id).maybeSingle());
 }
+
+
+export async function listGameMessages(roomCode, count = 80) {
+  return unwrap(supabase.from("game_messages").select("*").eq("room_code", roomCode)
+    .order("created_at", { ascending: true }).limit(Math.min(150, Math.max(1, count))));
+}
+
+export async function sendGameMessage(roomCode, payload) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.from("game_messages")
+    .insert({ room_code: roomCode, sender_uid: user.id, payload }).select("*").single());
+}
