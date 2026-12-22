@@ -365,17 +365,41 @@ $('pasteBtn').onclick=async()=>{try{if(!navigator.clipboard||!navigator.clipboar
 $('joinBtn').onclick=joinRoom;
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(room);toast('Код скопирован')}catch(e){toast('Код комнаты: '+room)}};
 $('rematchBtn').onclick=reset;
-$('leaveBtn').onclick=async()=>{
+$('leaveBtn').onclick=()=>{
  if(leaving)return;
  leaving=true;
- $('game').classList.add('leaving');
- await new Promise(resolve=>setTimeout(resolve,720));
- try{
-  if(roomRef){if(host){await onDisconnect(roomRef).cancel();await remove(roomRef)}else{await onDisconnect(ref(db,'rooms/'+room+'/guestConnected')).cancel();await update(roomRef,{guestConnected:false})}}
- }catch(e){console.warn('Room cleanup:',e)}
- if(roomUnsub){roomUnsub();roomUnsub=null}
+ // Detach the live room listener and return to the lobby immediately.
+ // Network cleanup runs in the background so a slow Firebase response
+ // cannot make the first tap appear to do nothing.
+ const oldRoomRef=roomRef,oldRoom=room,wasHost=host,oldUnsub=roomUnsub;
+ roomUnsub=null;
+ if(oldUnsub)oldUnsub();
  roomRef=null;connected=false;host=false;room='';board=Array(9).fill('');turn='X';
- $('game').classList.remove('show');$('lobby').style.display='';$('createBtn').disabled=false;$('createBtn').textContent='Создать игру';$('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру';$('joinBox').classList.remove('show');
+ renderedMarks=Array(9).fill('');renderedWin='';
+ if(winOverlay){winOverlay.remove();winOverlay=null}
+ $('game').classList.add('leaving');
+ $('leaveBtn').disabled=true;
+ const cleanup=(async()=>{
+  if(!oldRoomRef)return;
+  if(wasHost){
+   await onDisconnect(oldRoomRef).cancel();
+   await remove(oldRoomRef);
+  }else{
+   const guestRef=ref(db,'rooms/'+oldRoom+'/guestConnected');
+   await onDisconnect(guestRef).cancel();
+   await update(oldRoomRef,{guestConnected:false});
+  }
+ })().catch(e=>console.warn('Room cleanup:',e));
+ // Do not wait for the network to switch screens.
+ setTimeout(()=>{
+  $('game').classList.remove('show','leaving');
+  $('lobby').style.display='';
+  $('createBtn').disabled=false;$('createBtn').textContent='Создать игру';
+  $('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру';
+  $('joinBox').classList.remove('show');$('joinBox').inert=true;$('joinBox').setAttribute('aria-hidden','true');
+  $('leaveBtn').disabled=false;
+  leaving=false;
+ },260);
 };
 })();
 </script>
