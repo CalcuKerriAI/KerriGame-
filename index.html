@@ -154,7 +154,7 @@ body.sakura .below-panel .version{color:#987784}
 /* iOS tap recovery: inactive screens never sit above the active screen */
 #lobby[aria-hidden="true"],#game[aria-hidden="true"]{pointer-events:none!important}
 #lobby button,#game button{touch-action:manipulation}
-#lobby{position:relative;z-index:2}
+#lobby{position:relative;z-index:10;pointer-events:auto}
 #game{position:relative;z-index:1}
 </style>
 </head>
@@ -343,25 +343,23 @@ function initSakura(){
 function syncBotSetting(){ $('createBtn').textContent=botOn?'Начать игру':'Создать игру';$('showJoinBtn').disabled=botOn;$('botModeWarning').classList.toggle('show',botOn);if(botOn){$('joinBox').classList.remove('show');$('joinBox').inert=true;$('joinBox').setAttribute('aria-hidden','true')} }
 function updateBot(on){botOn=!!on;localStorage.setItem('kerri-bot',botOn?'1':'0');setToggle($('botToggle'),botOn);syncBotSetting()}
 function setScreenMode(mode){
- const inGame=mode==='game';
- document.body.classList.toggle('game-active',inGame);
- const lobby=$('lobby'),game=$('game');
- lobby.inert=inGame;game.inert=!inGame;
- lobby.setAttribute('aria-hidden',String(inGame));
- game.setAttribute('aria-hidden',String(!inGame));
- lobby.style.pointerEvents=inGame?'none':'auto';
- game.style.pointerEvents=inGame?'auto':'none';
-}
-function showGame(){setScreenMode('game');$('lobby').style.display='none';$('game').hidden=false;$('game').style.display='block';$('game').classList.remove('leaving');$('game').classList.add('show');$('roomCode').textContent=room;$('waitingCode').textContent=room;$('waitingRoom').classList.toggle('show',!connected&&!botModeActive);$('gameContent').classList.toggle('hidden',!connected&&!botModeActive);$('game').classList.toggle('bot-mode',botModeActive);render() }
-let boardCells=[],renderedMarks=Array(9).fill(null),winOverlay=null,renderedWin='';
-function ensureBoard(){
- if(boardCells.length)return;
- const boardEl=$('board'),fragment=document.createDocumentFragment();
- for(let i=0;i<9;i++){
-  const cell=document.createElement('button');
-  cell.type='button';cell.className='cell';cell.dataset.index=String(i);
-  cell.addEventListener('click',()=>move(i));
-  boardCells.push(cell);fragment.appendChild(cell);
+  const inGame=mode==='game';
+  document.body.classList.toggle('game-active',inGame);
+  const lobby=$('lobby'),game=$('game');
+  lobby.inert=inGame;game.inert=!inGame;
+  lobby.setAttribute('aria-hidden',String(inGame));
+  game.setAttribute('aria-hidden',String(!inGame));
+  lobby.style.pointerEvents=inGame?'none':'auto';
+  game.style.pointerEvents=inGame?'auto':'none';
+  lobby.style.zIndex=inGame?'2':'10';
+  game.style.zIndex=inGame?'10':'1';
+  if(!inGame){
+   lobby.style.display='block';
+   const start=$('createBtn');
+   start.disabled=false;
+   start.removeAttribute('disabled');
+   start.style.pointerEvents='auto';
+  }
  }
  boardEl.appendChild(fragment);
 }
@@ -518,16 +516,19 @@ $('leaveBtn').onclick=()=>{
  if(winOverlay){winOverlay.remove();winOverlay=null}
  botModeActive=false;
  $('leaveBtn').disabled=true;
- $('lobby').style.display='';
- $('lobby').classList.add('screen-entering');
- $('game').classList.add('leaving');
- setScreenMode('lobby');
- // The game section contains both the board and the room-code waiting screen.
- // Hide the whole section immediately so neither can remain below the lobby.
- $('game').hidden=true;
- $('game').style.display='none';
- // Re-enable the lobby start button immediately after leaving.
- $('createBtn').disabled=false;
+ $('lobby').style.display='block';
+  $('lobby').classList.add('screen-entering');
+  $('game').classList.add('leaving');
+  // Hide the outgoing game before restoring lobby hit-testing.
+  $('game').hidden=true;
+  $('game').style.display='none';
+  setScreenMode('lobby');
+  $('lobby').inert=false;
+  $('lobby').setAttribute('aria-hidden','false');
+  $('lobby').style.pointerEvents='auto';
+  $('createBtn').disabled=false;
+  $('createBtn').removeAttribute('disabled');
+  $('createBtn').style.pointerEvents='auto';
  const cleanup=(async()=>{
   if(!oldRoomRef||wasBot)return;
   if(wasHost){await onDisconnect(oldRoomRef).cancel();await remove(oldRoomRef)}
