@@ -19,7 +19,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .hero{text-align:center;margin-bottom:30px;animation:panelIn 1.35s cubic-bezier(.22,1,.36,1) both}.eyebrow{font-size:11px;letter-spacing:2.6px;text-transform:uppercase;color:#92949d;margin-bottom:13px}.hero h1{font-size:clamp(36px,10vw,49px);letter-spacing:-2.7px;line-height:1.02;margin:0;font-weight:680}.hero p{margin:14px 0 0;color:#a1a3ab;font-size:14px;line-height:1.5}
 .panel{border:1px solid var(--line);background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.035));backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blur(26px) saturate(135%);border-radius:26px;padding:20px;box-shadow:0 24px 80px rgba(0,0,0,.24);animation:panelIn 1.35s cubic-bezier(.22,1,.36,1) both}@keyframes panelIn{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(8px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 .actions{display:grid;gap:11px}.btn{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:17px 18px;min-height:56px;background:rgba(255,255,255,.075);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:15px;font-weight:600;cursor:pointer;transform:translateZ(0);transition:transform .78s cubic-bezier(.22,1,.36,1),background .85s cubic-bezier(.22,1,.36,1),border-color .85s cubic-bezier(.22,1,.36,1),box-shadow .9s cubic-bezier(.22,1,.36,1),filter .85s ease}.btn:before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:radial-gradient(circle at 50% 0,rgba(255,255,255,.18),transparent 68%);opacity:0;filter:blur(12px);transition:opacity .85s cubic-bezier(.22,1,.36,1)}.btn:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.105);box-shadow:0 8px 30px rgba(255,255,255,.045)}.btn:hover:before{opacity:1}.btn:active{transform:scale(.975);filter:blur(.15px);background:rgba(255,255,255,.16);transition-duration:.34s}.btn.primary{background:rgba(245,245,247,.94);color:#101115;border-color:rgba(255,255,255,.9);box-shadow:0 5px 24px rgba(255,255,255,.07)}.btn.primary:hover{background:#fff;box-shadow:0 8px 34px rgba(255,255,255,.13)}.btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;filter:none}
-.join{display:none;margin-top:12px;gap:10px}.join.show{display:flex}.field{width:100%;min-width:0;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:16px;color:#fff;outline:none;font-size:16px;text-align:center;letter-spacing:2px}.field{transition:border-color .7s ease,background .7s ease,box-shadow .7s ease}.field:focus{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.055);box-shadow:0 0 0 4px rgba(255,255,255,.035)}.hint{color:#777b86;font-size:12px;text-align:center;line-height:1.5;margin:16px 3px 0}
+.join{display:none;margin-top:12px;gap:8px;flex-direction:column}.join.show{display:flex}.field{width:100%;min-width:0;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:16px;color:#fff;outline:none;font-size:16px;text-align:left;text-align-last:left;letter-spacing:1px;direction:ltr;white-space:nowrap;overflow-x:auto;text-overflow:clip}.field{transition:border-color .7s ease,background .7s ease,box-shadow .7s ease}.field:focus{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.055);box-shadow:0 0 0 4px rgba(255,255,255,.035)}.paste-btn{align-self:center;min-height:unset;padding:5px 14px;border:0;background:transparent;color:#fff;font-size:12px;font-weight:550;letter-spacing:.2px;opacity:.86;cursor:pointer;transition:opacity .5s ease,transform .5s cubic-bezier(.22,1,.36,1)}.paste-btn:active{opacity:1;transform:scale(.96)}.hint{color:#777b86;font-size:12px;text-align:center;line-height:1.5;margin:16px 3px 0}
 .game{display:none}.game.show{display:block}.game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.room{font-size:12px;color:#9b9da6}.room strong{color:#fff;letter-spacing:1.5px}.copy{border:0;background:transparent;color:#c5c6cc;font-size:12px;padding:8px}
 .status{text-align:center;margin:15px 0 20px;font-size:15px;color:#d9dae0}.players{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.player{border:1px solid var(--line);background:rgba(255,255,255,.045);border-radius:15px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}.player.active{border-color:rgba(255,255,255,.52);background:rgba(255,255,255,.105)}.player small{font-size:11px;color:#8f929c}.symbol{font-size:21px;font-weight:650}
 .board{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:390px;margin:0 auto}.cell{aspect-ratio:1;border:1px solid rgba(255,255,255,.12);border-radius:19px;background:rgba(255,255,255,.055);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:clamp(44px,14vw,68px);font-weight:500;display:grid;place-items:center;cursor:pointer;transform:translateZ(0);transition:background .85s cubic-bezier(.22,1,.36,1),border-color .85s cubic-bezier(.22,1,.36,1),transform .78s cubic-bezier(.22,1,.36,1),box-shadow .9s cubic-bezier(.22,1,.36,1),filter .85s ease}.cell:disabled{cursor:default}.cell:not(:disabled):hover{background:rgba(255,255,255,.095);border-color:rgba(255,255,255,.25);box-shadow:0 8px 25px rgba(255,255,255,.035)}.cell:not(:disabled):active{transform:scale(.965);filter:blur(.15px);transition-duration:.34s}.cell.x{color:#f4f4f6}.cell.o{color:#aeb3c0}.cell.win{background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.5)}
@@ -37,7 +37,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 <button class="btn primary" id="createBtn">Создать игру</button>
 <button class="btn" id="showJoinBtn">Присоединиться по коду</button>
 </div>
-<div class="join" id="joinBox"><input class="field" id="roomInput" maxlength="12" placeholder="КОД КОМНАТЫ" autocomplete="off" autocapitalize="characters"><button class="btn primary" id="joinBtn">Войти в игру</button></div>
+<div class="join" id="joinBox"><input class="field" id="roomInput" placeholder="ВСТАВЬТЕ ИЛИ ВВЕДИТЕ ПОЛНЫЙ КОД" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="paste-btn" id="pasteBtn" type="button">Вставить</button><button class="btn primary" id="joinBtn">Войти в игру</button></div>
 <p class="hint" id="lobbyHint">Один создаёт комнату, второй вводит полученный код. Никакой регистрации.</p>
 </section>
 <section class="panel game" id="game">
@@ -55,7 +55,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 (()=> {
 const $=id=>document.getElementById(id);
 let peer=null,conn=null,host=false,room='',board=Array(9).fill(''),turn='X',playing=false,ended=false,connected=false,toastTimer;
-const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];\nfunction makePeer(){return new Peer(undefined,{host:'0.peerjs.com',port:443,path:'/',secure:true,debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}})}\nfunction peerError(e){const t=e&&e.type;return ({'peer-unavailable':'Комната не найдена или код введён неверно','network':'Нет связи с сервером комнат. Проверьте интернет','server-error':'Сервер комнат временно недоступен','socket-error':'Не удалось установить связь с сервером','socket-closed':'Соединение с сервером закрыто','browser-incompatible':'Браузер не поддерживает онлайн-соединение','webrtc':'Браузер не смог установить прямое соединение','unavailable-id':'Не удалось создать уникальную комнату','invalid-id':'Код комнаты имеет неверный формат','ssl-unavailable':'Для подключения нужен HTTPS'})[t]||('Ошибка подключения ('+(t||'неизвестно')+')')}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2100)}
 function showGame(){ $('lobby').style.display='none';$('game').classList.add('show');$('roomCode').textContent=room;render() }
 function render(){
@@ -82,22 +82,22 @@ if(d.type==='hello'&&host){connected=true;send(state());render()}
 if(d.type==='rematch'&&host){reset()}
 });
 c.on('close',()=>{connected=false;$('status').textContent='Соединение потеряно. Друг отключился.';render()});
-c.on('error',e=>toast('Ошибка соединения: '+(e.type||'попробуйте снова')));
+c.on('error',e=>toast(peerError(e)));
 }
 $('createBtn').onclick=()=>{
 if(!window.Peer){toast('Не загрузился модуль связи. Обновите страницу.');return}
 $('createBtn').disabled=true;$('createBtn').textContent='Создаём комнату…';
-peer=new Peer();
+peer=makePeer();
 peer.on('open',id=>{room=id;host=true;connected=false;showGame();$('status').textContent='Отправьте код другу и дождитесь подключения';$('rematchBtn').disabled=true});
 peer.on('connection',c=>{if(conn){c.close();return}wire(c,true)});
-peer.on('error',e=>{toast('Не удалось создать комнату');$('createBtn').disabled=false;$('createBtn').textContent='Создать игру';console.error(e)});
+peer.on('error',e=>{toast(peerError(e));$('createBtn').disabled=false;$('createBtn').textContent='Создать игру';console.error('PeerJS create error:',e)});
 };
 $('showJoinBtn').onclick=()=>{$('joinBox').classList.toggle('show');$('roomInput').focus()};
-$('joinBtn').onclick=()=>{
+$('pasteBtn').onclick=async()=>{try{if(!navigator.clipboard||!navigator.clipboard.readText)throw new Error('clipboard unavailable');const value=(await navigator.clipboard.readText()).trim();if(!value){toast('Буфер обмена пуст');return}$('roomInput').value=value;$('roomInput').focus();$('roomInput').scrollLeft=$('roomInput').scrollWidth;toast('Код вставлен')}catch(e){toast('Разрешите доступ к буферу или вставьте код вручную');$('roomInput').focus()}};\n$('joinBtn').onclick=()=>{
 const id=$('roomInput').value.trim();if(!id){toast('Введите код комнаты');return}if(!window.Peer){toast('Не загрузился модуль связи');return}
-$('joinBtn').disabled=true;$('joinBtn').textContent='Подключаемся…';peer=new Peer();
+$('joinBtn').disabled=true;$('joinBtn').textContent='Подключаемся…';peer=makePeer();
 peer.on('open',()=>{room=id;host=false;wire(peer.connect(id,{reliable:true}))});
-peer.on('error',e=>{toast(e.type==='peer-unavailable'?'Комната не найдена или закрыта':'Ошибка подключения');$('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру';console.error(e)});
+peer.on('error',e=>{toast(peerError(e));$('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру';console.error('PeerJS join error:',e)});
 };
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(room);toast('Код скопирован')}catch(e){toast('Код комнаты: '+room)}};
 $('rematchBtn').onclick=()=>{reset();send({type:'rematch'})};
