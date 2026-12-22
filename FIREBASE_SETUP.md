@@ -24,12 +24,12 @@ The repository contains `firebase.json`, `firestore.rules`, and `storage.rules`.
 
 The prototype uses browser Web Crypto: ECDH P-256 + HKDF + AES-256-GCM. Message text and selected media are encrypted in the browser before writing to Firestore. The private key is stored as a non-extractable CryptoKey in IndexedDB on that device.
 
-This is **not Signal Protocol**: there is no Double Ratchet, no forward secrecy, no post-compromise security, and no multi-device key synchronization or encrypted key backup. If browser data is cleared or the user changes device, old messages may become unreadable. Users should compare key fingerprints out of band before trusting a conversation. Do not describe this prototype as audited or suitable for high-risk communication.
+This is **not Signal Protocol**: there is no Double Ratchet, no forward secrecy, no post-compromise security, and no multi-device key synchronization or encrypted key backup. If browser data is cleared or the user changes device, old messages may become unreadable. Both participants see the same short conversation fingerprint in the chat header; compare it out of band before trusting the conversation. Do not describe this prototype as audited or suitable for high-risk communication.
 
 ## Current feature status
 
 - Email/password registration and login: implemented in the client.
-- Profile display name and avatar: implemented; username changes are not yet exposed.
+- Profile display name, editable username, and avatar: implemented.
 - Friend requests: client and Firestore rules included.
 - Text chat and encrypted media payloads: client prototype.
 - Game invitations: Firestore listener and room-code handoff.
