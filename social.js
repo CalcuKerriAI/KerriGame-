@@ -3,7 +3,7 @@ import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWith
 import { getFirestore, doc, getDoc, setDoc, updateDoc, getDocs, collection, query, where, orderBy, limit, onSnapshot, addDoc, deleteDoc, serverTimestamp, runTransaction, arrayUnion } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
 
-const config={apiKey:"AIzaSyDK82kGlPXzs-wUuiCGZwreILWXhHo248",authDomain:"kerrigame.firebaseapp.com",databaseURL:"https://kerrigame-default-rtdb.firebaseio.com",projectId:"kerrigame",storageBucket:"kerrigame.firebasestorage.app",messagingSenderId:"419227187846",appId:"1:419227187846:web:c00bbf1744d3a7926fef07"};
+const config={apiKey:"AIzaSyDK82kGlPXzs-wUuiCGZwreILWXhHo2488",authDomain:"kerrigame.firebaseapp.com",databaseURL:"https://kerrigame-default-rtdb.firebaseio.com",projectId:"kerrigame",storageBucket:"kerrigame.firebasestorage.app",messagingSenderId:"419227187846",appId:"1:419227187846:web:c00bbf1744d3a7926fef07"};
 const app=getApps().length?getApps()[0]:initializeApp(config),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app);
 const $=id=>document.getElementById(id),state={user:null,profile:null,key:null,aes:null,chat:null,replyTo:null,objectUrls:[],unsubMessages:null,unsubChats:null,unsubRequests:null,unsubInvites:null,press:null};
 const enc=new TextEncoder(),dec=new TextDecoder();
