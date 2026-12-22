@@ -10,7 +10,7 @@
 <title>KerriPlay — играй вместе</title>
 <style>
 :root{color-scheme:dark;--bg:#08090c;--panel:rgba(255,255,255,.065);--line:rgba(255,255,255,.12);--muted:#92949d;--white:#f5f5f7;--ease:cubic-bezier(.2,.8,.2,1)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,Arial,sans-serif}body{min-height:100svh;overflow-x:hidden}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{ -webkit-user-select:none;user-select:none}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,Arial,sans-serif}body{min-height:100svh;overflow-x:hidden}
 body:before,body:after{content:"";position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(75px);opacity:.2;animation:drift 30s cubic-bezier(.45,0,.35,1) infinite alternate}
 body:before{width:55vw;height:55vw;left:-18vw;top:3vh;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.22) 35%,transparent 70%)}
 body:after{width:60vw;height:60vw;right:-25vw;bottom:-12vh;background:radial-gradient(circle,#d9e0ef 0,rgba(210,220,240,.12) 34%,transparent 70%);animation-delay:-8s}
@@ -216,6 +216,9 @@ $('settingsOpen').addEventListener('click',openSettings);$('settingsClose').addE
 $('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))closeSettings()});
 $('snowToggle').addEventListener('click',()=>updateSnow(!snowOn));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
+document.addEventListener('selectstart',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('dragstart',e=>e.preventDefault());
 setToggle($('snowToggle'),snowOn);initSnow();if(motionOK)setupKinetic();
 function showGame(){ $('lobby').style.display='none';$('game').classList.remove('leaving');$('game').classList.add('show');$('roomCode').textContent=room;render() }
 function render(){
@@ -282,17 +285,16 @@ async function joinRoom(){
   const preflight=await get(target);
   if(!preflight.exists())throw new Error('Комната не найдена. Проверьте код или создайте новую.');
   if(preflight.val().guestConnected)throw new Error('В этой комнате уже есть второй игрок.');
-  const result=await runTransaction(target,current=>{
-   if(!current||current.guestConnected)return;
-   return {...current,guestConnected:true};
-  },{applyLocally:false});
-  if(!result.committed){
-   const check=await get(target);
-   if(!check.exists())throw new Error('Комната не найдена. Проверьте код или создайте новую.');
-   if(check.val().guestConnected)throw new Error('В этой комнате уже есть второй игрок.');
-   throw new Error('Сервер отклонил подключение. Проверьте права Realtime Database (Rules) и попробуйте снова.');
-  }
-  room=id;roomRef=target;host=false;connected=true;leaving=false;board=Array.isArray(result.snapshot.val().board)?result.snapshot.val().board:Array(9).fill('');turn=result.snapshot.val().turn==='O'?'O':'X';
+  // Claim the free slot after the authoritative server read.
+  // RTDB transactions may invoke the updater with null before cached server data
+  // is available; returning undefined there aborts an otherwise valid join.
+  const roomData=preflight.val();
+  if(roomData.guestConnected)throw new Error('В этой комнате уже есть второй игрок.');
+  await update(target,{guestConnected:true});
+  const confirmed=await get(target);
+  if(!confirmed.exists())throw new Error('Комната исчезла во время подключения. Создайте новую.');
+  if(!confirmed.val().guestConnected)throw new Error('Сервер не подтвердил подключение второго игрока.');
+  room=id;roomRef=target;host=false;connected=true;leaving=false;board=Array.isArray(confirmed.val().board)?confirmed.val().board:Array(9).fill('');turn=confirmed.val().turn==='O'?'O':'X';
   onDisconnect(ref(db,'rooms/'+room+'/guestConnected')).set(false);
   listenRoom();showGame();toast('Вы подключились к комнате');
  }catch(e){showError('Не удалось войти: '+e.message);$('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру'}
