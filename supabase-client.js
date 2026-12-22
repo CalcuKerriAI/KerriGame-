@@ -103,7 +103,7 @@ export async function listFriends() {
   if (!user) throw new Error("Сначала войдите в аккаунт.");
   const links = await unwrap(supabase.from("friendships").select("friend_id").eq("user_id", user.id));
   if (!links.length) return [];
-  return unwrap(supabase.from("profiles").select("*").in("id", links.map(x => x.friend_id)));
+  const rows = await unwrap(supabase.from("profiles").select("*").in("id", links.map(x => x.friend_id)));\n  return rows.map(row => ({ uid: row.id, loginId: row.login_id, displayName: row.display_name, username: row.username, bio: row.bio, avatarUrl: row.avatar_url, publicKey: row.public_key, createdAt: row.created_at }));
 }
 
 export async function listIncomingRequests() {
@@ -223,4 +223,39 @@ export async function listGameInvites() {
 
 export async function deleteGameInvite(inviteId) {
   return unwrap(supabase.from("game_invites").delete().eq("id", inviteId));
+}
+
+
+export async function uploadEncryptedChatMedia(chatId, messageId, encryptedBytes) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  const path = chatId + "/" + user.id + "/" + messageId;
+  await unwrap(supabase.storage.from("chat-media").upload(path, encryptedBytes, {
+    contentType: "application/octet-stream", upsert: false
+  }));
+  return path;
+}
+
+export async function downloadEncryptedChatMedia(path) {
+  const { data, error } = await supabase.storage.from("chat-media").download(path);
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteOwnInvite(inviteId) {
+  return unwrap(supabase.from("game_invites").delete().eq("id", inviteId));
+}
+
+export async function leaveGameRoom(roomCode) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  const room = await unwrap(supabase.from("game_rooms").select("*").eq("room_code", roomCode).single());
+  if (room.host_uid === user.id) {
+    return unwrap(supabase.from("game_rooms").delete().eq("room_code", roomCode));
+  }
+  if (room.guest_uid === user.id) {
+    return unwrap(supabase.from("game_rooms").update({ guest_uid: null, status: "waiting" })
+      .eq("room_code", roomCode).eq("guest_uid", user.id).select("*").single());
+  }
+  throw new Error("Вы не участник этой комнаты.");
 }
