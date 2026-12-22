@@ -38,9 +38,357 @@ export function supabaseError(error) {
   if (!error) return "Неизвестная ошибка.";
   const message = String(error.message || "");
   if (/Invalid login credentials/i.test(message)) return "Неверный логин или пароль.";
-  if (/User already registered/i.test(message)) return "Этот логин уже зарегистрирован.";
+  if (/User already registered|already been registered|email.*already.*(registered|exists)|already exists/i.test(message)) return "Этот логин уже существует. Переключитесь на «Вход» или проверьте сохранённый логин KRP.";
   if (/duplicate key|unique constraint/i.test(message)) return "Этот юзернейм уже занят.";
   if (/Email not confirmed/i.test(message)) return "Подтвердите почту в настройках аккаунта.";
   if (/network|fetch failed|Failed to fetch/i.test(message)) return "Нет соединения. Проверьте интернет.";
   return message || "Не удалось выполнить запрос.";
+}
+
+
+// ---- KerriPlay data layer (Supabase) ----
+async function unwrap(query) {
+  const { data, error } = await query;
+  if (error) throw error;
+  return data;
+}
+
+export async function currentUser() {
+  const { data, error } = await supabase.auth.getUser();
+  if (error) throw error;
+  return data.user || null;
+}
+
+export async function readProfile(uid) {
+  const row = await unwrap(supabase.from("profiles").select("*").eq("id", uid).maybeSingle());
+  return row ? {
+    uid: row.id, loginId: row.login_id, displayName: row.display_name,
+    username: row.username, bio: row.bio, avatarUrl: row.avatar_url,
+    publicKey: row.public_key, createdAt: row.created_at
+  } : null;
+}
+
+export async function findProfileByUsername(username) {
+  const normalized = normalizeUsername(username);
+  const row = await unwrap(supabase.from("profiles").select("*").eq("username", normalized).maybeSingle());
+  return row ? {
+    uid: row.id, loginId: row.login_id, displayName: row.display_name,
+    username: row.username, bio: row.bio, avatarUrl: row.avatar_url,
+    publicKey: row.public_key, createdAt: row.created_at
+  } : null;
+}
+
+export async function updateOwnProfile({ displayName, username, bio, publicKey, avatarUrl }) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  const patch = {};
+  if (displayName !== undefined) patch.display_name = String(displayName).trim();
+  if (username !== undefined) patch.username = normalizeUsername(username);
+  if (bio !== undefined) patch.bio = String(bio).slice(0, 160);
+  if (publicKey !== undefined) patch.public_key = publicKey;
+  if (avatarUrl !== undefined) patch.avatar_url = avatarUrl;
+  return unwrap(supabase.from("profiles").update(patch).eq("id", user.id).select("*").single());
+}
+
+export async function sendFriendRequest(targetUid) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  if (targetUid === user.id) throw new Error("Нельзя добавить самого себя.");
+  try {
+    return await unwrap(supabase.from("friend_requests")
+      .insert({ from_uid: user.id, to_uid: targetUid, status: "pending" }).select().single());
+  } catch (error) {
+    if (/duplicate key|unique constraint/i.test(String(error.message || ""))) {
+      throw new Error("Заявка уже отправлена или ожидает ответа.");
+    }
+    throw error;
+  }
+}
+
+export async function listFriends() {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  const links = await unwrap(supabase.from("friendships").select("friend_id").eq("user_id", user.id));
+  if (!links.length) return [];
+  const rows = await unwrap(supabase.from("profiles").select("*").in("id", links.map(x => x.friend_id)));
+  return rows.map(row => ({ uid: row.id, loginId: row.login_id, displayName: row.display_name, username: row.username, bio: row.bio, avatarUrl: row.avatar_url, publicKey: row.public_key, createdAt: row.created_at }));
+}
+
+export async function listIncomingRequests() {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.from("friend_requests").select("*")
+    .eq("to_uid", user.id).eq("status", "pending").order("created_at", { ascending: false }));
+}
+
+export async function respondFriendRequest(requestId, accept) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  const request = await unwrap(supabase.from("friend_requests").update({
+    status: accept ? "accepted" : "rejected"
+  }).eq("id", requestId).eq("to_uid", user.id).eq("status", "pending").select("*").single());
+  if (accept) {
+    const pair = [
+      { user_id: user.id, friend_id: request.from_uid },
+      { user_id: request.from_uid, friend_id: user.id }
+    ];
+    await unwrap(supabase.from("friendships").upsert(pair, { onConflict: "user_id,friend_id", ignoreDuplicates: true }));
+  }
+  return request;
+}
+
+export async function getOrCreateChat(otherUid) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  if (otherUid === user.id) throw new Error("Нельзя открыть чат с самим собой.");
+  const [user_a, user_b] = [user.id, otherUid].sort();
+  let chat = await unwrap(supabase.from("chats").select("*").eq("user_a", user_a).eq("user_b", user_b).maybeSingle());
+  if (chat) return chat;
+  try {
+    chat = await unwrap(supabase.from("chats").insert({ user_a, user_b }).select("*").single());
+  } catch (error) {
+    if (!/duplicate key|unique constraint/i.test(String(error.message || ""))) throw error;
+    chat = await unwrap(supabase.from("chats").select("*").eq("user_a", user_a).eq("user_b", user_b).single());
+  }
+  return chat;
+}
+
+export async function listMyChats() {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.from("chats").select("*")
+    .or("user_a.eq." + user.id + ",user_b.eq." + user.id)
+    .order("last_message_at", { ascending: false }));
+}
+
+export async function listMessages(chatId, count = 100) {
+  return unwrap(supabase.from("messages").select("*").eq("chat_id", chatId)
+    .order("created_at", { ascending: true }).limit(Math.min(200, Math.max(1, count))));
+}
+
+export async function sendChatMessage(chatId, payload, messageId = null) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  const message = await unwrap(supabase.from("messages")
+    .insert({ ...(messageId ? { id: messageId } : {}), chat_id: chatId, sender_uid: user.id, payload }).select("*").single());
+  await unwrap(supabase.from("chats").update({ last_message_at: new Date().toISOString() }).eq("id", chatId));
+  return message;
+}
+
+export async function updateChatMessage(messageId, patch) {
+  return unwrap(supabase.from("messages").update(patch).eq("id", messageId).select("*").single());
+}
+
+export function subscribeToTable(table, filter, callback) {
+  const channel = supabase.channel("kerriplay-" + table + "-" + crypto.randomUUID())
+    .on("postgres_changes", { event: "*", schema: "public", table, ...(filter ? { filter } : {}) },
+      payload => callback(payload))
+    .subscribe();
+  return () => { supabase.removeChannel(channel); };
+}
+
+export async function uploadAvatarFile(file) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  if (!file || !file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
+    throw new Error("Аватар должен быть изображением до 5 МБ.");
+  }
+  const path = user.id + "/avatar";
+  await unwrap(supabase.storage.from("avatars").upload(path, file, { contentType: file.type, upsert: true }));
+  const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+  const publicUrl = data.publicUrl + "?v=" + Date.now();
+  await updateOwnProfile({ avatarUrl: publicUrl });
+  return publicUrl;
+}
+
+export async function createGameRoom(roomCode, board = ["","","","","","","","",""]) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.from("game_rooms").insert({
+    room_code: roomCode, host_uid: user.id, board, turn: "X", status: "waiting"
+  }).select("*").single());
+}
+
+export async function joinGameRoom(roomCode) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.from("game_rooms").update({
+    guest_uid: user.id, status: "playing"
+  }).eq("room_code", roomCode).neq("host_uid", user.id).is("guest_uid", null).eq("status", "waiting").select("*").single());
+}
+
+export async function updateGameRoom(roomCode, patch) {
+  return unwrap(supabase.from("game_rooms").update(patch).eq("room_code", roomCode).select("*").single());
+}
+
+export async function sendGameInvite(targetUid, roomCode) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.from("game_invites").insert({
+    from_uid: user.id, target_uid: targetUid, room_code: roomCode
+  }).select("*").single());
+}
+
+export async function listGameInvites() {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.from("game_invites").select("*").eq("target_uid", user.id)
+    .order("created_at", { ascending: false }));
+}
+
+export async function deleteGameInvite(inviteId) {
+  return unwrap(supabase.from("game_invites").delete().eq("id", inviteId));
+}
+
+
+export async function uploadEncryptedChatMedia(chatId, messageId, encryptedBytes) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  const path = chatId + "/" + user.id + "/" + messageId;
+  await unwrap(supabase.storage.from("chat-media").upload(path, encryptedBytes, {
+    contentType: "application/octet-stream", upsert: false
+  }));
+  return path;
+}
+
+export async function downloadEncryptedChatMedia(path) {
+  const { data, error } = await supabase.storage.from("chat-media").download(path);
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteOwnInvite(inviteId) {
+  return unwrap(supabase.from("game_invites").delete().eq("id", inviteId));
+}
+
+export async function leaveGameRoom(roomCode) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  const room = await unwrap(supabase.from("game_rooms").select("*").eq("room_code", roomCode).single());
+  if (room.host_uid === user.id) {
+    return unwrap(supabase.from("game_rooms").delete().eq("room_code", roomCode));
+  }
+  if (room.guest_uid === user.id) {
+    return unwrap(supabase.from("game_rooms").update({ guest_uid: null, status: "waiting" })
+      .eq("room_code", roomCode).eq("guest_uid", user.id).select("*").single());
+  }
+  throw new Error("Вы не участник этой комнаты.");
+}
+
+// ---- Supabase Auth for KRP login IDs ----
+export async function registerWithLogin({ loginId, password, displayName, username, bio = "", publicKey = null }) {
+  const email = loginIdToEmail(loginId);
+  if (String(password || "").length < 10) throw new Error("Пароль должен содержать минимум 10 символов.");
+  const cleanName = String(displayName || "").trim();
+  const cleanUsername = normalizeUsername(username);
+  if (cleanName.length < 2 || cleanName.length > 24) throw new Error("Никнейм должен содержать 2–24 символа.");
+  if (!/^[\p{L}\p{N}_]{3,20}$/u.test(cleanUsername)) throw new Error("Юзернейм: 3–20 букв, цифр или _.");
+  let authUser;
+  const signup = await supabase.auth.signUp({ email, password });
+  if (signup.error) {
+    if (!/already registered|already exists/i.test(String(signup.error.message || ""))) throw signup.error;
+    const recovery = await supabase.auth.signInWithPassword({ email, password });
+    if (recovery.error) throw new Error("Этот логин KRP уже занят. Если вы ранее пытались зарегистрироваться, попробуйте войти с тем же паролем.");
+    authUser = recovery.data.user;
+    if (!authUser) throw new Error("Не удалось восстановить незавершённую регистрацию. Попробуйте обычный вход.");
+    const existing = await readProfile(authUser.id);
+    if (existing) throw new Error("Этот логин уже зарегистрирован. Переключитесь на «Вход».");
+  } else {
+    authUser = signup.data.user;
+    if (!authUser) throw new Error("Supabase не вернул пользователя после регистрации.");
+    if (!signup.data.session) throw new Error("Регистрация создана, но вход не выполнен. Проверьте настройку Confirm email в Supabase.");
+  }
+  const row = { id: authUser.id, login_id: String(loginId).toUpperCase(), display_name: cleanName, username: cleanUsername, bio: String(bio).slice(0, 160), public_key: publicKey };
+  try { await unwrap(supabase.from("profiles").insert(row)); }
+  catch (profileError) { await supabase.auth.signOut(); throw profileError; }
+  return { user: authUser, profile: await readProfile(authUser.id) };
+}
+export async function signInWithLogin(loginId, password) {
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: loginIdToEmail(loginId),
+    password
+  });
+  if (error) throw error;
+  return { user: data.user, profile: await readProfile(data.user.id) };
+}
+
+export async function signOutAccount() {
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
+}
+
+export function onAccountChange(callback) {
+  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    callback(session?.user || null);
+  });
+  return () => data.subscription.unsubscribe();
+}
+
+
+export async function readGameRoom(roomCode) {
+  return unwrap(supabase.from("game_rooms").select("*").eq("room_code", roomCode).maybeSingle());
+}
+
+export async function releaseGuestSlot(roomCode) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.from("game_rooms").update({ guest_uid: null, status: "waiting" })
+    .eq("room_code", roomCode).eq("host_uid", user.id).select("*").single());
+}
+
+export async function subscribeRoomPresence(roomCode, role, callback) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  const channel = supabase.channel("kerriplay-room-presence-" + roomCode, {
+    config: { presence: { key: user.id } }
+  });
+  channel.on("presence", { event: "sync" }, () => {
+    const entries = Object.values(channel.presenceState()).flat();
+    callback({
+      hostConnected: entries.some(entry => entry.role === "host"),
+      guestConnected: entries.some(entry => entry.role === "guest")
+    });
+  });
+  channel.subscribe(async status => {
+    if (status === "SUBSCRIBED") {
+      const { error } = await channel.track({ uid: user.id, role, online_at: new Date().toISOString() });
+      if (error) console.warn("Room presence:", error.message);
+    }
+  });
+  return () => { supabase.removeChannel(channel); };
+}
+
+
+// Password-derived, per-user encrypted ECDH private-key backup.
+// The plaintext private key and the wrapping key never leave the browser.
+export async function savePrivateKeyBackup({ encryptedPrivateKey, salt, iv }) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.from("user_key_backups").upsert({
+    user_id: user.id,
+    encrypted_private_key: encryptedPrivateKey,
+    salt,
+    iv,
+    updated_at: new Date().toISOString()
+  }, { onConflict: "user_id" }));
+}
+
+export async function readPrivateKeyBackup() {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.from("user_key_backups").select("encrypted_private_key,salt,iv")
+    .eq("user_id", user.id).maybeSingle());
+}
+
+
+export async function listGameMessages(roomCode, count = 80) {
+  return unwrap(supabase.from("game_messages").select("*").eq("room_code", roomCode)
+    .order("created_at", { ascending: true }).limit(Math.min(150, Math.max(1, count))));
+}
+
+export async function sendGameMessage(roomCode, payload) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.from("game_messages")
+    .insert({ room_code: roomCode, sender_uid: user.id, payload }).select("*").single());
 }
