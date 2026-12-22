@@ -65,7 +65,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 </head>
 <body>
 <main class="app">
-<header><div class="brand">Kerri<span>Play</span></div><div class="header-actions"><div class="version">VERSION 1.1</div><button class="settings-trigger" id="settingsOpen" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.65 2.86-.08-.02a1.65 1.65 0 0 0-1.72.68l-.04.07h-3.3l-.04-.07a1.65 1.65 0 0 0-1.72-.68l-.08.02-1.65-2.86.06-.06A1.65 1.65 0 0 0 7.9 15l-.08-.04v-3.3l.08-.04a1.65 1.65 0 0 0 .68-1.72l-.02-.08 2.86-1.65.06.06a1.65 1.65 0 0 0 1.82.33l.04-.08h3.3l.04.08a1.65 1.65 0 0 0 .68 1.72l.08.04v3.3z" transform="translate(-1 -1) scale(1.08)"/></svg></button></div></header>
+<header><div class="brand">Kerri<span>Play</span></div><div class="header-actions"><div class="version">VERSION 1.1</div><button class="settings-trigger" id="settingsOpen" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 2.8h3.4l.55 2.05a7.5 7.5 0 0 1 1.55.9l2.02-.62 1.7 2.94-1.47 1.55c.12.57.12 1.16 0 1.73l1.47 1.55-1.7 2.94-2.02-.62a7.5 7.5 0 0 1-1.55.9l-.55 2.05h-3.4l-.55-2.05a7.5 7.5 0 0 1-1.55-.9l-2.02.62-1.7-2.94 1.47-1.55a4.2 4.2 0 0 1 0-1.73L4.48 8.07l1.7-2.94 2.02.62a7.5 7.5 0 0 1 1.55-.9L10.3 2.8Z"/><circle cx="12" cy="10.5" r="2.65"/></svg></button></div></header>
 <section class="hero"><div class="eyebrow">Игра для двоих</div><h1><span class="kinetic-stage" id="kineticStage" aria-label="Ваш ход. Ваша победа."><span class="kinetic-line" id="kineticLine">Ваш ход.</span></span></h1><p>Крестики-нолики онлайн —<br>создай комнату и пригласи друга.</p></section>
 <section class="panel" id="lobby">
 <div class="actions">
@@ -130,7 +130,7 @@ function setupKinetic(){
   animations.push(animation);
   return animation.finished.catch(()=>{});
  };
- const fit=()=>{
+ const fit=(placed)=>{
   line.style.fontSize='clamp(16px,6.2vw,30px)';
   const max=line.parentElement.clientWidth-18;
   const naturalWidth=placed.reduce((sum,el)=>sum+el.offsetWidth,0)+Math.max(0,placed.length-1)*parseFloat(getComputedStyle(line).columnGap||'0');
@@ -152,7 +152,7 @@ function setupKinetic(){
     el.style.opacity='0';el.style.filter='blur(3.5px)';
     el.style.transform=i===0?'translate3d(0,0,0) scale(.992)':'translate3d(88px,0,0) scale(.992)';
     line.appendChild(el);placed.push(el);
-    fit();
+    fit(placed);
     const moves=before.map(item=>{
      const nextLeft=item.el.getBoundingClientRect().left;
      const delta=item.left-nextLeft;
