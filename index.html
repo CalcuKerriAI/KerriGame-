@@ -217,7 +217,7 @@ import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261222-s
 
 (()=>{
 const $=id=>document.getElementById(id);
-let roomRef=null,roomUnsub=null,presenceUnsub=null,gameChatUnsub=null,gameChatPeer=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false,movePending=false,roomGeneration=0,guestGraceTimer=0;
+let roomRef=null,roomUnsub=null,presenceUnsub=null,gameChatUnsub=null,gameChatPeer=null,gameChatRoom=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false,movePending=false,roomGeneration=0,guestGraceTimer=0;
 const motionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',sakuraFrame=0,sakuraParticles=[],sakuraSync=null,sakuraOn=localStorage.getItem('kerri-sakura')==='1',kineticTimer=0;
 if(snowOn&&sakuraOn){sakuraOn=false;localStorage.setItem('kerri-sakura','0')}
@@ -413,10 +413,10 @@ function render(){
 function syncGameChat(d){
  const panel=$('gameChat');if(!panel)return;
  const peer=host?d?.guest_uid:d?.host_uid;
- if(!connected||!peer){panel.classList.remove('active');gameChatPeer=null;if(gameChatUnsub){gameChatUnsub();gameChatUnsub=null}return}
- if(gameChatPeer===peer&&gameChatUnsub){panel.classList.add('active');return}
+ if(!connected||!peer){panel.classList.remove('active');gameChatPeer=null;gameChatRoom=null;if(gameChatUnsub){gameChatUnsub();gameChatUnsub=null}return}
+ if(gameChatPeer===peer&&gameChatRoom===room&&gameChatUnsub){panel.classList.add('active');return}
  if(gameChatUnsub){gameChatUnsub();gameChatUnsub=null}
- gameChatPeer=peer;panel.classList.add('active');
+ gameChatPeer=peer;gameChatRoom=room;panel.classList.add('active');
  const refresh=async()=>{try{const rows=await SB.listGameMessages(room),list=$('gameChatMessages'),user=await SB.currentUser();if(!list)return;list.innerHTML='';for(const m of rows){const el=document.createElement('div');el.className='game-chat-message'+(m.sender_uid===user?.id?' mine':'');try{el.textContent=await decryptGameMessage(room,peer,m.payload)}catch(e){el.textContent='Не удалось расшифровать'}list.append(el)}if(!rows.length)list.innerHTML='<div class="game-chat-empty">Начните общение</div>';list.scrollTop=list.scrollHeight}catch(e){console.warn('Game chat:',e);toast('Не удалось загрузить чат комнаты')}};
  refresh();gameChatUnsub=SB.subscribeToTable('game_messages','room_code=eq.'+room,refresh);
 }
@@ -466,7 +466,7 @@ $('rematchBtn').onclick=reset;
 $('leaveBtn').onclick=async()=>{
  if(leaving)return;leaving=true;clearTimeout(guestGraceTimer);roomGeneration++;
  const oldRoom=room,oldHost=host,oldUnsub=roomUnsub,oldPresence=presenceUnsub;
- roomUnsub=null;presenceUnsub=null;if(oldUnsub)oldUnsub();if(oldPresence)oldPresence();if(gameChatUnsub)gameChatUnsub();gameChatUnsub=null;gameChatPeer=null;
+ roomUnsub=null;presenceUnsub=null;if(oldUnsub)oldUnsub();if(oldPresence)oldPresence();if(gameChatUnsub)gameChatUnsub();gameChatUnsub=null;gameChatPeer=null;gameChatRoom=null;
  roomRef=null;connected=false;host=false;room='';board=Array(9).fill('');turn='X';renderedMarks=Array(9).fill(null);renderedWin='';
  if(winOverlay){winOverlay.remove();winOverlay=null}
  $('leaveBtn').disabled=true;$('lobby').style.display='';$('lobby').classList.add('screen-entering');$('game').classList.add('leaving');setScreenMode('lobby');$('game').hidden=true;$('game').style.display='none';
