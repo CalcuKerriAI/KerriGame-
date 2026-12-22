@@ -1,4 +1,4 @@
-import * as SB from "./supabase-client.js";
+import * as SB from "./supabase-client.js?v=20261222-supabase1";
 const $=id=>document.getElementById(id),state={user:null,profile:null,key:null,aes:null,chat:null,replyTo:null,objectUrls:[],unsubMessages:null,unsubChats:null,unsubRequests:null,unsubInvites:null,press:null};
 const enc=new TextEncoder(),dec=new TextDecoder();
 const CREATOR_LOGIN_ID="";
