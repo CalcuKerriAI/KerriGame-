@@ -209,11 +209,11 @@ function listenIncomingMessages(){
  if(state.unsubIncomingMessages)state.unsubIncomingMessages();
  if(!state.user)return;
  const uid=state.user.uid;
- let refreshBusy=false;
+ const processing=new Set();
  const handle=async payload=>{
   const message=payload?.new;
-  if(!message?.id||!message.chat_id||message.sender_uid===uid||state.user?.uid!==uid||refreshBusy)return;
-  refreshBusy=true;
+  if(!message?.id||!message.chat_id||message.sender_uid===uid||state.user?.uid!==uid||processing.has(message.id))return;
+  processing.add(message.id);
   try{
    let chats=cacheRead(chatCacheKey("chats","all"));
    if(!Array.isArray(chats))chats=await SB.listMyChats();
@@ -233,7 +233,7 @@ function listenIncomingMessages(){
    let preview="Новое сообщение";
    if(latest){
     if(latest.deleted)preview="Сообщение удалено";
-    else try{const raw=await decrypt(key,latest.payload),data=JSON.parse(dec.decode(raw));preview=data.type==="text"?String(data.text||"Сообщение").replace(/\\s+/g," ").trim().slice(0,90):(String(data.mime||"").startsWith("video/")?"Видео":"Фото")}catch(e){preview="Новое сообщение"}
+    else try{const raw=await decrypt(key,latest.payload),data=JSON.parse(dec.decode(raw));preview=data.type==="text"?String(data.text||"Сообщение").replace(/\s+/g," ").trim().slice(0,90):(String(data.mime||"").startsWith("video/")?"Видео":"Фото")}catch(e){preview="Новое сообщение"}
    }
    const row=document.querySelector('.soc-row[data-chat-id="'+CSS.escape(message.chat_id)+'"]');
    if(row){
@@ -243,7 +243,7 @@ function listenIncomingMessages(){
    }
    if(document.visibilityState==="visible"&&!$("chatsModal")?.classList.contains("open"))toast("Новое сообщение от "+(profile?.displayName||"друга"));
   }catch(e){console.warn("Incoming message background sync:",e)}
-  finally{refreshBusy=false}
+  finally{processing.delete(message.id)}
  };
  state.unsubIncomingMessages=SB.subscribeToTable("messages",null,handle);
  SB.listMyChats().then(chats=>{
