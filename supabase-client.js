@@ -41,7 +41,7 @@ export function supabaseError(error) {
   if (/User already registered|already been registered|email.*already.*(registered|exists)|already exists/i.test(message)) return "Этот логин уже существует. Переключитесь на «Вход» или проверьте сохранённый логин KRP.";
   if (/duplicate key|unique constraint/i.test(message)) return "Этот юзернейм уже занят.";
   if (/Email not confirmed/i.test(message)) return "Подтвердите почту в настройках аккаунта.";
-  if (/network|fetch failed|Failed to fetch/i.test(message)) return "Не удалось выполнить действие.";
+  if (/network|fetch failed|Failed to fetch|соединени|connection|offline|load failed/i.test(message)) return "";
   return message || "Не удалось выполнить запрос.";
 }
 
