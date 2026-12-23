@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>KerriPlay — играй вместе</title>
+<script>try{if(localStorage.getItem("kerri-sakura")==="1"&&localStorage.getItem("kerri-snow")!=="1")document.documentElement.classList.add("sakura-preload")}catch(e){}</script>
 <style>
 :root{color-scheme:dark;--bg:#08090c;--panel:rgba(255,255,255,.065);--line:rgba(255,255,255,.12);--muted:#92949d;--white:#f5f5f7;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{ -webkit-user-select:none;user-select:none}html{margin:0;width:100%;min-height:100%;height:auto;background:#08090c}body{position:relative;margin:0;width:100%;min-height:100vh;min-height:100dvh;height:auto;overflow-x:hidden;overflow-y:hidden;background:#08090c;color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,Arial,sans-serif;-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto}
@@ -172,6 +173,7 @@ header,.hero,.panel{animation-duration:.78s!important;animation-iteration-count:
 .cell.marked{animation-duration:.28s!important;animation-iteration-count:1!important}
 .win-strike line{animation-duration:.78s!important;animation-iteration-count:1!important}
 @media(prefers-reduced-motion:reduce){header,.hero,.panel,.cell.marked,.win-strike line{animation:none!important}}
+html.sakura-preload,html.sakura-preload body{background:#fff5f8!important;color:#573846!important}html.sakura-preload body:before{inset:0;width:100%;height:100%;left:0;top:0;border-radius:0;opacity:1;background:linear-gradient(180deg,rgba(255,247,250,.66),rgba(255,239,245,.78)),url("https://cdn.imagetourls.com/uploads/tyImg/ursWuroy.jpg") center/cover no-repeat}html.sakura-preload body:after{width:75vw;height:75vw;right:-25vw;bottom:-24vh;opacity:.28;background:radial-gradient(circle,#ffc0cb 0,rgba(255,192,203,.2) 38%,transparent 72%)}
 </style>
 <style>
 .game-chat{display:none;margin:18px 0 2px;padding:13px;border:1px solid rgba(255,255,255,.13);border-radius:18px;background:rgba(255,255,255,.035);text-align:left}
@@ -198,6 +200,10 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 #lobby .actions,#lobby .actions button,.below-panel button{pointer-events:auto!important;touch-action:manipulation}
 #lobby .actions{display:grid;grid-template-columns:1fr;gap:10px}#lobby .actions>.btn{display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-width:0!important;height:56px!important;min-height:56px!important;max-height:56px!important;padding:17px 18px!important;font-size:15px!important;line-height:1.2!important;font-weight:600!important;margin:0!important;flex:0 0 56px!important}
 #snowCanvas,#sakuraCanvas{z-index:0!important;pointer-events:none!important}
+/* One owner for lobby return motion: prevent panelIn from replaying on display restore. */
+#lobby.panel{animation:none!important}
+#lobby.panel.screen-entering{animation:lobbyReturn .72s cubic-bezier(.22,1,.36,1) both!important;will-change:opacity,transform,filter}
+#lobby.panel.screen-entering * ,#lobby.panel.screen-entering *::before,#lobby.panel.screen-entering *::after{animation:none!important}
 </style>
 </head>
 <body>
@@ -296,18 +302,21 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 })();
 </script>
 <script type="module">
-import * as SB from "./supabase-client.js?v=20261223-motionfix1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-motionfix1";
+import * as SB from "./supabase-client.js?v=20261223-motionfix2";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-motionfix2";
 
 (()=>{
 const $=id=>document.getElementById(id);
+const connectionNotice=/соединени|connection|network|failed to fetch|load failed|offline/i;
+const muteConnectionNotice=node=>{const el=node?.nodeType===1?node:node?.parentElement;if(!el)return;const candidates=[el,...(el.querySelectorAll?el.querySelectorAll("*"):[])];for(const item of candidates){const value=(item.textContent||"").trim();if(!value||value.length>240||!connectionNotice.test(value))continue;if(item.id==="toast")item.classList.remove("show");else if(item.id==="errorMessage")$("errorModal")?.classList.remove("open");else if(item.closest?.("#toast"))item.closest("#toast").classList.remove("show");else if(item.closest?.("#errorModal"))item.closest("#errorModal").classList.remove("open");else if(item.childElementCount===0)item.remove()}};
+new MutationObserver(records=>records.forEach(record=>{if(record.type==="characterData")muteConnectionNotice(record.target);else record.addedNodes.forEach(muteConnectionNotice)})).observe(document.body,{subtree:true,childList:true,characterData:true});
 let roomRef=null,roomUnsub=null,presenceUnsub=null,gameChatUnsub=null,gameChatPeer=null,gameChatRoom=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false,movePending=false,roomGeneration=0,guestGraceTimer=0;
 const motionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',sakuraFrame=0,sakuraParticles=[],sakuraSync=null,sakuraOn=localStorage.getItem('kerri-sakura')==='1',kineticTimer=0;
 if(snowOn&&sakuraOn){sakuraOn=false;localStorage.setItem('kerri-sakura','0')}
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-function toast(s){if(/ошибка соединения|нет соединения|network|failed to fetch|load failed|offline|не удалось выполнить действие/i.test(String(s||''))){console.warn('KerriPlay network notice suppressed:',s);return}$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
-function showError(message){if(/ошибка соединения|нет соединения|network|failed to fetch|load failed|offline|не удалось выполнить действие/i.test(String(message||''))){console.warn('KerriPlay connection dialog suppressed:',message);return}const dialog=$('errorDialog');if(dialog)dialog.querySelectorAll('button,.error-exit').forEach(button=>button.remove());$('errorMessage').textContent=String(message||'Неизвестная ошибка');$('errorModal').classList.add('open');$('errorModal').setAttribute('aria-hidden','false')}
+function toast(s){if(/соединени|connection|network|failed to fetch|load failed|offline/i.test(String(s||''))){console.warn('KerriPlay network notice suppressed:',s);return}$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
+function showError(message){if(/соединени|connection|network|failed to fetch|load failed|offline/i.test(String(message||''))){console.warn('KerriPlay connection dialog suppressed:',message);return}const dialog=$('errorDialog');if(dialog)dialog.querySelectorAll('button,.error-exit').forEach(button=>button.remove());$('errorMessage').textContent=String(message||'Неизвестная ошибка');$('errorModal').classList.add('open');$('errorModal').setAttribute('aria-hidden','false')}
 function closeError(){$('errorModal').classList.remove('open');$('errorModal').setAttribute('aria-hidden','true')}
 
 $('gameChatForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('gameChatInput'),text=input.value.trim();if(!text||!room||!gameChatPeer)return;const send=$('gameChatSend');send.disabled=true;try{const payload=await encryptGameMessage(room,gameChatPeer,text);await SB.sendGameMessage(room,payload);input.value=''}catch(err){toast('Не удалось отправить сообщение: '+SB.supabaseError(err))}finally{send.disabled=false;input.focus()}});
@@ -537,6 +546,6 @@ $('leaveBtn').onclick=async()=>{
 };
 })();
 </script>
-<script type="module" src="./social.js?v=20261223-motionfix1"></script>
+<script type="module" src="./social.js?v=20261223-motionfix2"></script>
 </body>
 </html>
