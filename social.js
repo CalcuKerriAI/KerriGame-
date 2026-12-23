@@ -44,7 +44,6 @@ function setup(){
  $("waitingRoom")?.insertAdjacentHTML("beforeend",'<button class="soc-btn" id="inviteFriendsBtn" style="max-width:230px;margin-top:10px">Пригласить</button>');
  $("inviteFriendsBtn")?.addEventListener("click",openInviteFriends);
 }
-function installCharacterMotion(){document.addEventListener("input",e=>{const el=e.target;if(!(el instanceof HTMLInputElement||el instanceof HTMLTextAreaElement)||el.type==="password"||el.type==="file"||el.readOnly)return;const now=el.value,prev=el.dataset.motionValue??now;el.dataset.motionValue=now;el.classList.remove("input-pulse");void el.offsetWidth;el.classList.add("input-pulse");const removed=prev.length>now.length,ch=removed?prev.slice(now.length):now.slice(-1);if(!ch)return;const rect=el.getBoundingClientRect(),font=parseFloat(getComputedStyle(el).fontSize)||14,pad=parseFloat(getComputedStyle(el).paddingLeft)||12,pos=Math.min(el.selectionStart??now.length,now.length),x=Math.max(rect.left+pad,Math.min(rect.right-10,rect.left+pad+pos*font*.55)),y=rect.top+rect.height*.5,count=removed?Math.min(4,ch.length):1;for(let i=0;i<count;i++){const node=document.createElement("span");node.className="kerri-char-fx"+(removed?" erase":"");node.textContent=removed?ch[i]:ch;node.style.left=(x+(removed?(Math.random()-.5)*12:0))+"px";node.style.top=(y+(removed?(Math.random()-.5)*8:0))+"px";if(removed){node.style.setProperty("--dx",(Math.random()*26-13)+"px");node.style.setProperty("--dy",(-8-Math.random()*20)+"px")}document.body.append(node);node.addEventListener("animationend",()=>node.remove(),{once:true})}});document.addEventListener("focusin",e=>{if(e.target.matches(".soc-input"))e.target.dataset.motionValue=e.target.value})}
 function setAccountLabel(){if($("accountOpen"))$("accountOpen").textContent="Аккаунт"}
 function renderAccount(){
  const body=$("accountBody");
@@ -125,4 +124,4 @@ export async function decryptGameMessage(roomCode,peerUid,payload){
  const raw=await decrypt(key,payload);return JSON.parse(dec.decode(raw)).text||"";
 }
 SB.onAccountChange(async user=>{gameKeyCache.clear();state.user=user?{...user,uid:user.id}:null;[state.unsubChats,state.unsubRequests,state.unsubInvites,state.unsubMessages].forEach(fn=>fn&&fn());state.profile=null;state.key=null;state.aes=null;state.chat=null;if(!user){close("chatsModal");close("inviteModal")}state.objectUrls.forEach(URL.revokeObjectURL);state.objectUrls=[];if(user){try{state.profile=await SB.readProfile(user.id);if(!state.key)state.key=await loadKey(user.id);if(state.profile){listenRequests();listenInvites()}}catch(e){console.error(e);toast(authError(e))}}setAccountLabel();if($("accountModal")?.classList.contains("open"))renderAccount()});
-setup();installCharacterMotion();setAccountLabel();
+setup();setAccountLabel();
