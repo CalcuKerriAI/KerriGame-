@@ -136,16 +136,30 @@ export async function listIncomingRequests() {
 export async function respondFriendRequest(requestId, accept) {
   const user = await currentUser();
   if (!user) throw new Error("Сначала войдите в аккаунт.");
-  const request = await unwrap(supabase.from("friend_requests").update({
-    status: accept ? "accepted" : "rejected"
-  }).eq("id", requestId).eq("to_uid", user.id).eq("status", "pending").select("*").single());
-  if (accept) {
-    const pair = [
-      { user_id: user.id, friend_id: request.from_uid },
-      { user_id: request.from_uid, friend_id: user.id }
-    ];
-    await unwrap(supabase.from("friendships").upsert(pair, { onConflict: "user_id,friend_id", ignoreDuplicates: true }));
+  let request = await unwrap(supabase.from("friend_requests").select("*")
+    .eq("id", requestId).eq("to_uid", user.id).maybeSingle());
+  if (!request) throw new Error("Заявка не найдена или больше вам не доступна.");
+  if (!accept) {
+    if (request.status === "pending") {
+      request = await unwrap(supabase.from("friend_requests").update({ status: "rejected" })
+        .eq("id", requestId).eq("to_uid", user.id).eq("status", "pending").select("*").single());
+    } else if (request.status !== "rejected") {
+      throw new Error("Эта заявка уже принята.");
+    }
+    return request;
   }
+  if (request.status === "rejected") throw new Error("Заявка уже отклонена. Попросите отправителя прислать её повторно.");
+  if (request.status === "pending") {
+    request = await unwrap(supabase.from("friend_requests").update({ status: "accepted" })
+      .eq("id", requestId).eq("to_uid", user.id).eq("status", "pending").select("*").single());
+  }
+  const pair = [
+    { user_id: user.id, friend_id: request.from_uid },
+    { user_id: request.from_uid, friend_id: user.id }
+  ];
+  await unwrap(supabase.from("friendships").upsert(pair, {
+    onConflict: "user_id,friend_id", ignoreDuplicates: true
+  }));
   return request;
 }
 
