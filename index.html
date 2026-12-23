@@ -389,7 +389,7 @@ body.minecraft.mc-pink .game-chat-form button{border-color:#e9a1b3;background:#f
 </script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261224-read-receipt-fix";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261224-css-checkmarks";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261224-viewport-resync";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -636,30 +636,45 @@ $('leaveBtn').onclick=async()=>{
 <script type="module" src="./social.js?v=20261224-css-checkmarks"></script>
 
 <script>
-/* Keep the PWA layout tied to the actually visible iOS viewport, not a stale 100vh value. */
+/* Re-measure the iOS PWA viewport after Safari finishes its launch and layout animations. */
 (function(){
  const root=document.documentElement;
+ let syncTimers=[];
  const syncViewport=()=>{
   const vv=window.visualViewport;
   const height=vv?.height||window.innerHeight;
   if(height>0)root.style.setProperty('--kerri-viewport-height',Math.round(height)+'px');
   root.style.setProperty('--kerri-viewport-offset-top',Math.round(vv?.offsetTop||0)+'px');
  };
- window.__kerriSyncViewport=()=>{
+ const scheduleViewportSync=()=>{
+  syncTimers.forEach(clearTimeout);
+  syncTimers=[];
   syncViewport();
-  requestAnimationFrame(syncViewport);
-  setTimeout(syncViewport,120);
-  setTimeout(syncViewport,420);
+  requestAnimationFrame(()=>requestAnimationFrame(syncViewport));
+  [100,300,650,1100,1600,2200].forEach(delay=>syncTimers.push(setTimeout(syncViewport,delay)));
  };
- syncViewport();
- window.addEventListener('resize',syncViewport,{passive:true});
+ window.__kerriSyncViewport=scheduleViewportSync;
+ scheduleViewportSync();
+ window.addEventListener('load',scheduleViewportSync,{passive:true});
+ window.addEventListener('resize',scheduleViewportSync,{passive:true});
  window.addEventListener('scroll',syncViewport,{passive:true});
- window.addEventListener('orientationchange',()=>setTimeout(syncViewport,180),{passive:true});
- window.addEventListener('pageshow',syncViewport);
- window.addEventListener('focus',syncViewport);
- document.addEventListener('visibilitychange',syncViewport);
- window.visualViewport?.addEventListener('resize',syncViewport,{passive:true});
+ window.addEventListener('orientationchange',()=>setTimeout(scheduleViewportSync,180),{passive:true});
+ window.addEventListener('pageshow',scheduleViewportSync);
+ window.addEventListener('focus',scheduleViewportSync);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleViewportSync()});
+ window.visualViewport?.addEventListener('resize',scheduleViewportSync,{passive:true});
  window.visualViewport?.addEventListener('scroll',syncViewport,{passive:true});
+ const bodyObserver=new MutationObserver(records=>{
+  if(records.some(record=>record.attributeName==='class'))scheduleViewportSync();
+ });
+ bodyObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
+ const join=document.getElementById('joinBox');
+ if(join){
+  join.addEventListener('transitionend',event=>{
+   if(event.propertyName==='max-height'||event.propertyName==='transform')scheduleViewportSync();
+  });
+ }
+ if(document.fonts?.ready)document.fonts.ready.then(scheduleViewportSync).catch(()=>{});
 })();
 </script>
 </body>
