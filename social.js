@@ -104,8 +104,16 @@ body.minecraft.mc-pink .soc-logout{background:rgba(255,255,255,.45)!important;bo
 body:has(#chatsModal.open){overflow:hidden!important;overscroll-behavior:none}
 .soc-unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:#f3f4f6;color:#17181c;font-size:11px;font-weight:750;font-variant-numeric:tabular-nums}
 .soc-unread-badge[hidden]{display:none!important}
-.soc-message-status{display:inline-block;margin-left:5px;font-family:Arial,Helvetica,sans-serif!important;font-size:14px;font-weight:600;line-height:1;letter-spacing:normal!important;color:#000!important;white-space:nowrap;opacity:1;min-width:9px}.soc-message-status.read{color:#000!important}
-.soc-message-status[hidden]{display:none!important}body.minecraft .soc-message-status{font-family:"Minecraft Rus",sans-serif!important;font-weight:400!important;letter-spacing:0!important}
+.soc-message-status{display:inline-block;position:relative;vertical-align:middle;margin-left:5px;width:9px;height:12px;min-width:9px;font-size:0!important;line-height:0;color:#000!important;white-space:nowrap;opacity:1}
+.soc-message-status::before,.soc-message-status::after{content:"";position:absolute;display:block;width:5px;height:8px;box-sizing:border-box;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);top:1px}
+.soc-message-status::before{left:1px}
+.soc-message-status.read{width:17px;min-width:17px;color:#000!important}
+.soc-message-status.read::before{left:0}
+.soc-message-status.read::after{left:8px}
+.soc-message-status[hidden]{display:none!important}
+body.minecraft .soc-message-status::before,body.minecraft .soc-message-status::after{width:8px;height:10px;border:0;transform:none;background:currentColor;clip-path:polygon(0 40%,25% 40%,25% 60%,50% 60%,50% 40%,75% 20%,75% 0,100% 0,100% 20%,50% 60%,50% 80%,25% 80%,25% 60%,0 60%);image-rendering:pixelated;top:1px}
+body.minecraft .soc-message-status::before{left:0}
+body.minecraft .soc-message-status.read::after{left:8px}
 .soc-read-meta{padding:9px 12px;margin:0 0 5px;border-bottom:1px solid #ffffff14;color:#9da1aa;font-size:11px;line-height:1.45}
 body.minecraft:not(.mc-pink) .soc-bubble.mine{background:linear-gradient(135deg,#d9f6b6,#b7e88b);border-color:#8bc85f;color:#203018}
 body.minecraft:not(.mc-pink) .soc-send{background:#b8e88d;border-color:#8bc85f;color:#203018}
