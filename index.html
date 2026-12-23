@@ -258,7 +258,8 @@ body.minecraft .game-chat-form button{border-color:#b5dc8c;background:#a9d183;co
 .minecraft-accent-option .accent-swatch{width:12px;height:12px;flex:0 0 12px;border-radius:50%;background:#a9d183;box-shadow:0 0 0 2px rgba(255,255,255,.16)}
 .minecraft-accent-option.pink .accent-swatch{background:#ffc0cb}
 .minecraft-accent-option[aria-pressed="true"]{border-color:#d5e6bd;background:rgba(255,255,255,.12)}
-.minecraft-accent-option .accent-check{margin-left:auto;opacity:0;transform:scale(.65);transition:opacity .25s ease,transform .25s ease;font-family:Arial,Helvetica,sans-serif!important;font-size:14px;font-weight:600;line-height:1;letter-spacing:normal!important;color:#000}
+.minecraft-accent-option .accent-check{position:relative;display:inline-block;flex:0 0 11px;width:11px;height:12px;margin-left:auto;opacity:0;transform:scale(.65);transition:opacity .25s ease,transform .25s ease;font-size:0!important;line-height:0;color:#d5e6bd}
+.minecraft-accent-option .accent-check::before{content:"";position:absolute;inset:1px 0 1px 0;background:currentColor;clip-path:polygon(0 40%,25% 40%,25% 60%,50% 60%,50% 40%,75% 20%,75% 0,100% 0,100% 20%,50% 60%,50% 80%,25% 80%,25% 60%,0 60%);image-rendering:pixelated}
 .minecraft-accent-option[aria-pressed="true"] .accent-check{opacity:1;transform:scale(1)}
 body.minecraft .minecraft-accent-option .accent-check{font-family:"Minecraft Rus",sans-serif!important;font-weight:400!important}
 /* Minecraft keeps its world wallpaper; the pink accent changes the interface palette. */
@@ -632,7 +633,7 @@ $('leaveBtn').onclick=async()=>{
 };
 })();
 </script>
-<script type="module" src="./social.js?v=20261224-minecraft-check-glyphs"></script>
+<script type="module" src="./social.js?v=20261224-css-checkmarks"></script>
 
 <script>
 /* Keep the PWA layout tied to the actually visible iOS viewport, not a stale 100vh value. */
