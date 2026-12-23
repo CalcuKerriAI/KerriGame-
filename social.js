@@ -89,6 +89,38 @@ body.minecraft.mc-pink .soc-logout{background:rgba(255,255,255,.45)!important;bo
 .soc-message-sent{animation:socMessageSent .46s cubic-bezier(.22,1,.36,1) both}
 @keyframes socMessageSent{0%{opacity:.68;transform:translateY(5px) scale(.975);filter:blur(2px)}65%{opacity:1;transform:translateY(-1px) scale(1.012);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.soc-view-enter,.soc-new-message,.soc-message-sent{animation:none!important}}
+/* Fixed chat frame: only the message history itself scrolls. */
+#chatsModal{padding:0!important;align-items:stretch!important;overflow:hidden!important}
+#chatsModal .social-sheet{display:flex;flex-direction:column;width:100%;height:var(--kerri-viewport-height,100dvh);max-height:var(--kerri-viewport-height,100dvh);min-height:0;margin:0;border-radius:24px 24px 0 0;padding:calc(env(safe-area-inset-top) + 15px) 18px calc(env(safe-area-inset-bottom) + 10px);overflow:hidden;overscroll-behavior:none}
+#chatsModal .soc-head{flex:0 0 auto;margin:0 0 12px;touch-action:pan-x}
+#chatsModal #chatsBody{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden;overscroll-behavior:none}
+#chatsModal #chatsBody>.soc-row:first-child{flex:0 0 auto;touch-action:pan-x}
+#chatsModal #chatList{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#chatsModal #messages{flex:1 1 auto;min-height:0;max-height:none;height:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-behavior:auto;padding:8px 2px 14px}
+#chatsModal .soc-composer{flex:0 0 auto;padding:10px 0 max(2px,env(safe-area-inset-bottom));background:transparent;touch-action:pan-x}
+#chatsModal .soc-composer textarea{min-width:0;touch-action:pan-y;-webkit-user-select:text;user-select:text}
+#chatsModal .soc-messages-exit{flex:0 0 auto;width:auto;min-width:94px;min-height:36px;align-self:center;margin:10px 0 0;padding:7px 17px;font-size:12px}
+#chatsModal .soc-view-enter{animation:none!important;will-change:auto}
+body:has(#chatsModal.open){overflow:hidden!important;overscroll-behavior:none}
+.soc-unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:#f3f4f6;color:#17181c;font-size:11px;font-weight:750;font-variant-numeric:tabular-nums}
+.soc-unread-badge[hidden]{display:none!important}
+.soc-message-status{display:inline-block;margin-left:5px;font-size:12px;line-height:1;letter-spacing:-2px;color:#9298a3;white-space:nowrap}
+.soc-message-status.read{color:#3897f0}
+.soc-message-status[hidden]{display:none!important}
+.soc-read-meta{padding:9px 12px;margin:0 0 5px;border-bottom:1px solid #ffffff14;color:#9da1aa;font-size:11px;line-height:1.45}
+body.minecraft:not(.mc-pink) .soc-bubble.mine{background:linear-gradient(135deg,#d9f6b6,#b7e88b);border-color:#8bc85f;color:#203018}
+body.minecraft:not(.mc-pink) .soc-send{background:#b8e88d;border-color:#8bc85f;color:#203018}
+body.minecraft:not(.mc-pink) .soc-composer{border-color:rgba(139,200,95,.38)}
+body.minecraft:not(.mc-pink) .soc-message-status.read{color:#4c9a32}
+body.minecraft:not(.mc-pink) .soc-unread-badge{background:#b8e88d;color:#203018}
+body.minecraft.mc-pink .soc-bubble.mine{background:linear-gradient(135deg,#ffe0eb,#f5bfd3);border-color:#e6a0b8;color:#633b49}
+body.minecraft.mc-pink .soc-send{background:#f5bfd3;border-color:#e6a0b8;color:#633b49}
+body.minecraft.mc-pink .soc-composer{border-color:rgba(230,160,184,.42)}
+body.minecraft.mc-pink .soc-message-status.read{color:#c56d91}
+body.minecraft.mc-pink .soc-unread-badge{background:#f5bfd3;color:#633b49}
+.soc-bubble,.soc-messages{contain:layout paint}
+@media(prefers-reduced-motion:reduce){#chatsModal *{scroll-behavior:auto!important}}
+
 `;
  document.head.append(css);
  const root=document.createElement("div");root.id="socialRoot";root.innerHTML=
