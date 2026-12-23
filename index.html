@@ -219,7 +219,7 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 <div class="board" id="board" aria-label="Игровое поле"></div><section class="game-chat" id="gameChat" aria-label="Чат игры"><div class="game-chat-title">Чат комнаты</div><div class="game-chat-messages" id="gameChatMessages" aria-live="polite"><div class="game-chat-empty">Сообщения появятся здесь</div></div><form class="game-chat-form" id="gameChatForm"><input id="gameChatInput" maxlength="1000" autocomplete="off" placeholder="Написать сообщение…" aria-label="Сообщение"><button type="submit" id="gameChatSend">Отправить</button></form></section>
 <div class="game-actions"><button class="btn subtle" id="rematchBtn" disabled>Реванш</button><button class="btn subtle" id="leaveBtn">Выйти</button></div></div>
 </section>
-<div class="below-panel"><button class="settings-text" id="chatsOpen" type="button">Чаты</button><button class="settings-text" id="settingsOpen" type="button">Настройки</button></div>
+<div class="below-panel"><button class="settings-text" id="chatsOpen" type="button">Сообщения</button><button class="settings-text" id="notificationsOpen" type="button">Уведомления</button><button class="settings-text" id="settingsOpen" type="button">Настройки</button></div>
 
 </main>
 <canvas id="snowCanvas" aria-hidden="true"></canvas>
@@ -289,7 +289,7 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 </script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261223-tapfix1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-friendrequests1";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-messages-notifications1";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -529,6 +529,6 @@ $('leaveBtn').onclick=async()=>{
 };
 })();
 </script>
-<script type="module" src="./social.js?v=20261223-friendrequests1"></script>
+<script type="module" src="./social.js?v=20261223-messages-notifications1"></script>
 </body>
 </html>
