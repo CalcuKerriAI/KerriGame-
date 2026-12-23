@@ -1,6 +1,6 @@
 // KerriPlay — Supabase client bootstrap.
 // Public browser key only. Never place service_role/secret keys in this file.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.90.0";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.90.0/+esm";
 
 export const SUPABASE_URL = "https://vbabdmhjffelpyoprdiu.supabase.co";
 export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rV2OXtqMfpshj30_q-giUw_asmZJ_gn";
