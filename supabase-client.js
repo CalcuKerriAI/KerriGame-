@@ -213,7 +213,7 @@ export async function markChatMessagesRead(chatId) {
   const user = await currentUser();
   if (!user) throw new Error("Сессия аккаунта не найдена: сообщения не отмечены прочитанными.");
   const now = new Date().toISOString();
-  const updated = await unwrap(supabase.from("messages").update({ delivered_at: now, read_at: now })
+  const updated = await unwrap(supabase.from("messages").update({ read_at: now })
     .eq("chat_id", chatId).neq("sender_uid", user.id).is("read_at", null)
     .select("id, sender_uid, delivered_at, read_at"));
   const { count, error } = await supabase.from("messages").select("id", { count: "exact", head: true })
