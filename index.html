@@ -140,11 +140,11 @@ body.sakura .below-panel .version{color:#987784}
 @media(prefers-reduced-motion:reduce){.logo-name{animation:none}}
 
 /* Smooth screen handoff: blur the outgoing game and reveal the lobby underneath */
-@keyframes lobbyReturn{0%{opacity:0;transform:translateY(12px) scale(.985);filter:blur(13px)}65%{opacity:1;filter:blur(2px)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes lobbyReturn{0%{opacity:0;transform:translateY(15px) scale(.982);filter:blur(16px)}58%{opacity:.94;filter:blur(3px)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 @keyframes gameArrival{0%{opacity:0;transform:translateY(16px) scale(.98);filter:blur(12px)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
-#lobby.screen-entering{position:relative;z-index:4;animation:lobbyReturn .56s cubic-bezier(.22,1,.36,1) both}
+#lobby.screen-entering{position:relative;z-index:4;animation:lobbyReturn .68s cubic-bezier(.22,1,.36,1) both;will-change:opacity,transform,filter}#lobby.screen-entering header,#lobby.screen-entering .hero,#lobby.screen-entering .panel{animation:none!important}
 #game.show:not(.leaving){animation:gameArrival .62s cubic-bezier(.22,1,.36,1) both}
-#game.leaving{z-index:3;opacity:0;transform:translateY(15px) scale(.975);filter:blur(14px);transition:opacity .56s cubic-bezier(.22,1,.36,1),transform .56s cubic-bezier(.22,1,.36,1),filter .56s cubic-bezier(.22,1,.36,1)}
+#game.leaving{z-index:3;opacity:0;transform:translateY(15px) scale(.975);filter:blur(16px);transition:opacity .68s cubic-bezier(.22,1,.36,1),transform .68s cubic-bezier(.22,1,.36,1),filter .68s cubic-bezier(.22,1,.36,1);will-change:opacity,transform,filter}
 #snowCanvas,#sakuraCanvas{z-index:0}
 #lobby .actions .btn{position:relative;z-index:3;pointer-events:auto;touch-action:manipulation}
 #lobby .actions .btn:disabled{pointer-events:none}
@@ -296,8 +296,8 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 })();
 </script>
 <script type="module">
-import * as SB from "./supabase-client.js?v=20261223-smooth-chat3";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-smooth-chat3";
+import * as SB from "./supabase-client.js?v=20261223-motionfix1";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-motionfix1";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -306,8 +306,8 @@ const motionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',sakuraFrame=0,sakuraParticles=[],sakuraSync=null,sakuraOn=localStorage.getItem('kerri-sakura')==='1',kineticTimer=0;
 if(snowOn&&sakuraOn){sakuraOn=false;localStorage.setItem('kerri-sakura','0')}
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
-function showError(message){const dialog=$('errorDialog');if(dialog)dialog.querySelectorAll('button,.error-exit').forEach(button=>button.remove());$('errorMessage').textContent=String(message||'Неизвестная ошибка');$('errorModal').classList.add('open');$('errorModal').setAttribute('aria-hidden','false')}
+function toast(s){if(/ошибка соединения|нет соединения|network|failed to fetch|load failed|offline/i.test(String(s||''))){console.warn('KerriPlay network notice suppressed:',s);return}$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
+function showError(message){if(/ошибка соединения|нет соединения|network|failed to fetch|load failed|offline/i.test(String(message||''))){console.warn('KerriPlay connection dialog suppressed:',message);return}const dialog=$('errorDialog');if(dialog)dialog.querySelectorAll('button,.error-exit').forEach(button=>button.remove());$('errorMessage').textContent=String(message||'Неизвестная ошибка');$('errorModal').classList.add('open');$('errorModal').setAttribute('aria-hidden','false')}
 function closeError(){$('errorModal').classList.remove('open');$('errorModal').setAttribute('aria-hidden','true')}
 
 $('gameChatForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('gameChatInput'),text=input.value.trim();if(!text||!room||!gameChatPeer)return;const send=$('gameChatSend');send.disabled=true;try{const payload=await encryptGameMessage(room,gameChatPeer,text);await SB.sendGameMessage(room,payload);input.value=''}catch(err){toast('Не удалось отправить сообщение: '+SB.supabaseError(err))}finally{send.disabled=false;input.focus()}});
@@ -533,10 +533,10 @@ $('leaveBtn').onclick=async()=>{
  const cleanup=(async()=>{if(oldRoom)await SB.leaveGameRoom(oldRoom)})().catch(e=>console.warn('Room cleanup:',e));
  $('playerX').querySelector('small').textContent='ИГРОК 1';$('playerX').querySelector('div div').textContent='Вы / X';$('playerO').querySelector('small').textContent='ИГРОК 2';$('playerO').querySelector('div div').textContent='Друг / O';
  $('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру';$('joinBox').classList.remove('show');$('joinBox').inert=true;$('joinBox').setAttribute('aria-hidden','true');
- setTimeout(()=>{$('game').classList.remove('show','leaving');$('lobby').classList.remove('screen-entering');leaving=false;$('createBtn').disabled=false;$('createBtn').textContent='Создать игру';$('leaveBtn').disabled=false},560);
+ setTimeout(()=>{$('game').classList.remove('show','leaving');$('lobby').classList.remove('screen-entering');$('lobby').style.willChange='';$('game').style.willChange='';leaving=false;$('createBtn').disabled=false;$('createBtn').textContent='Создать игру';$('leaveBtn').disabled=false},700);
 };
 })();
 </script>
-<script type="module" src="./social.js?v=20261223-smooth-chat3"></script>
+<script type="module" src="./social.js?v=20261223-motionfix1"></script>
 </body>
 </html>
