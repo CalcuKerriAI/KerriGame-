@@ -626,7 +626,6 @@ $('leaveBtn').onclick=async()=>{
  $('leaveBtn').disabled=true;$('lobby').style.display='';$('lobby').classList.add('screen-entering');$('game').classList.add('leaving');setScreenMode('lobby');$('game').hidden=true;$('game').style.display='none';
  $('createBtn').disabled=false;$('createBtn').removeAttribute('disabled');$('createBtn').style.pointerEvents='auto';
  const cleanup=(async()=>{if(oldRoom)await SB.leaveGameRoom(oldRoom)})().catch(e=>console.warn('Room cleanup:',e));
- $('playerX').querySelector('small').textContent='ИГРОК 1';$('playerX').querySelector('div div').textContent='Вы / X';$('playerO').querySelector('small').textContent='ИГРОК 2';$('playerO').querySelector('div div').textContent='Друг / O';
  $('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру';$('joinBox').classList.remove('show');$('joinBox').inert=true;$('joinBox').setAttribute('aria-hidden','true');
  setTimeout(()=>{$('game').classList.remove('show','leaving');$('lobby').classList.remove('screen-entering');$('lobby').style.willChange='';$('game').style.willChange='';leaving=false;$('createBtn').disabled=false;$('createBtn').textContent='Создать игру';$('leaveBtn').disabled=false},700);
 };
