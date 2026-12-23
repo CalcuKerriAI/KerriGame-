@@ -94,13 +94,24 @@ export async function updateOwnProfile({ displayName, username, bio, publicKey, 
 export async function sendFriendRequest(targetUid) {
   const user = await currentUser();
   if (!user) throw new Error("Сначала войдите в аккаунт.");
-  if (targetUid === user.id) throw new Error("Нельзя добавить самого себя.");
+  if (!targetUid || targetUid === user.id) throw new Error("Нельзя добавить самого себя.");
+  const outgoing = await unwrap(supabase.from("friend_requests").select("*")
+    .eq("from_uid", user.id).eq("to_uid", targetUid).maybeSingle());
+  if (outgoing?.status === "pending") throw new Error("Заявка этому человеку уже отправлена.");
+  if (outgoing?.status === "accepted") throw new Error("Этот пользователь уже у вас в друзьях.");
+  const incoming = await unwrap(supabase.from("friend_requests").select("*")
+    .eq("from_uid", targetUid).eq("to_uid", user.id).maybeSingle());
+  if (incoming?.status === "pending") throw new Error("Этот человек уже отправил вам заявку. Откройте «Заявки на дружбу» и примите её.");
+  if (incoming?.status === "accepted") throw new Error("Вы уже друзья с этим пользователем.");
+  if (outgoing?.status === "rejected") {
+    await unwrap(supabase.from("friend_requests").delete().eq("id", outgoing.id).eq("from_uid", user.id));
+  }
   try {
     return await unwrap(supabase.from("friend_requests")
       .insert({ from_uid: user.id, to_uid: targetUid, status: "pending" }).select().single());
   } catch (error) {
     if (/duplicate key|unique constraint/i.test(String(error.message || ""))) {
-      throw new Error("Заявка уже отправлена или ожидает ответа.");
+      throw new Error("Заявка уже существует. Проверьте раздел «Заявки на дружбу».");
     }
     throw error;
   }
