@@ -164,6 +164,14 @@ body.sakura .below-panel .version{color:#987784}
 @keyframes avatarReveal{from{opacity:0;transform:scale(.88);filter:blur(5px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
 body.sakura .soc-input:focus{border-color:#e6a0b4;box-shadow:0 0 0 4px rgba(230,160,180,.16),0 8px 26px rgba(139,76,98,.1)}
 @media(prefers-reduced-motion:reduce){.soc-avatar-preview img{animation:none!important;opacity:1!important}}
+
+/* Single-pass motion tuning: shorter, smoother entrances without replaying */
+header,.hero,.panel{animation-duration:.78s!important;animation-iteration-count:1!important}
+#lobby.screen-entering{animation-duration:.5s!important;animation-iteration-count:1!important}
+#game.show:not(.leaving){animation-duration:.54s!important;animation-iteration-count:1!important}
+.cell.marked{animation-duration:.28s!important;animation-iteration-count:1!important}
+.win-strike line{animation-duration:.78s!important;animation-iteration-count:1!important}
+@media(prefers-reduced-motion:reduce){header,.hero,.panel,.cell.marked,.win-strike line{animation:none!important}}
 </style>
 <style>
 .game-chat{display:none;margin:18px 0 2px;padding:13px;border:1px solid rgba(255,255,255,.13);border-radius:18px;background:rgba(255,255,255,.035);text-align:left}
