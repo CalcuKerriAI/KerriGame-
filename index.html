@@ -192,6 +192,14 @@ body.sakura .game-chat-form{border-color:rgba(205,133,155,.3)}
 body.sakura .game-chat-form input{border-color:rgba(205,133,155,.4);background:rgba(255,255,255,.65);color:#573846}
 body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color:#633b49}
 </style>
+<style id="ios-tap-recovery">
+/* Reliable iOS hit-testing: keep the interactive app above decorative layers. */
+.app{position:relative!important;z-index:10!important;isolation:isolate}
+#lobby,.below-panel,#accountOpen{position:relative;z-index:11;pointer-events:auto!important;touch-action:manipulation}
+#lobby .actions,#lobby .actions button,.below-panel button{pointer-events:auto!important;touch-action:manipulation}
+#accountOpen.account-entry{display:block!important;box-sizing:border-box;min-width:190px!important;min-height:56px!important;padding:17px 34px!important;font-size:16px!important;line-height:1.2!important;font-weight:700!important;margin:9px auto 0!important}
+#snowCanvas,#sakuraCanvas{z-index:0!important;pointer-events:none!important}
+</style>
 </head>
 <body>
 <main class="app">
@@ -229,8 +237,8 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 <div class="error-backdrop" id="errorModal" aria-hidden="true"><section class="error-dialog" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle"><div class="error-title" id="errorTitle">Ошибка подключения</div><div class="error-message" id="errorMessage"></div><button class="error-exit" id="errorExit" type="button">Выйти</button></section></div>
 
 <script type="module">
-import * as SB from "./supabase-client.js?v=20261223-profile1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-profile1";
+import * as SB from "./supabase-client.js?v=20261223-tapfix1";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-tapfix1";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -470,6 +478,6 @@ $('leaveBtn').onclick=async()=>{
 };
 })();
 </script>
-<script type="module" src="./social.js?v=20261223-profile1"></script>
+<script type="module" src="./social.js?v=20261223-tapfix1"></script>
 </body>
 </html>
