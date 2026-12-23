@@ -167,7 +167,7 @@ body.sakura .soc-input:focus{border-color:#e6a0b4;box-shadow:0 0 0 4px rgba(230,
 
 /* Single-pass motion tuning: shorter, smoother entrances without replaying */
 header,.hero,.panel{animation-duration:.78s!important;animation-iteration-count:1!important}
-#lobby.screen-entering{animation-duration:.5s!important;animation-iteration-count:1!important}
+#lobby.screen-entering{animation-duration:.68s!important;animation-iteration-count:1!important}
 #game.show:not(.leaving){animation-duration:.54s!important;animation-iteration-count:1!important}
 .cell.marked{animation-duration:.28s!important;animation-iteration-count:1!important}
 .win-strike line{animation-duration:.78s!important;animation-iteration-count:1!important}
@@ -306,8 +306,8 @@ const motionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',sakuraFrame=0,sakuraParticles=[],sakuraSync=null,sakuraOn=localStorage.getItem('kerri-sakura')==='1',kineticTimer=0;
 if(snowOn&&sakuraOn){sakuraOn=false;localStorage.setItem('kerri-sakura','0')}
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-function toast(s){if(/ошибка соединения|нет соединения|network|failed to fetch|load failed|offline/i.test(String(s||''))){console.warn('KerriPlay network notice suppressed:',s);return}$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
-function showError(message){if(/ошибка соединения|нет соединения|network|failed to fetch|load failed|offline/i.test(String(message||''))){console.warn('KerriPlay connection dialog suppressed:',message);return}const dialog=$('errorDialog');if(dialog)dialog.querySelectorAll('button,.error-exit').forEach(button=>button.remove());$('errorMessage').textContent=String(message||'Неизвестная ошибка');$('errorModal').classList.add('open');$('errorModal').setAttribute('aria-hidden','false')}
+function toast(s){if(/ошибка соединения|нет соединения|network|failed to fetch|load failed|offline|не удалось выполнить действие/i.test(String(s||''))){console.warn('KerriPlay network notice suppressed:',s);return}$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
+function showError(message){if(/ошибка соединения|нет соединения|network|failed to fetch|load failed|offline|не удалось выполнить действие/i.test(String(message||''))){console.warn('KerriPlay connection dialog suppressed:',message);return}const dialog=$('errorDialog');if(dialog)dialog.querySelectorAll('button,.error-exit').forEach(button=>button.remove());$('errorMessage').textContent=String(message||'Неизвестная ошибка');$('errorModal').classList.add('open');$('errorModal').setAttribute('aria-hidden','false')}
 function closeError(){$('errorModal').classList.remove('open');$('errorModal').setAttribute('aria-hidden','true')}
 
 $('gameChatForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('gameChatInput'),text=input.value.trim();if(!text||!room||!gameChatPeer)return;const send=$('gameChatSend');send.disabled=true;try{const payload=await encryptGameMessage(room,gameChatPeer,text);await SB.sendGameMessage(room,payload);input.value=''}catch(err){toast('Не удалось отправить сообщение: '+SB.supabaseError(err))}finally{send.disabled=false;input.focus()}});
