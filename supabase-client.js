@@ -188,8 +188,35 @@ export async function listMyChats() {
 }
 
 export async function listMessages(chatId, count = 100) {
-  return unwrap(supabase.from("messages").select("*").eq("chat_id", chatId)
-    .order("created_at", { ascending: true }).limit(Math.min(200, Math.max(1, count))));
+  const rows = await unwrap(supabase.from("messages").select("*").eq("chat_id", chatId)
+    .order("created_at", { ascending: false }).limit(Math.min(200, Math.max(1, count))));
+  return rows.reverse();
+}
+
+export async function markChatMessagesDelivered(chatId) {
+  const user = await currentUser();
+  if (!user) return [];
+  return unwrap(supabase.from("messages").update({ delivered_at: new Date().toISOString() })
+    .eq("chat_id", chatId).neq("sender_uid", user.id).is("delivered_at", null)
+    .select("id, delivered_at, read_at"));
+}
+
+export async function markChatMessagesRead(chatId) {
+  const user = await currentUser();
+  if (!user) return [];
+  const now = new Date().toISOString();
+  return unwrap(supabase.from("messages").update({ delivered_at: now, read_at: now })
+    .eq("chat_id", chatId).neq("sender_uid", user.id).is("read_at", null)
+    .select("id, delivered_at, read_at"));
+}
+
+export async function countUnreadMessages(chatId) {
+  const user = await currentUser();
+  if (!user) return 0;
+  const { count, error } = await supabase.from("messages").select("id", { count: "exact", head: true })
+    .eq("chat_id", chatId).neq("sender_uid", user.id).is("read_at", null);
+  if (error) throw error;
+  return count || 0;
 }
 
 export async function sendChatMessage(chatId, payload, messageId = null) {
