@@ -54,9 +54,9 @@ async function unwrap(query) {
 }
 
 export async function currentUser() {
-  const { data, error } = await supabase.auth.getUser();
+  const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
-  return data.user || null;
+  return data.session?.user || null;
 }
 
 export async function readProfile(uid) {
