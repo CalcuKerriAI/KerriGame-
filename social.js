@@ -1,4 +1,4 @@
-import * as SB from "./supabase-client.js?v=20261223-motionfix1";
+import * as SB from "./supabase-client.js?v=20261223-motionfix2";
 const $=id=>document.getElementById(id),state={user:null,profile:null,key:null,aes:null,chat:null,replyTo:null,objectUrls:[],unsubMessages:null,unsubChats:null,unsubRequests:null,unsubInvites:null,press:null,lastMenuAt:0,messageRenderSeq:0,renderedMessageIds:new Set(),messageRefreshTimer:null};
 const enc=new TextEncoder(),dec=new TextDecoder();
 const gameKeyCache=new Map();
@@ -15,7 +15,7 @@ const profileCardMarkup=(p,self=false)=>'<div class="soc-profile-card'+(isCreato
 const bindProfileBanner=()=>{const img=$("profileBannerImage");if(img)img.onerror=()=>img.remove()};
 const b64=a=>{const bytes=new Uint8Array(a);let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary)},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const toast=s=>{if(/ошибка соединения|нет соединения|network|failed to fetch|load failed|offline|не удалось выполнить действие/i.test(String(s||""))){console.warn("KerriPlay network notice suppressed:",s);return}if(!$("toast"))return;$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(window._socialToast);window._socialToast=setTimeout(()=>$("toast").classList.remove("show"),3200)};
+const toast=s=>{if(/соединени|connection|network|failed to fetch|load failed|offline/i.test(String(s||""))){console.warn("KerriPlay network notice suppressed:",s);return}if(!$("toast"))return;$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(window._socialToast);window._socialToast=setTimeout(()=>$("toast").classList.remove("show"),3200)};
 const open=id=>{$(id)?.classList.add("open");$(id)?.setAttribute("aria-hidden","false")},close=id=>{$(id)?.classList.remove("open");$(id)?.setAttribute("aria-hidden","true");if(id==="messageContext"){$("focusedMessage")?.remove();if($("contextPreview"))$("contextPreview").innerHTML=""}};
 function setup(){
  if($("socialRoot"))return;
