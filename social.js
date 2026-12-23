@@ -129,11 +129,3 @@ export async function decryptGameMessage(roomCode,peerUid,payload){
 }
 SB.onAccountChange(async user=>{gameKeyCache.clear();state.user=user?{...user,uid:user.id}:null;[state.unsubChats,state.unsubRequests,state.unsubInvites,state.unsubMessages].forEach(fn=>fn&&fn());state.profile=null;state.key=null;state.aes=null;state.chat=null;if(!user){close("chatsModal");close("inviteModal")}state.objectUrls.forEach(URL.revokeObjectURL);state.objectUrls=[];if(user){try{state.profile=await SB.readProfile(user.id);if(!state.key)state.key=await loadKey(user.id);if(state.profile){listenRequests();listenInvites()}}catch(e){console.error(e);toast(authError(e))}}setAccountLabel();if($("accountModal")?.classList.contains("open"))renderAccount()});
 setup();setAccountLabel();
-/* Minecraft theme typography also covers dynamically-created social screens. */
-body.minecraft .social-sheet,body.minecraft .social-sheet *{font-family:"Minecraft Rus",monospace!important;letter-spacing:0!important}
-body.minecraft .social-sheet{border-color:rgba(164,207,137,.45);background:linear-gradient(145deg,rgba(31,52,36,.99),rgba(15,30,21,.99));color:#f0f0d7}
-body.minecraft .soc-btn,body.minecraft .soc-small,body.minecraft .soc-input{border-color:rgba(164,207,137,.42);background:rgba(28,53,35,.82);color:#f0f0d7}
-body.minecraft .soc-btn.primary{background:linear-gradient(135deg,#9dcc79,#d4d69a);color:#203522}
-body.minecraft .soc-requests-head{margin-bottom:16px;gap:14px}
-body.minecraft .soc-requests-head .soc-btn{min-height:54px}
-body.minecraft .soc-section-title{color:#e8edcf}
