@@ -227,7 +227,7 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 <canvas id="sakuraCanvas" aria-hidden="true"></canvas>
 <div class="modal-backdrop" id="settingsModal" aria-hidden="true"><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sheet-head"><div class="sheet-title" id="settingsTitle">Настройки</div><button class="sheet-close" id="settingsClose" aria-label="Закрыть">×</button></div><div class="settings-group-label">Оформление</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Снег</div><div class="setting-description">Лёгкие анимированные частицы поверх интерфейса</div></div><button class="toggle" id="snowToggle" role="switch" aria-checked="false" aria-label="Включить снег"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Сакура</div><div class="setting-description">Ярко-розовое оформление</div></div><button class="toggle" id="sakuraToggle" role="switch" aria-checked="false" aria-label="Включить оформление Сакура"><span class="toggle-thumb"></span></button></div></section></div>
 <div class="toast" id="toast"></div>
-<div class="error-backdrop" id="errorModal" aria-hidden="true"><section class="error-dialog" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle"><div class="error-title" id="errorTitle">Ошибка подключения</div><div class="error-message" id="errorMessage"></div><button class="error-exit" id="errorExit" type="button">Выйти</button></section></div>
+<div class="error-backdrop" id="errorModal" aria-hidden="true"><section class="error-dialog" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle"><div class="error-title" id="errorTitle">Ошибка подключения</div><div class="error-message" id="errorMessage"></div></section></div>
 
 <script>
 /* KerriPlay startup diagnostics: expose module and runtime failures on screen. */
@@ -302,7 +302,7 @@ const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
 function showError(message){$('errorMessage').textContent=String(message||'Неизвестная ошибка');$('errorModal').classList.add('open');$('errorModal').setAttribute('aria-hidden','false')}
 function closeError(){$('errorModal').classList.remove('open');$('errorModal').setAttribute('aria-hidden','true')}
-$('errorExit').addEventListener('click',()=>{closeError();$('joinBtn').disabled=false;$('joinBtn').textContent='Войти в игру'});
+
 $('gameChatForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('gameChatInput'),text=input.value.trim();if(!text||!room||!gameChatPeer)return;const send=$('gameChatSend');send.disabled=true;try{const payload=await encryptGameMessage(room,gameChatPeer,text);await SB.sendGameMessage(room,payload);input.value=''}catch(err){toast('Не удалось отправить сообщение: '+SB.supabaseError(err))}finally{send.disabled=false;input.focus()}});
 
 function setToggle(el,on){el.setAttribute('aria-checked',String(!!on))}
