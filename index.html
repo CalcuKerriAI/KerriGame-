@@ -15,12 +15,12 @@
 <script>try{if(localStorage.getItem("kerri-sakura")==="1"&&localStorage.getItem("kerri-snow")!=="1")document.documentElement.classList.add("sakura-preload")}catch(e){}</script>
 <style>
 :root{color-scheme:dark;--bg:#08090c;--panel:rgba(255,255,255,.065);--line:rgba(255,255,255,.12);--muted:#92949d;--white:#f5f5f7;--ease:cubic-bezier(.2,.8,.2,1)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{ -webkit-user-select:none;user-select:none}html{margin:0;width:100%;min-height:100%;height:auto;background:#08090c}body{position:relative;margin:0;width:100%;min-height:100vh;min-height:100dvh;height:auto;overflow-x:hidden;overflow-y:hidden;background:#08090c;color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,Arial,sans-serif;-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{ -webkit-user-select:none;user-select:none}html{margin:0;width:100%;min-height:100%;height:auto;background:#08090c}body{position:relative;margin:0;width:100%;min-height:100vh;min-height:100dvh;height:auto;overflow-x:hidden;overflow-y:auto;background:#08090c;color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,Arial,sans-serif;-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto}
 body:before,body:after{content:"";position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:none;opacity:.075;animation:none}
 body:before{width:55vw;height:55vw;left:-18vw;top:3vh;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.22) 35%,transparent 70%)}
 body:after{width:60vw;height:60vw;right:-25vw;bottom:-12vh;background:radial-gradient(circle,#d9e0ef 0,rgba(210,220,240,.12) 34%,transparent 70%);animation-delay:-8s}body:not(.sakura):after{display:none}
 @keyframes drift{to{transform:translate(9vw,7vh) scale(1.18)}}
-button,input{font:inherit}button{color:inherit;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline-offset:3px}button:focus:not(:focus-visible){outline:none}input{-webkit-user-select:text;user-select:text}.app{position:relative;z-index:1;width:min(100%,520px);min-height:100vh;min-height:100dvh;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) 22px calc(env(safe-area-inset-bottom) + 22px);display:flex;flex-direction:column}.app:has(.game.show){padding-bottom:calc(env(safe-area-inset-bottom) + 26px)}
+button,input{font:inherit}button{color:inherit;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline-offset:3px}button:focus:not(:focus-visible){outline:none}input{-webkit-user-select:text;user-select:text}.app{position:relative;z-index:1;width:min(100%,520px);min-height:100svh;min-height:100dvh;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) 22px env(safe-area-inset-bottom);display:flex;flex-direction:column}.app:has(.game.show){padding-bottom:env(safe-area-inset-bottom)}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:clamp(38px,9vh,76px);animation:panelIn 1.35s cubic-bezier(.22,1,.36,1) both}.brand{font-size:19px;font-weight:720;letter-spacing:-.7px}.brand span{color:#999}.version{font-size:11px;color:#777;letter-spacing:1.5px;text-transform:uppercase}
 .hero{text-align:center;margin-bottom:30px;animation:panelIn 1.35s cubic-bezier(.22,1,.36,1) both}.eyebrow{font-size:11px;letter-spacing:2.6px;text-transform:uppercase;color:#92949d;margin-bottom:13px}.hero h1{font-size:clamp(36px,10vw,49px);letter-spacing:-2.7px;line-height:1.02;margin:0;font-weight:680}.hero p{margin:14px 0 0;color:#a1a3ab;font-size:14px;line-height:1.5}
 .panel{border:1px solid var(--line);background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.035));backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:26px;padding:20px;box-shadow:0 24px 80px rgba(0,0,0,.24);animation:panelIn 1.35s cubic-bezier(.22,1,.36,1) both}@keyframes panelIn{from{opacity:0;transform:translateY(14px) scale(.985);filter:none}to{opacity:1;transform:translateY(0) scale(1);filter:none}}
@@ -248,6 +248,46 @@ body.minecraft .game-chat-message.mine{background:#a9d183;color:#203522}
 body.minecraft .game-chat-form{border-color:rgba(164,207,137,.3)}
 body.minecraft .game-chat-form input{border-color:rgba(164,207,137,.4);background:rgba(16,31,21,.7);color:#f0f0d7}
 body.minecraft .game-chat-form button{border-color:#b5dc8c;background:#a9d183;color:#203522}
+
+/* Minecraft accent picker: unfolds only while the Minecraft theme is active. */
+.minecraft-accent-picker{max-height:0;opacity:0;overflow:hidden;transform:translateY(-12px);filter:blur(8px);margin-top:0;transition:max-height .62s cubic-bezier(.22,1,.36,1),opacity .42s ease,transform .62s cubic-bezier(.22,1,.36,1),filter .5s ease,margin-top .62s ease}
+.minecraft-accent-picker.open{max-height:92px;opacity:1;transform:translateY(0);filter:blur(0);margin-top:10px}
+.minecraft-accent-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:2px 0 3px}
+.minecraft-accent-option{display:flex;align-items:center;gap:7px;min-width:0;padding:10px 9px;border:1px solid rgba(164,207,137,.35);border-radius:12px;background:rgba(28,53,35,.6);color:#f0f0d7;font:inherit;font-size:11px;transition:transform .28s ease,border-color .28s ease,background .28s ease}
+.minecraft-accent-option:active{transform:scale(.97)}
+.minecraft-accent-option .accent-swatch{width:12px;height:12px;flex:0 0 12px;border-radius:50%;background:#a9d183;box-shadow:0 0 0 2px rgba(255,255,255,.16)}
+.minecraft-accent-option.pink .accent-swatch{background:#ffc0cb}
+.minecraft-accent-option[aria-pressed="true"]{border-color:#d5e6bd;background:rgba(255,255,255,.12)}
+.minecraft-accent-option .accent-check{margin-left:auto;opacity:0;transform:scale(.65);transition:opacity .25s ease,transform .25s ease;font-size:14px}
+.minecraft-accent-option[aria-pressed="true"] .accent-check{opacity:1;transform:scale(1)}
+/* Minecraft keeps its world wallpaper; the pink accent changes the interface palette. */
+body.minecraft.mc-pink{--line:rgba(217,135,161,.48);--muted:#987784;color:#573846}
+body.minecraft.mc-pink:before{background:linear-gradient(180deg,rgba(255,247,250,.62),rgba(255,239,245,.76)),url("https://cdn.imagetourls.com/uploads/tyImg/17wPJKEWS.jpg") center/cover no-repeat}
+body.minecraft.mc-pink:after{background:radial-gradient(circle,#ffc0cb 0,rgba(255,192,203,.2) 38%,transparent 72%)}
+body.minecraft.mc-pink .panel{border-color:rgba(217,135,161,.48);background:linear-gradient(145deg,rgba(255,250,252,.9),rgba(255,237,243,.88));color:#573846}
+body.minecraft.mc-pink .brand span,body.minecraft.mc-pink .eyebrow,body.minecraft.mc-pink .settings-text{color:#a85f78}
+body.minecraft.mc-pink .hero p,body.minecraft.mc-pink .hint,body.minecraft.mc-pink .version{color:#987784}
+body.minecraft.mc-pink .settings-trigger,body.minecraft.mc-pink .btn,body.minecraft.mc-pink .player,body.minecraft.mc-pink .cell{border-color:rgba(217,135,161,.48);background-color:rgba(255,255,255,.72);color:#704657}
+body.minecraft.mc-pink .btn.primary{background:linear-gradient(135deg,#ffc0cb,#ffdce4);border-color:#e9a1b3;color:#633b49;box-shadow:0 8px 26px rgba(225,151,171,.2)}
+body.minecraft.mc-pink .field{background:rgba(255,255,255,.86);border-color:rgba(218,145,166,.55);color:#573846}
+body.minecraft.mc-pink .field:focus{border-color:#dc91a8;box-shadow:0 0 0 4px rgba(255,192,203,.24)}
+body.minecraft.mc-pink .player.active,body.minecraft.mc-pink .cell.win{background:rgba(255,192,203,.48);border-color:#e9a1b3}
+body.minecraft.mc-pink .cell.x,body.minecraft.mc-pink .cell.o,body.minecraft.mc-pink .status,body.minecraft.mc-pink .symbol,body.minecraft.mc-pink .waiting-code{color:#704657}
+body.minecraft.mc-pink .waiting-label,body.minecraft.mc-pink .room,body.minecraft.mc-pink .player small{color:#987784}
+body.minecraft.mc-pink .waiting-exit{color:#704657;-webkit-text-fill-color:#704657;background:rgba(255,255,255,.8);border-color:rgba(217,135,161,.45)}
+body.minecraft.mc-pink .waiting-copy,body.minecraft.mc-pink .copy{color:#a85f78}
+body.minecraft.mc-pink .settings-sheet{border-color:rgba(226,151,172,.55);background:linear-gradient(145deg,rgba(255,250,252,.99),rgba(255,237,243,.99));color:#573846}
+body.minecraft.mc-pink .toggle[aria-checked="true"]{background:#f4c2d0;border-color:#e9a1b3;box-shadow:0 0 18px rgba(225,151,171,.25)}
+body.minecraft.mc-pink .toggle[aria-checked="true"] .toggle-thumb{background:#704657}
+body.minecraft.mc-pink .toast{background:rgba(255,244,247,.98);color:#704657;border-color:rgba(217,135,161,.35)}
+body.minecraft.mc-pink .logo-name{background-image:linear-gradient(110deg,#704657 5%,#d98da3 28%,#fff5f8 50%,#c97891 72%,#704657 95%)}
+body.minecraft.mc-pink .logo-symbols{color:#c97891}
+body.minecraft.mc-pink .game-chat{border-color:rgba(217,135,161,.32);background:rgba(255,255,255,.42)}
+body.minecraft.mc-pink .game-chat-message{border-color:rgba(217,135,161,.25);background:rgba(255,255,255,.82);color:#573846}
+body.minecraft.mc-pink .game-chat-message.mine{background:#f4c2d0;color:#633b49}
+body.minecraft.mc-pink .game-chat-form{border-color:rgba(217,135,161,.3)}
+body.minecraft.mc-pink .game-chat-form input{border-color:rgba(218,145,166,.45);background:rgba(255,255,255,.82);color:#573846}
+body.minecraft.mc-pink .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color:#633b49}
 </style>
 </head>
 <body>
@@ -282,7 +322,7 @@ body.minecraft .game-chat-form button{border-color:#b5dc8c;background:#a9d183;co
 </main>
 <canvas id="snowCanvas" aria-hidden="true"></canvas>
 <canvas id="sakuraCanvas" aria-hidden="true"></canvas>
-<div class="modal-backdrop" id="settingsModal" aria-hidden="true"><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sheet-head"><div class="sheet-title" id="settingsTitle">Настройки</div><button class="sheet-close" id="settingsClose" aria-label="Закрыть">×</button></div><div class="settings-group-label">Оформление</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Снег</div><div class="setting-description">Лёгкие анимированные частицы поверх интерфейса</div></div><button class="toggle" id="snowToggle" role="switch" aria-checked="false" aria-label="Включить снег"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Сакура</div><div class="setting-description">Ярко-розовое оформление</div></div><button class="toggle" id="sakuraToggle" role="switch" aria-checked="false" aria-label="Включить оформление Сакура"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Minecraft</div><div class="setting-description">Блочная тема, обои главного меню и пиксельный шрифт</div></div><button class="toggle" id="minecraftToggle" role="switch" aria-checked="false" aria-label="Включить тему Minecraft"><span class="toggle-thumb"></span></button></div></section></div>
+<div class="modal-backdrop" id="settingsModal" aria-hidden="true"><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sheet-head"><div class="sheet-title" id="settingsTitle">Настройки</div><button class="sheet-close" id="settingsClose" aria-label="Закрыть">×</button></div><div class="settings-group-label">Оформление</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Снег</div><div class="setting-description">Лёгкие анимированные частицы поверх интерфейса</div></div><button class="toggle" id="snowToggle" role="switch" aria-checked="false" aria-label="Включить снег"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Сакура</div><div class="setting-description">Ярко-розовое оформление</div></div><button class="toggle" id="sakuraToggle" role="switch" aria-checked="false" aria-label="Включить оформление Сакура"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Minecraft</div><div class="setting-description">Блочная тема, обои главного меню и пиксельный шрифт</div></div><button class="toggle" id="minecraftToggle" role="switch" aria-checked="false" aria-label="Включить тему Minecraft"><span class="toggle-thumb"></span></button></div><div class="minecraft-accent-picker" id="minecraftAccentPicker" aria-hidden="true"><div class="minecraft-accent-options"><button type="button" class="minecraft-accent-option green" data-minecraft-accent="green" aria-pressed="true"><span class="accent-swatch"></span><span>Зелёный</span><span class="accent-check">✓</span></button><button type="button" class="minecraft-accent-option pink" data-minecraft-accent="pink" aria-pressed="false"><span class="accent-swatch"></span><span>Нежно-розовый</span><span class="accent-check">✓</span></button></div></div></section></div>
 <div class="toast" id="toast"></div>
 <div class="error-backdrop" id="errorModal" aria-hidden="true"><section class="error-dialog" id="errorDialog" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle"><div class="error-title" id="errorTitle">Ошибка подключения</div><div class="error-message" id="errorMessage"></div></section></div>
 
@@ -356,7 +396,7 @@ const muteConnectionNotice=node=>{const el=node?.nodeType===1?node:node?.parentE
 new MutationObserver(records=>records.forEach(record=>{if(record.type==="characterData")muteConnectionNotice(record.target);else record.addedNodes.forEach(muteConnectionNotice)})).observe(document.body,{subtree:true,childList:true,characterData:true});
 let roomRef=null,roomUnsub=null,presenceUnsub=null,gameChatUnsub=null,gameChatPeer=null,gameChatRoom=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false,movePending=false,roomGeneration=0,guestGraceTimer=0;
 const motionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',sakuraFrame=0,sakuraParticles=[],sakuraSync=null,sakuraOn=localStorage.getItem('kerri-sakura')==='1',minecraftOn=localStorage.getItem('kerri-minecraft')==='1',kineticTimer=0;
+let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',sakuraFrame=0,sakuraParticles=[],sakuraSync=null,sakuraOn=localStorage.getItem('kerri-sakura')==='1',minecraftOn=localStorage.getItem('kerri-minecraft')==='1',minecraftAccent=localStorage.getItem('kerri-minecraft-accent')==='pink'?'pink':'green',kineticTimer=0;
 if(minecraftOn){snowOn=false;sakuraOn=false;localStorage.setItem('kerri-snow','0');localStorage.setItem('kerri-sakura','0')}
 if(snowOn&&sakuraOn){sakuraOn=false;localStorage.setItem('kerri-sakura','0')}
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -405,12 +445,13 @@ function initSnow(){
  snowSync=()=>{canvas.classList.toggle('active',snowOn);if(snowOn&&!document.hidden&&!snowFrame)snowFrame=requestAnimationFrame(draw);else if(!snowOn&&snowFrame){cancelAnimationFrame(snowFrame);snowFrame=0;ctx.clearRect(0,0,innerWidth,innerHeight)}};
  document.addEventListener('visibilitychange',snowSync);snowSync();
 }
-function syncThemeSettings(){document.body.classList.toggle('sakura',sakuraOn);document.body.classList.toggle('minecraft',minecraftOn);setToggle($('snowToggle'),snowOn);setToggle($('sakuraToggle'),sakuraOn);setToggle($('minecraftToggle'),minecraftOn);$('snowToggle').disabled=sakuraOn||minecraftOn;$('sakuraToggle').disabled=snowOn||minecraftOn;$('minecraftToggle').disabled=false;if(sakuraSync)sakuraSync();}
+function syncThemeSettings(){document.body.classList.toggle('sakura',sakuraOn);document.body.classList.toggle('minecraft',minecraftOn);document.body.classList.toggle('mc-pink',minecraftOn&&minecraftAccent==='pink');setToggle($('snowToggle'),snowOn);setToggle($('sakuraToggle'),sakuraOn);setToggle($('minecraftToggle'),minecraftOn);$('snowToggle').disabled=sakuraOn||minecraftOn;$('sakuraToggle').disabled=snowOn||minecraftOn;$('minecraftToggle').disabled=false;const picker=$('minecraftAccentPicker');if(picker){picker.classList.toggle('open',minecraftOn);picker.setAttribute('aria-hidden',minecraftOn?'false':'true');picker.querySelectorAll('[data-minecraft-accent]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.minecraftAccent===minecraftAccent)))}if(sakuraSync)sakuraSync();}
 function updateSnow(on){if(on&&(sakuraOn||minecraftOn)){toast('Сначала выключите активную тему оформления');return}snowOn=!!on;localStorage.setItem('kerri-snow',snowOn?'1':'0');syncThemeSettings();if(snowSync)snowSync();else initSnow();}
 function updateSakura(on){if(on&&(snowOn||minecraftOn)){toast('Сначала выключите снег или тему Minecraft');return}sakuraOn=!!on;localStorage.setItem('kerri-sakura',sakuraOn?'1':'0');syncThemeSettings();}
 $('settingsOpen').addEventListener('click',openSettings);$('settingsClose').addEventListener('click',closeSettings);
 $('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))closeSettings()});
 $('snowToggle').addEventListener('click',()=>updateSnow(!snowOn));$('sakuraToggle').addEventListener('click',()=>updateSakura(!sakuraOn));$('minecraftToggle').addEventListener('click',()=>{minecraftOn=!minecraftOn;if(minecraftOn){snowOn=false;sakuraOn=false;localStorage.setItem('kerri-snow','0');localStorage.setItem('kerri-sakura','0')}localStorage.setItem('kerri-minecraft',minecraftOn?'1':'0');syncThemeSettings();if(snowSync)snowSync();});
+document.querySelectorAll('[data-minecraft-accent]').forEach(button=>button.addEventListener('click',()=>{minecraftAccent=button.dataset.minecraftAccent==='pink'?'pink':'green';localStorage.setItem('kerri-minecraft-accent',minecraftAccent);syncThemeSettings()}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
 document.addEventListener('selectstart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
