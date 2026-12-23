@@ -201,6 +201,14 @@ export async function markChatMessagesDelivered(chatId) {
     .select("id, delivered_at, read_at"));
 }
 
+export async function markMessagesDeliveredForChats(chatIds) {
+  const user = await currentUser();
+  if (!user || !Array.isArray(chatIds) || !chatIds.length) return [];
+  return unwrap(supabase.from("messages").update({ delivered_at: new Date().toISOString() })
+    .in("chat_id", chatIds).neq("sender_uid", user.id).is("delivered_at", null)
+    .select("id, chat_id, delivered_at"));
+}
+
 export async function markChatMessagesRead(chatId) {
   const user = await currentUser();
   if (!user) return [];
