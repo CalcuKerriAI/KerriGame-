@@ -213,6 +213,42 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 #game.show:not(.leaving){animation:gameArrival .54s cubic-bezier(.22,1,.36,1) both!important}
 @media(prefers-reduced-motion:reduce){.app{animation:none!important;filter:none!important;transform:none!important;opacity:1!important}}
 </style>
+
+<style id="minecraft-theme-styles">
+@font-face{font-family:"Minecraft Rus";src:url("./assets/minecraft-rus-regular1.ttf?v=20261223-minecraft1") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+body.minecraft{--line:rgba(151,205,133,.48);--muted:#c0c6a9;background:#17251d;color:#f0f0d7}
+body.minecraft:before{inset:0;width:100%;height:100%;left:0;top:0;border-radius:0;opacity:1;background:linear-gradient(180deg,rgba(14,29,20,.48),rgba(17,34,23,.78)),url("https://cdn.imagetourls.com/uploads/tyImg/17wPJKEWS.jpg") center/cover no-repeat}
+body.minecraft:after{width:75vw;height:75vw;right:-24vw;bottom:-24vh;opacity:.24;background:radial-gradient(circle,#9edb83 0,rgba(121,188,100,.18) 40%,transparent 72%)}
+body.minecraft,body.minecraft *{font-family:"Minecraft Rus",monospace!important;letter-spacing:0!important}
+body.minecraft .panel{border-color:rgba(158,211,137,.42);background:linear-gradient(145deg,rgba(26,48,33,.88),rgba(15,31,22,.88));box-shadow:0 24px 80px rgba(0,0,0,.32)}
+body.minecraft .brand span,body.minecraft .eyebrow{color:#b4db8b}
+body.minecraft .hero p,body.minecraft .hint,body.minecraft .version{color:#d0d5b5}
+body.minecraft .settings-trigger,body.minecraft .btn,body.minecraft .player,body.minecraft .cell{border-color:rgba(164,207,137,.52);background-color:rgba(28,53,35,.82);color:#f0f0d7}
+body.minecraft .btn.primary{background:linear-gradient(135deg,#9dcc79,#d4d69a);border-color:#b9d88d;color:#203522;box-shadow:0 8px 28px rgba(91,145,66,.24)}
+body.minecraft .btn:disabled{background:rgba(20,37,25,.7);color:#9ba78d;border-color:rgba(164,207,137,.2)}
+body.minecraft .field{background:rgba(16,31,21,.88);border-color:rgba(164,207,137,.45);color:#f0f0d7}
+body.minecraft .field:focus{border-color:#b5dc8c;box-shadow:0 0 0 4px rgba(163,207,126,.2)}
+body.minecraft .player.active,body.minecraft .cell.win{background:rgba(145,190,103,.35);border-color:#b5dc8c}
+body.minecraft .cell.x{color:#d7e99d}body.minecraft .cell.o{color:#9ed8a5}
+body.minecraft .win-strike line{stroke:#d6e99a;filter:drop-shadow(0 0 5px rgba(214,233,154,.35))}
+body.minecraft .status,body.minecraft .symbol,body.minecraft .waiting-code{color:#f0f0d7}
+body.minecraft .waiting-label,body.minecraft .room,body.minecraft .player small{color:#c0cba9}
+body.minecraft .waiting-exit{color:#f0f0d7;-webkit-text-fill-color:#f0f0d7;text-shadow:none;background:rgba(24,43,29,.94);border-color:rgba(164,207,137,.38)}
+body.minecraft .waiting-copy,body.minecraft .copy{color:#b8d88e}
+body.minecraft .settings-sheet{border-color:rgba(164,207,137,.45);background:linear-gradient(145deg,rgba(31,52,36,.99),rgba(15,30,21,.99));color:#f0f0d7}
+body.minecraft .toggle[aria-checked="true"]{background:#a9d183;border-color:#c4e5a0;box-shadow:0 0 18px rgba(169,209,131,.3)}
+body.minecraft .toggle[aria-checked="true"] .toggle-thumb{background:#203522}
+body.minecraft .toast{background:rgba(24,43,29,.97);color:#f0f0d7}
+body.minecraft .logo-name{background-image:linear-gradient(110deg,#f5f0cf 5%,#b5df8e 28%,#fff5d6 50%,#8fc77e 72%,#f5f0cf 95%);background-size:230% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+body.minecraft .logo-symbols{color:#b5df8e}
+body.minecraft .settings-text{color:#c6dda9}
+body.minecraft .game-chat{border-color:rgba(164,207,137,.32);background:rgba(25,47,31,.38)}
+body.minecraft .game-chat-message{border-color:rgba(164,207,137,.2);background:rgba(31,56,37,.7)}
+body.minecraft .game-chat-message.mine{background:#a9d183;color:#203522}
+body.minecraft .game-chat-form{border-color:rgba(164,207,137,.3)}
+body.minecraft .game-chat-form input{border-color:rgba(164,207,137,.4);background:rgba(16,31,21,.7);color:#f0f0d7}
+body.minecraft .game-chat-form button{border-color:#b5dc8c;background:#a9d183;color:#203522}
+</style>
 </head>
 <body>
 <main class="app">
@@ -246,7 +282,7 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 </main>
 <canvas id="snowCanvas" aria-hidden="true"></canvas>
 <canvas id="sakuraCanvas" aria-hidden="true"></canvas>
-<div class="modal-backdrop" id="settingsModal" aria-hidden="true"><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sheet-head"><div class="sheet-title" id="settingsTitle">Настройки</div><button class="sheet-close" id="settingsClose" aria-label="Закрыть">×</button></div><div class="settings-group-label">Оформление</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Снег</div><div class="setting-description">Лёгкие анимированные частицы поверх интерфейса</div></div><button class="toggle" id="snowToggle" role="switch" aria-checked="false" aria-label="Включить снег"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Сакура</div><div class="setting-description">Ярко-розовое оформление</div></div><button class="toggle" id="sakuraToggle" role="switch" aria-checked="false" aria-label="Включить оформление Сакура"><span class="toggle-thumb"></span></button></div></section></div>
+<div class="modal-backdrop" id="settingsModal" aria-hidden="true"><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sheet-head"><div class="sheet-title" id="settingsTitle">Настройки</div><button class="sheet-close" id="settingsClose" aria-label="Закрыть">×</button></div><div class="settings-group-label">Оформление</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Снег</div><div class="setting-description">Лёгкие анимированные частицы поверх интерфейса</div></div><button class="toggle" id="snowToggle" role="switch" aria-checked="false" aria-label="Включить снег"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Сакура</div><div class="setting-description">Ярко-розовое оформление</div></div><button class="toggle" id="sakuraToggle" role="switch" aria-checked="false" aria-label="Включить оформление Сакура"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Minecraft</div><div class="setting-description">Блочная тема, обои главного меню и пиксельный шрифт</div></div><button class="toggle" id="minecraftToggle" role="switch" aria-checked="false" aria-label="Включить тему Minecraft"><span class="toggle-thumb"></span></button></div></section></div>
 <div class="toast" id="toast"></div>
 <div class="error-backdrop" id="errorModal" aria-hidden="true"><section class="error-dialog" id="errorDialog" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle"><div class="error-title" id="errorTitle">Ошибка подключения</div><div class="error-message" id="errorMessage"></div></section></div>
 
@@ -311,7 +347,7 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 </script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261223-animated-notifications1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-animated-notifications1";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-minecraft1";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -320,7 +356,8 @@ const muteConnectionNotice=node=>{const el=node?.nodeType===1?node:node?.parentE
 new MutationObserver(records=>records.forEach(record=>{if(record.type==="characterData")muteConnectionNotice(record.target);else record.addedNodes.forEach(muteConnectionNotice)})).observe(document.body,{subtree:true,childList:true,characterData:true});
 let roomRef=null,roomUnsub=null,presenceUnsub=null,gameChatUnsub=null,gameChatPeer=null,gameChatRoom=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false,movePending=false,roomGeneration=0,guestGraceTimer=0;
 const motionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',sakuraFrame=0,sakuraParticles=[],sakuraSync=null,sakuraOn=localStorage.getItem('kerri-sakura')==='1',kineticTimer=0;
+let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',sakuraFrame=0,sakuraParticles=[],sakuraSync=null,sakuraOn=localStorage.getItem('kerri-sakura')==='1',minecraftOn=localStorage.getItem('kerri-minecraft')==='1',kineticTimer=0;
+if(minecraftOn){snowOn=false;sakuraOn=false;localStorage.setItem('kerri-snow','0');localStorage.setItem('kerri-sakura','0')}
 if(snowOn&&sakuraOn){sakuraOn=false;localStorage.setItem('kerri-sakura','0')}
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function toast(s){if(/соединени|connection|network|failed to fetch|load failed|offline/i.test(String(s||''))){console.warn('KerriPlay network notice suppressed:',s);return}$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
@@ -368,12 +405,12 @@ function initSnow(){
  snowSync=()=>{canvas.classList.toggle('active',snowOn);if(snowOn&&!document.hidden&&!snowFrame)snowFrame=requestAnimationFrame(draw);else if(!snowOn&&snowFrame){cancelAnimationFrame(snowFrame);snowFrame=0;ctx.clearRect(0,0,innerWidth,innerHeight)}};
  document.addEventListener('visibilitychange',snowSync);snowSync();
 }
-function syncThemeSettings(){document.body.classList.toggle('sakura',sakuraOn);setToggle($('snowToggle'),snowOn);setToggle($('sakuraToggle'),sakuraOn);$('snowToggle').disabled=sakuraOn;$('sakuraToggle').disabled=snowOn;if(sakuraSync)sakuraSync();}
-function updateSnow(on){if(on&&sakuraOn){toast('Сначала выключите оформление «Сакура»');return}snowOn=!!on;localStorage.setItem('kerri-snow',snowOn?'1':'0');syncThemeSettings();if(snowSync)snowSync();else initSnow();}
-function updateSakura(on){if(on&&snowOn){toast('Сначала выключите снег');return}sakuraOn=!!on;localStorage.setItem('kerri-sakura',sakuraOn?'1':'0');syncThemeSettings();}
+function syncThemeSettings(){document.body.classList.toggle('sakura',sakuraOn);document.body.classList.toggle('minecraft',minecraftOn);setToggle($('snowToggle'),snowOn);setToggle($('sakuraToggle'),sakuraOn);setToggle($('minecraftToggle'),minecraftOn);$('snowToggle').disabled=sakuraOn||minecraftOn;$('sakuraToggle').disabled=snowOn||minecraftOn;$('minecraftToggle').disabled=snowOn||sakuraOn;if(sakuraSync)sakuraSync();}
+function updateSnow(on){if(on&&(sakuraOn||minecraftOn)){toast('Сначала выключите активную тему оформления');return}snowOn=!!on;localStorage.setItem('kerri-snow',snowOn?'1':'0');syncThemeSettings();if(snowSync)snowSync();else initSnow();}
+function updateSakura(on){if(on&&(snowOn||minecraftOn)){toast('Сначала выключите снег или тему Minecraft');return}sakuraOn=!!on;localStorage.setItem('kerri-sakura',sakuraOn?'1':'0');syncThemeSettings();}
 $('settingsOpen').addEventListener('click',openSettings);$('settingsClose').addEventListener('click',closeSettings);
 $('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))closeSettings()});
-$('snowToggle').addEventListener('click',()=>updateSnow(!snowOn));$('sakuraToggle').addEventListener('click',()=>updateSakura(!sakuraOn));
+$('snowToggle').addEventListener('click',()=>updateSnow(!snowOn));$('sakuraToggle').addEventListener('click',()=>updateSakura(!sakuraOn));$('minecraftToggle').addEventListener('click',()=>{minecraftOn=!minecraftOn;if(minecraftOn){snowOn=false;sakuraOn=false;localStorage.setItem('kerri-snow','0');localStorage.setItem('kerri-sakura','0')}localStorage.setItem('kerri-minecraft',minecraftOn?'1':'0');syncThemeSettings();if(snowSync)snowSync();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
 document.addEventListener('selectstart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
