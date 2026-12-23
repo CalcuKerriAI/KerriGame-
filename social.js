@@ -111,12 +111,10 @@ body:has(#chatsModal.open){overflow:hidden!important;overscroll-behavior:none}
 body.minecraft:not(.mc-pink) .soc-bubble.mine{background:linear-gradient(135deg,#d9f6b6,#b7e88b);border-color:#8bc85f;color:#203018}
 body.minecraft:not(.mc-pink) .soc-send{background:#b8e88d;border-color:#8bc85f;color:#203018}
 body.minecraft:not(.mc-pink) .soc-composer{border-color:rgba(139,200,95,.38)}
-body.minecraft:not(.mc-pink) .soc-message-status.read{color:#4c9a32}
 body.minecraft:not(.mc-pink) .soc-unread-badge{background:#b8e88d;color:#203018}
 body.minecraft.mc-pink .soc-bubble.mine{background:linear-gradient(135deg,#ffe0eb,#f5bfd3);border-color:#e6a0b8;color:#633b49}
 body.minecraft.mc-pink .soc-send{background:#f5bfd3;border-color:#e6a0b8;color:#633b49}
 body.minecraft.mc-pink .soc-composer{border-color:rgba(230,160,184,.42)}
-body.minecraft.mc-pink .soc-message-status.read{color:#c56d91}
 body.minecraft.mc-pink .soc-unread-badge{background:#f5bfd3;color:#633b49}
 .soc-bubble,.soc-messages{contain:layout paint}
 @media(prefers-reduced-motion:reduce){#chatsModal *{scroll-behavior:auto!important}}
