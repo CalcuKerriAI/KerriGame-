@@ -188,7 +188,7 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 .app{position:relative!important;z-index:10!important;isolation:isolate}
 #lobby,.below-panel,#accountOpen{position:relative;z-index:11;pointer-events:auto!important;touch-action:manipulation}
 #lobby .actions,#lobby .actions button,.below-panel button{pointer-events:auto!important;touch-action:manipulation}
-#accountOpen.account-entry{display:block!important;box-sizing:border-box;min-width:190px!important;min-height:56px!important;padding:17px 34px!important;font-size:16px!important;line-height:1.2!important;font-weight:700!important;margin:9px auto 0!important}
+#accountOpen.account-entry{display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;min-width:0!important;min-height:42px!important;padding:10px 12px!important;font-size:13px!important;line-height:1.2!important;font-weight:700!important;margin:0!important}#lobby .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}#lobby .actions #accountOpen{grid-column:1/-1;width:100%}
 #snowCanvas,#sakuraCanvas{z-index:0!important;pointer-events:none!important}
 </style>
 </head>
@@ -207,6 +207,7 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 <div class="actions">
 <button class="btn primary" id="createBtn">Создать игру</button>
 <button class="btn" id="showJoinBtn">Присоединиться по коду</button>
+<button class="btn account-entry" id="accountOpen" type="button">Аккаунт</button>
 </div>
 <div class="join" id="joinBox" inert aria-hidden="true"><input class="field" id="roomInput" placeholder="Введите код" maxlength="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="paste-btn" id="pasteBtn" type="button">Вставить</button><button class="btn primary" id="joinBtn">Войти в игру</button></div>
 <p class="hint" id="lobbyHint">Для онлайн-игры, друзей и чатов войдите в аккаунт.</p>
@@ -219,7 +220,7 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 <div class="game-actions"><button class="btn subtle" id="rematchBtn" disabled>Реванш</button><button class="btn subtle" id="leaveBtn">Выйти</button></div></div>
 </section>
 <div class="below-panel"><button class="settings-text" id="chatsOpen" type="button">Чаты</button><button class="settings-text" id="settingsOpen" type="button">Настройки</button></div>
-<button class="footer settings-text account-entry" id="accountOpen" type="button">Аккаунт</button>
+
 </main>
 <canvas id="snowCanvas" aria-hidden="true"></canvas>
 <canvas id="sakuraCanvas" aria-hidden="true"></canvas>
@@ -288,7 +289,7 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 </script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261223-tapfix1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-profilepolish1";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-friendrequests1";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -528,6 +529,6 @@ $('leaveBtn').onclick=async()=>{
 };
 })();
 </script>
-<script type="module" src="./social.js?v=20261223-profilepolish1"></script>
+<script type="module" src="./social.js?v=20261223-friendrequests1"></script>
 </body>
 </html>
