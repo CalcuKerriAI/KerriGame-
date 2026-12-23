@@ -357,7 +357,7 @@ body.minecraft.mc-pink .game-chat-form button{border-color:#e9a1b3;background:#f
 <!-- KerriPlay PWA update check -->
 <script>
 (function(){
-  var BUILD="20261223-pwa-update1";
+  var BUILD="20261223-release3";
   var busy=false;
   async function checkUpdate(){
     if(busy||!navigator.onLine)return;
@@ -386,8 +386,8 @@ body.minecraft.mc-pink .game-chat-form button{border-color:#e9a1b3;background:#f
 })();
 </script>
 <script type="module">
-import * as SB from "./supabase-client.js?v=20261223-animated-notifications1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-profile-chat2";
+import * as SB from "./supabase-client.js?v=20261223-release3";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-release3";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -632,7 +632,7 @@ $('leaveBtn').onclick=async()=>{
 };
 })();
 </script>
-<script type="module" src="./social.js?v=20261223-profile-chat2"></script>
+<script type="module" src="./social.js?v=20261223-release3"></script>
 
 <script>
 /* Keep the PWA layout tied to the actually visible iOS viewport, not a stale 100vh value. */
