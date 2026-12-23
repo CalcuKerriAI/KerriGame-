@@ -264,6 +264,37 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
   });
 })();
 </script>
+<!-- KerriPlay PWA update check -->
+<script>
+(function(){
+  var BUILD="20261223-pwa-update1";
+  var busy=false;
+  async function checkUpdate(){
+    if(busy||!navigator.onLine)return;
+    busy=true;
+    try{
+      var response=await fetch("./version.json?check="+Date.now(),{cache:"no-store",credentials:"same-origin"});
+      if(!response.ok)return;
+      var data=await response.json();
+      var remote=String(data.version||"");
+      if(remote&&remote!==BUILD){
+        var key="kerriplay-reloaded-"+remote;
+        if(!sessionStorage.getItem(key)){
+          sessionStorage.setItem(key,"1");
+          var url=new URL(location.href);
+          url.searchParams.set("kp-refresh",remote);
+          location.replace(url.toString());
+        }
+      }
+    }catch(error){console.warn("[KerriPlay update check]",error)}
+    finally{busy=false}
+  }
+  checkUpdate();
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)checkUpdate()});
+  window.addEventListener("pageshow",checkUpdate);
+  setInterval(checkUpdate,45000);
+})();
+</script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261223-tapfix1";
 import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-syntaxfix1";
