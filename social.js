@@ -99,7 +99,7 @@ body.minecraft.mc-pink .soc-logout{background:rgba(255,255,255,.45)!important;bo
 #chatsModal #messages{flex:1 1 auto;min-height:0;max-height:none;height:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-behavior:auto;padding:8px 2px 14px}
 #chatsModal .soc-composer{flex:0 0 auto;padding:10px 0 max(2px,env(safe-area-inset-bottom));background:transparent;touch-action:pan-x}
 #chatsModal .soc-composer textarea{min-width:0;touch-action:pan-y;-webkit-user-select:text;user-select:text}
-#chatsModal .soc-messages-exit{flex:0 0 auto;width:auto;min-width:94px;min-height:36px;align-self:center;margin:10px 0 0;padding:7px 17px;font-size:12px}
+#chatsModal .soc-messages-exit{display:flex;flex:0 0 auto;width:100%;min-width:0;min-height:42px;box-sizing:border-box;align-self:stretch;margin:10px 0 0;padding:10px 18px;font-size:13px}
 #chatsModal .soc-view-enter{animation:socViewEnter .42s cubic-bezier(.22,1,.36,1) both;will-change:opacity,transform,filter}
 body:has(#chatsModal.open){overflow:hidden!important;overscroll-behavior:none}
 .soc-unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:#f3f4f6;color:#17181c;font-size:11px;font-weight:750;font-variant-numeric:tabular-nums}
