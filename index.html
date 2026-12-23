@@ -236,6 +236,34 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 <div class="toast" id="toast"></div>
 <div class="error-backdrop" id="errorModal" aria-hidden="true"><section class="error-dialog" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle"><div class="error-title" id="errorTitle">Ошибка подключения</div><div class="error-message" id="errorMessage"></div><button class="error-exit" id="errorExit" type="button">Выйти</button></section></div>
 
+<script>
+/* KerriPlay startup diagnostics: expose module and runtime failures on screen. */
+(function(){
+  function report(message){
+    try{
+      var box=document.getElementById("errorModal");
+      var text=document.getElementById("errorMessage");
+      if(box&&text){
+        text.textContent="Ошибка запуска KerriPlay:\n"+String(message||"Неизвестная ошибка").slice(0,1200);
+        box.classList.add("open");
+        box.setAttribute("aria-hidden","false");
+      }
+      console.error("[KerriPlay startup]",message);
+    }catch(_){}
+  }
+  window.addEventListener("error",function(event){
+    if(event.target&&event.target.tagName==="SCRIPT"){
+      report("Не удалось загрузить скрипт: "+(event.target.src||"inline module"));
+      return;
+    }
+    if(event.message) report(event.message+(event.filename?"\n"+event.filename+":"+event.lineno+":"+event.colno:""));
+  },true);
+  window.addEventListener("unhandledrejection",function(event){
+    var reason=event.reason;
+    report(reason&&(reason.stack||reason.message)||reason||"Отклонённая операция без описания");
+  });
+})();
+</script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261223-tapfix1";
 import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-tapfix1";
