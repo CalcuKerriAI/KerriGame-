@@ -205,8 +205,8 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 </section>
 <section class="panel" id="lobby">
 <div class="actions">
-<button class="btn account-entry" id="accountOpen" type="button">Аккаунт</button>
 <button class="btn primary" id="createBtn">Создать игру</button>
+<button class="btn account-entry" id="accountOpen" type="button">Аккаунт</button>
 <button class="btn" id="showJoinBtn">Присоединиться по коду</button>
 </div>
 <div class="join" id="joinBox" inert aria-hidden="true"><input class="field" id="roomInput" placeholder="Введите код" maxlength="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="paste-btn" id="pasteBtn" type="button">Вставить</button><button class="btn primary" id="joinBtn">Войти в игру</button></div>
@@ -289,7 +289,7 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 </script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261223-tapfix1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-equal-lobby-buttons4";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-account-middle-position1";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -529,6 +529,6 @@ $('leaveBtn').onclick=async()=>{
 };
 })();
 </script>
-<script type="module" src="./social.js?v=20261223-equal-lobby-buttons4"></script>
+<script type="module" src="./social.js?v=20261223-account-middle-position1"></script>
 </body>
 </html>
