@@ -15,7 +15,7 @@
 <script>try{if(localStorage.getItem("kerri-sakura")==="1"&&localStorage.getItem("kerri-snow")!=="1")document.documentElement.classList.add("sakura-preload")}catch(e){}</script>
 <style>
 :root{color-scheme:dark;--bg:#08090c;--panel:rgba(255,255,255,.065);--line:rgba(255,255,255,.12);--muted:#92949d;--white:#f5f5f7;--ease:cubic-bezier(.2,.8,.2,1)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{ -webkit-user-select:none;user-select:none}html{margin:0;width:100%;min-height:var(--kerri-viewport-height,100dvh);height:auto;background:#08090c}body{position:relative;margin:0;width:100%;min-height:100vh;min-height:var(--kerri-viewport-height,100dvh);height:auto;overflow-x:hidden;overflow-y:auto;background:#08090c;color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,Arial,sans-serif;-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{ -webkit-user-select:none;user-select:none}html{margin:0;width:100%;height:var(--kerri-viewport-height,100dvh);min-height:var(--kerri-viewport-height,100dvh);background:#08090c}body{position:relative;margin:0;width:100%;height:var(--kerri-viewport-height,100dvh);min-height:var(--kerri-viewport-height,100dvh);overflow-x:hidden;overflow-y:auto;background:#08090c;color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,Arial,sans-serif;-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto}
 body:before,body:after{content:"";position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:none;opacity:.075;animation:none}
 body:before{width:55vw;height:55vw;left:-18vw;top:3vh;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.22) 35%,transparent 70%)}
 body:after{width:60vw;height:60vw;right:-25vw;bottom:-12vh;background:radial-gradient(circle,#d9e0ef 0,rgba(210,220,240,.12) 34%,transparent 70%);animation-delay:-8s}body:not(.sakura):after{display:none}
@@ -387,7 +387,7 @@ body.minecraft.mc-pink .game-chat-form button{border-color:#e9a1b3;background:#f
 </script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261223-release3";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261224-reply-preview2";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261224-chat-performance3";
 
 (()=>{
 const $=id=>document.getElementById(id);
