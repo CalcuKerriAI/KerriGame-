@@ -1,4 +1,4 @@
-import * as SB from "./supabase-client.js?v=20261223-friendrequests1";
+import * as SB from "./supabase-client.js?v=20261223-smooth-chat3";
 const $=id=>document.getElementById(id),state={user:null,profile:null,key:null,aes:null,chat:null,replyTo:null,objectUrls:[],unsubMessages:null,unsubChats:null,unsubRequests:null,unsubInvites:null,press:null,lastMenuAt:0,messageRenderSeq:0,renderedMessageIds:new Set(),messageRefreshTimer:null};
 const enc=new TextEncoder(),dec=new TextDecoder();
 const gameKeyCache=new Map();
