@@ -188,7 +188,7 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 .app{position:relative!important;z-index:10!important;isolation:isolate}
 #lobby,.below-panel,#accountOpen{position:relative;z-index:11;pointer-events:auto!important;touch-action:manipulation}
 #lobby .actions,#lobby .actions button,.below-panel button{pointer-events:auto!important;touch-action:manipulation}
-#lobby .actions{display:grid;grid-template-columns:1fr;gap:10px}#lobby .actions>.btn{display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-width:0!important;min-height:56px!important;padding:17px 18px!important;font-size:15px!important;line-height:1.2!important;font-weight:600!important;margin:0!important}
+#lobby .actions{display:grid;grid-template-columns:1fr;gap:10px}#lobby .actions>.btn{display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-width:0!important;height:56px!important;min-height:56px!important;max-height:56px!important;padding:17px 18px!important;font-size:15px!important;line-height:1.2!important;font-weight:600!important;margin:0!important;flex:0 0 56px!important}
 #snowCanvas,#sakuraCanvas{z-index:0!important;pointer-events:none!important}
 </style>
 </head>
@@ -289,7 +289,7 @@ body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color
 </script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261223-tapfix1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-equal-lobby-buttons";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261223-equal-lobby-buttons3";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -529,6 +529,6 @@ $('leaveBtn').onclick=async()=>{
 };
 })();
 </script>
-<script type="module" src="./social.js?v=20261223-equal-lobby-buttons"></script>
+<script type="module" src="./social.js?v=20261223-equal-lobby-buttons3"></script>
 </body>
 </html>
