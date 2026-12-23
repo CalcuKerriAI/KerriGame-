@@ -405,7 +405,7 @@ function initSnow(){
  snowSync=()=>{canvas.classList.toggle('active',snowOn);if(snowOn&&!document.hidden&&!snowFrame)snowFrame=requestAnimationFrame(draw);else if(!snowOn&&snowFrame){cancelAnimationFrame(snowFrame);snowFrame=0;ctx.clearRect(0,0,innerWidth,innerHeight)}};
  document.addEventListener('visibilitychange',snowSync);snowSync();
 }
-function syncThemeSettings(){document.body.classList.toggle('sakura',sakuraOn);document.body.classList.toggle('minecraft',minecraftOn);setToggle($('snowToggle'),snowOn);setToggle($('sakuraToggle'),sakuraOn);setToggle($('minecraftToggle'),minecraftOn);$('snowToggle').disabled=sakuraOn||minecraftOn;$('sakuraToggle').disabled=snowOn||minecraftOn;$('minecraftToggle').disabled=snowOn||sakuraOn;if(sakuraSync)sakuraSync();}
+function syncThemeSettings(){document.body.classList.toggle('sakura',sakuraOn);document.body.classList.toggle('minecraft',minecraftOn);setToggle($('snowToggle'),snowOn);setToggle($('sakuraToggle'),sakuraOn);setToggle($('minecraftToggle'),minecraftOn);$('snowToggle').disabled=sakuraOn||minecraftOn;$('sakuraToggle').disabled=snowOn||minecraftOn;$('minecraftToggle').disabled=false;if(sakuraSync)sakuraSync();}
 function updateSnow(on){if(on&&(sakuraOn||minecraftOn)){toast('Сначала выключите активную тему оформления');return}snowOn=!!on;localStorage.setItem('kerri-snow',snowOn?'1':'0');syncThemeSettings();if(snowSync)snowSync();else initSnow();}
 function updateSakura(on){if(on&&(snowOn||minecraftOn)){toast('Сначала выключите снег или тему Minecraft');return}sakuraOn=!!on;localStorage.setItem('kerri-sakura',sakuraOn?'1':'0');syncThemeSettings();}
 $('settingsOpen').addEventListener('click',openSettings);$('settingsClose').addEventListener('click',closeSettings);
