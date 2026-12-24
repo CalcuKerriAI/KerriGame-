@@ -192,6 +192,21 @@ body.sakura .game-chat-message.mine{background:#f4c2d0;color:#633b49}
 body.sakura .game-chat-form{border-color:rgba(205,133,155,.3)}
 body.sakura .game-chat-form input{border-color:rgba(205,133,155,.4);background:rgba(255,255,255,.65);color:#573846}
 body.sakura .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color:#633b49}
+
+/* Chat/game polish: safe-area spacing, lightweight incremental updates and aligned marks. */
+.game-actions{margin-bottom:calc(10px + env(safe-area-inset-bottom));padding-bottom:2px}
+.game-chat{contain:layout paint}
+.game-chat-message{content-visibility:auto;contain-intrinsic-size:32px}
+.game-chat-form button:disabled{opacity:.55;cursor:wait}
+.soc-quick-heart{position:absolute;right:5px;bottom:5px;width:28px;height:26px;padding:0;border:1px solid rgba(255,105,145,.25);border-radius:9px;background:rgba(255,105,145,.09);font-size:13px;line-height:1;opacity:.72;transition:transform .2s ease,opacity .2s ease}
+.soc-quick-heart:active{transform:scale(.84);opacity:1}
+.soc-bubble{padding-bottom:34px}
+body.minecraft .players .xo-mark{display:inline-block;margin-left:5px;transform:translateX(3px)}
+.xo-divider{display:inline-block;transform:translateY(-.5px) scaleX(.72);transform-origin:center;margin:0 1px;color:currentColor;opacity:.72;font-weight:400}
+body.minecraft .xo-divider{transform:translateY(-1px) scaleX(.85);margin:0 2px}
+body.minecraft:not(.mc-pink) .minecraft-accent-option[data-minecraft-accent="pink"] span:nth-child(2){color:#fff!important}
+body.minecraft.mc-pink .minecraft-accent-option[data-minecraft-accent="pink"] span:nth-child(2){color:#111!important}
+body.theme-switching,body.theme-switching *{transition:none!important;animation:none!important}
 </style>
 <style id="ios-tap-recovery">
 /* Reliable iOS hit-testing: keep the interactive app above decorative layers. */
@@ -314,7 +329,7 @@ body.minecraft.mc-pink .game-chat-form button{border-color:#e9a1b3;background:#f
 </section>
 <section class="panel game" id="game" hidden>
 <div class="waiting-room" id="waitingRoom"><button class="waiting-exit" id="waitingExit" type="button">Выйти</button><div class="waiting-label">КОМНАТА ДЛЯ ИГРЫ</div><div class="waiting-code" id="waitingCode">——----</div><button class="waiting-copy" id="waitingCopy">Скопировать</button><div class="waiting-message">Ожидаем захода второго игрока</div></div><div class="game-content" id="gameContent"><div class="game-top"><div class="room">КОМНАТА <strong id="roomCode">———</strong></div><button class="copy" id="copyBtn">Скопировать код ↗</button></div>
-<div class="players"><div class="player" id="playerX"><div><small>ИГРОК 1</small><div>Вы / X</div></div><div class="symbol">×</div></div><div class="player" id="playerO"><div><small>ИГРОК 2</small><div>Друг / O</div></div><div class="symbol">○</div></div></div>
+<div class="players"><div class="player" id="playerX"><div><small>ИГРОК 1</small><div>Вы <span class="xo-divider">/</span> <span class="xo-mark">X</span></div></div><div class="symbol">×</div></div><div class="player" id="playerO"><div><small>ИГРОК 2</small><div>Друг <span class="xo-divider">/</span> <span class="xo-mark">O</span></div></div><div class="symbol">○</div></div></div>
 <div class="status" id="status">Ожидание второго игрока…</div>
 <div class="board" id="board" aria-label="Игровое поле"></div><section class="game-chat" id="gameChat" aria-label="Чат игры"><div class="game-chat-title">Чат комнаты</div><div class="game-chat-messages" id="gameChatMessages" aria-live="polite"><div class="game-chat-empty">Сообщения появятся здесь</div></div><form class="game-chat-form" id="gameChatForm"><input id="gameChatInput" maxlength="1000" autocomplete="off" placeholder="Написать сообщение…" aria-label="Сообщение"><button type="submit" id="gameChatSend">Отправить</button></form></section>
 <div class="game-actions"><button class="btn subtle" id="rematchBtn" disabled>Реванш</button><button class="btn subtle" id="leaveBtn">Выйти</button></div></div>
@@ -406,7 +421,7 @@ function toast(s){if(/соединени|connection|network|failed to fetch|load
 function showError(message){if(/соединени|connection|network|failed to fetch|load failed|offline/i.test(String(message||''))){console.warn('KerriPlay connection dialog suppressed:',message);return}const dialog=$('errorDialog');if(dialog)dialog.querySelectorAll('button,.error-exit').forEach(button=>button.remove());$('errorMessage').textContent=String(message||'Неизвестная ошибка');$('errorModal').classList.add('open');$('errorModal').setAttribute('aria-hidden','false')}
 function closeError(){$('errorModal').classList.remove('open');$('errorModal').setAttribute('aria-hidden','true')}
 
-$('gameChatForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('gameChatInput'),text=input.value.trim();if(!text||!room||!gameChatPeer)return;const send=$('gameChatSend');send.disabled=true;try{const payload=await encryptGameMessage(room,gameChatPeer,text);await SB.sendGameMessage(room,payload);input.value=''}catch(err){toast('Не удалось отправить сообщение: '+SB.supabaseError(err))}finally{send.disabled=false;input.focus()}});
+$('gameChatForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('gameChatInput'),text=input.value.trim();if(!text||!room)return;const send=$('gameChatSend');send.disabled=true;let optimistic=null;try{if(!gameChatPeer||gameChatRoom!==room){const d=await SB.readGameRoom(room);gameChatPeer=host?d?.guest_uid:d?.host_uid;gameChatRoom=room}if(!gameChatPeer)throw new Error('Собеседник ещё не подключился.');const list=$('gameChatMessages');optimistic=document.createElement('div');optimistic.className='game-chat-message mine';optimistic.textContent=text;list.querySelector('.game-chat-empty')?.remove();list.append(optimistic);list.scrollTop=list.scrollHeight;const payload=await encryptGameMessage(room,gameChatPeer,text);await SB.sendGameMessage(room,payload);input.value=''}catch(err){optimistic?.remove();toast('Не удалось отправить сообщение: '+SB.supabaseError(err))}finally{send.disabled=false;input.focus()}});
 
 function setToggle(el,on){el.setAttribute('aria-checked',String(!!on))}
 function openSettings(){$('settingsModal').classList.add('open');$('settingsModal').setAttribute('aria-hidden','false')}
@@ -447,7 +462,7 @@ function initSnow(){
  snowSync=()=>{canvas.classList.toggle('active',snowOn);if(snowOn&&!document.hidden&&!snowFrame)snowFrame=requestAnimationFrame(draw);else if(!snowOn&&snowFrame){cancelAnimationFrame(snowFrame);snowFrame=0;ctx.clearRect(0,0,innerWidth,innerHeight)}};
  document.addEventListener('visibilitychange',snowSync);snowSync();
 }
-function syncThemeSettings(){document.body.classList.toggle('sakura',sakuraOn);document.body.classList.toggle('minecraft',minecraftOn);document.body.classList.toggle('mc-pink',minecraftOn&&minecraftAccent==='pink');setToggle($('snowToggle'),snowOn);setToggle($('sakuraToggle'),sakuraOn);setToggle($('minecraftToggle'),minecraftOn);$('snowToggle').disabled=sakuraOn||minecraftOn;$('sakuraToggle').disabled=snowOn||minecraftOn;$('minecraftToggle').disabled=false;const picker=$('minecraftAccentPicker');if(picker){picker.classList.toggle('open',minecraftOn);picker.setAttribute('aria-hidden',minecraftOn?'false':'true');picker.querySelectorAll('[data-minecraft-accent]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.minecraftAccent===minecraftAccent)))}if(sakuraSync)sakuraSync();}
+function syncThemeSettings(){const body=document.body;body.classList.add('theme-switching');if(minecraftOn){snowOn=false;sakuraOn=false}else if(sakuraOn)snowOn=false;body.classList.toggle('sakura',!minecraftOn&&sakuraOn);body.classList.toggle('minecraft',minecraftOn);body.classList.toggle('mc-pink',minecraftOn&&minecraftAccent==='pink');setToggle($('snowToggle'),snowOn);setToggle($('sakuraToggle'),sakuraOn);setToggle($('minecraftToggle'),minecraftOn);$('snowToggle').disabled=sakuraOn||minecraftOn;$('sakuraToggle').disabled=snowOn||minecraftOn;$('minecraftToggle').disabled=false;const picker=$('minecraftAccentPicker');if(picker){picker.classList.toggle('open',minecraftOn);picker.setAttribute('aria-hidden',minecraftOn?'false':'true');picker.querySelectorAll('[data-minecraft-accent]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.minecraftAccent===minecraftAccent)))}if(sakuraSync)sakuraSync();requestAnimationFrame(()=>requestAnimationFrame(()=>body.classList.remove('theme-switching')));}
 function updateSnow(on){if(on&&(sakuraOn||minecraftOn)){toast('Сначала выключите активную тему оформления');return}snowOn=!!on;localStorage.setItem('kerri-snow',snowOn?'1':'0');syncThemeSettings();if(snowSync)snowSync();else initSnow();}
 function updateSakura(on){if(on&&(snowOn||minecraftOn)){toast('Сначала выключите снег или тему Minecraft');return}sakuraOn=!!on;localStorage.setItem('kerri-sakura',sakuraOn?'1':'0');syncThemeSettings();}
 $('settingsOpen').addEventListener('click',openSettings);$('settingsClose').addEventListener('click',closeSettings);
@@ -573,8 +588,10 @@ function syncGameChat(d){
  if(gameChatPeer===peer&&gameChatRoom===room&&gameChatUnsub){panel.classList.add('active');return}
  if(gameChatUnsub){gameChatUnsub();gameChatUnsub=null}
  gameChatPeer=peer;gameChatRoom=room;panel.classList.add('active');
- const refresh=async()=>{try{const rows=await SB.listGameMessages(room),list=$('gameChatMessages'),user=await SB.currentUser();if(!list)return;list.innerHTML='';for(const m of rows){const el=document.createElement('div');el.className='game-chat-message'+(m.sender_uid===user?.id?' mine':'');try{el.textContent=await decryptGameMessage(room,peer,m.payload)}catch(e){el.textContent='Не удалось расшифровать'}list.append(el)}if(!rows.length)list.innerHTML='<div class="game-chat-empty">Начните общение</div>';list.scrollTop=list.scrollHeight}catch(e){console.warn('Game chat:',e);toast('Не удалось загрузить чат комнаты')}};
- refresh();gameChatUnsub=SB.subscribeToTable('game_messages','room_code=eq.'+room,refresh);
+ const list=$('gameChatMessages'),seen=new Set();let userId=null,refreshBusy=false;
+ const append=async m=>{if(!m?.id||seen.has(m.id)||!list)return;seen.add(m.id);const el=document.createElement('div');el.className='game-chat-message'+(m.sender_uid===userId?' mine':'');el.dataset.messageId=m.id;try{el.textContent=await decryptGameMessage(room,peer,m.payload)}catch(e){el.textContent='Не удалось расшифровать'}if(!list.isConnected||gameChatRoom!==room)return;list.querySelector('.game-chat-empty')?.remove();list.append(el);list.scrollTop=list.scrollHeight};
+ const refresh=async()=>{if(refreshBusy||gameChatRoom!==room)return;refreshBusy=true;try{const [rows,user]=await Promise.all([SB.listGameMessages(room,80),SB.currentUser()]);userId=user?.id;for(const m of rows)await append(m);if(!rows.length&&!list.children.length)list.innerHTML='<div class="game-chat-empty">Начните общение</div>'}catch(e){console.warn('Game chat:',e);toast('Не удалось загрузить чат комнаты')}finally{refreshBusy=false}};
+ refresh();gameChatUnsub=SB.subscribeToTable('game_messages','room_code=eq.'+room,p=>{if(p.eventType==='INSERT'&&p.new){append(p.new);return}if(p.eventType==='DELETE'&&p.old?.id){seen.delete(p.old.id);list.querySelector('[data-message-id="'+p.old.id+'"]')?.remove()}});
 }
 function listenRoom(){
  if(roomUnsub)roomUnsub();if(presenceUnsub)presenceUnsub();
