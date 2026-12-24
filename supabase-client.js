@@ -306,6 +306,57 @@ export function subscribeToTable(table, filter, callback) {
   return () => { supabase.removeChannel(channel); };
 }
 
+// Low-latency room events supplement Postgres Changes. Database writes remain authoritative.
+const roomLiveChannels = new Map();
+function getRoomLiveChannel(roomCode) {
+  let entry = roomLiveChannels.get(roomCode);
+  if (entry) return entry;
+  const callbacks = new Set();
+  const channel = supabase.channel("kerriplay-room-live-" + roomCode, {
+    config: { broadcast: { self: false } }
+  });
+  for (const event of ["game_move", "game_message"]) {
+    channel.on("broadcast", { event }, message => {
+      for (const callback of callbacks) {
+        try { callback(event, message.payload); }
+        catch (error) { console.warn("Room live event:", error); }
+      }
+    });
+  }
+  let settleReady;
+  const ready = new Promise(resolve => { settleReady = resolve; });
+  let settled = false;
+  const finish = value => { if (!settled) { settled = true; settleReady(value); } };
+  channel.subscribe(status => {
+    if (status === "SUBSCRIBED") finish(true);
+    else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") finish(false);
+  });
+  entry = { channel, callbacks, ready, finish };
+  roomLiveChannels.set(roomCode, entry);
+  return entry;
+}
+export function subscribeRoomLive(roomCode, callback) {
+  const entry = getRoomLiveChannel(roomCode);
+  entry.callbacks.add(callback);
+  return () => {
+    entry.callbacks.delete(callback);
+    if (!entry.callbacks.size && roomLiveChannels.get(roomCode) === entry) {
+      roomLiveChannels.delete(roomCode);
+      entry.finish(false);
+      supabase.removeChannel(entry.channel);
+    }
+  };
+}
+export async function broadcastRoomLive(roomCode, event, payload) {
+  if (!["game_move", "game_message"].includes(event)) throw new Error("Unsupported room event.");
+  const entry = getRoomLiveChannel(roomCode);
+  const ready = await entry.ready;
+  if (!ready) throw new Error("Room live channel is not connected.");
+  const { error } = await entry.channel.send({ type: "broadcast", event, payload });
+  if (error) throw error;
+  return true;
+}
+
 export async function uploadAvatarFile(file) {
   const user = await currentUser();
   if (!user) throw new Error("Сначала войдите в аккаунт.");
