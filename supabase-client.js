@@ -427,6 +427,37 @@ export function onAccountChange(callback) {
 }
 
 
+
+export async function recordGameResult(roomCode, board) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  if (!Array.isArray(board) || board.length !== 9) throw new Error("Некорректное игровое поле.");
+  const room = await readGameRoom(roomCode);
+  if (!room || !room.round_id || !room.guest_uid) throw new Error("Комната или раунд не найдены.");
+  if (room.host_uid !== user.id && room.guest_uid !== user.id) throw new Error("Вы не участник этой партии.");
+  if (JSON.stringify(room.board) !== JSON.stringify(board)) throw new Error("Поле игры ещё не синхронизировано.");
+  const row = { round_id: room.round_id, room_code: roomCode, host_uid: room.host_uid, guest_uid: room.guest_uid, board };
+  try {
+    return await unwrap(supabase.from("game_results").insert(row).select("*").single());
+  } catch (error) {
+    if (!/duplicate key|unique constraint/i.test(String(error.message || ""))) throw error;
+    return unwrap(supabase.from("game_results").select("*").eq("round_id", room.round_id).single());
+  }
+}
+
+export async function getPlayerStats(uid) {
+  if (!uid) throw new Error("Не указан профиль игрока.");
+  const row = await unwrap(supabase.from("player_stats").select("*").eq("user_id", uid).maybeSingle());
+  return row || { user_id: uid, games_played: 0, wins: 0, losses: 0, draws: 0, win_rate: 0 };
+}
+
+export async function listGameResults(uid, count = 5) {
+  if (!uid) throw new Error("Не указан профиль игрока.");
+  return unwrap(supabase.from("game_results").select("round_id,room_code,host_uid,guest_uid,winner_uid,finished_at")
+    .or("host_uid.eq." + uid + ",guest_uid.eq." + uid)
+    .order("finished_at", { ascending: false }).limit(Math.min(20, Math.max(1, count))));
+}
+
 export async function readGameRoom(roomCode) {
   return unwrap(supabase.from("game_rooms").select("*").eq("room_code", roomCode).maybeSingle());
 }
