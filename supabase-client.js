@@ -64,7 +64,7 @@ export async function readProfile(uid) {
   return row ? {
     uid: row.id, loginId: row.login_id, displayName: row.display_name,
     username: row.username, bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url,
-    publicKey: row.public_key, createdAt: row.created_at
+    publicKey: row.public_key, createdAt: row.created_at, lastSeenAt: row.last_seen_at
   } : null;
 }
 
@@ -74,7 +74,7 @@ export async function findProfileByUsername(username) {
   return row ? {
     uid: row.id, loginId: row.login_id, displayName: row.display_name,
     username: row.username, bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url,
-    publicKey: row.public_key, createdAt: row.created_at
+    publicKey: row.public_key, createdAt: row.created_at, lastSeenAt: row.last_seen_at
   } : null;
 }
 
@@ -91,6 +91,34 @@ export async function updateOwnProfile({ displayName, username, bio, publicKey, 
   return unwrap(supabase.from("profiles").update(patch).eq("id", user.id).select("*").single());
 }
 
+export async function touchLastSeen() {
+  const user = await currentUser();
+  if (!user) return null;
+  const timestamp = new Date().toISOString();
+  return unwrap(supabase.from("profiles").update({ last_seen_at: timestamp })
+    .eq("id", user.id).select("last_seen_at").single());
+}
+
+export async function subscribeUserPresence(callback) {
+  const user = await currentUser();
+  if (!user) return () => {};
+  const channel = supabase.channel("kerriplay-global-presence", { config: { presence: { key: user.id } } });
+  const emit = () => {
+    const ids = [...new Set(Object.values(channel.presenceState()).flat().map(entry => entry.uid).filter(Boolean))];
+    callback(ids);
+  };
+  channel.on("presence", { event: "sync" }, emit);
+  channel.on("presence", { event: "join" }, emit);
+  channel.on("presence", { event: "leave" }, emit);
+  channel.subscribe(async status => {
+    if (status === "SUBSCRIBED") {
+      const { error } = await channel.track({ uid: user.id, online_at: new Date().toISOString() });
+      if (error) console.warn("User presence:", error.message);
+      emit();
+    }
+  });
+  return () => { supabase.removeChannel(channel); };
+}
 export async function sendFriendRequest(targetUid) {
   const user = await currentUser();
   if (!user) throw new Error("Сначала войдите в аккаунт.");
@@ -123,7 +151,7 @@ export async function listFriends() {
   const links = await unwrap(supabase.from("friendships").select("friend_id").eq("user_id", user.id));
   if (!links.length) return [];
   const rows = await unwrap(supabase.from("profiles").select("*").in("id", links.map(x => x.friend_id)));
-  return rows.map(row => ({ uid: row.id, loginId: row.login_id, displayName: row.display_name, username: row.username, bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, publicKey: row.public_key, createdAt: row.created_at }));
+  return rows.map(row => ({ uid: row.id, loginId: row.login_id, displayName: row.display_name, username: row.username, bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, publicKey: row.public_key, createdAt: row.created_at, lastSeenAt: row.last_seen_at }));
 }
 
 export async function listIncomingRequests() {
