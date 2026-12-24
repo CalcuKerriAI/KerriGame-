@@ -407,7 +407,7 @@ html.kerri-browser-only,html.kerri-browser-only body{background:#08090c!importan
 </script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261224-secret-recovery1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261224-secret-recovery3";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261224-theme-layout-fix1";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -476,7 +476,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
 document.addEventListener('selectstart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('dragstart',e=>e.preventDefault());
-syncThemeSettings();initSnow();initSakura();if(motionOK)setupKinetic();
+syncThemeSettings();if(document.fonts?.ready){document.fonts.ready.then(()=>{const body=document.body;void document.documentElement.offsetHeight;void body.offsetHeight;requestAnimationFrame(()=>{void body.offsetHeight})}).catch(()=>{})}document.fonts?.addEventListener?.("loadingdone",()=>{void document.documentElement.offsetHeight;void document.body.offsetHeight});initSnow();initSakura();if(motionOK)setupKinetic();
 function initSakura(){
  const canvas=$('sakuraCanvas'),ctx=canvas.getContext('2d',{alpha:true});
  const resize=()=>{
@@ -653,7 +653,7 @@ $('leaveBtn').onclick=async()=>{
 };
 })();
 </script>
-<script type="module" src="./social.js?v=20261224-secret-recovery3"></script>
+<script type="module" src="./social.js?v=20261224-theme-layout-fix1"></script>
 
 <script>
 /* Re-measure the iOS PWA viewport after Safari finishes its launch and layout animations. */
