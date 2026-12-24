@@ -72,18 +72,28 @@ export async function readProfile(uid) {
 export async function readOwnProfile() {
   const row = await unwrap(supabase.rpc("get_my_private_profile"));
   return row ? {
-    uid: row.id, displayName: row.display_name, username: row.username,
+    uid: row.id, loginId: row.login_id, displayName: row.display_name, username: row.username,
     bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, publicKey: row.public_key,
     createdAt: row.created_at, lastSeenAt: row.last_seen_at
   } : null;
+}
+
+export async function readProfiles(uids) {
+  const ids=[...new Set((uids||[]).filter(Boolean))];
+  if(!ids.length)return [];
+  const rows=await unwrap(supabase.from("profiles")
+    .select("id,display_name,username,bio,avatar_url,banner_url,public_key,created_at,last_seen_at")
+    .in("id",ids));
+  return rows.map(row=>({uid:row.id,displayName:row.display_name,username:row.username,bio:row.bio,
+    avatarUrl:row.avatar_url,bannerUrl:row.banner_url,publicKey:row.public_key,createdAt:row.created_at,lastSeenAt:row.last_seen_at}));
 }
 
 export async function findProfileByUsername(username) {
   const normalized = normalizeUsername(username);
   const row = await unwrap(supabase.from("profiles").select("id,display_name,username,bio,avatar_url,banner_url,public_key,created_at,last_seen_at").eq("username", normalized).maybeSingle());
   return row ? {
-    uid: row.id, loginId: row.login_id, displayName: row.display_name,
-    username: row.username, bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url,
+    uid: row.id, displayName: row.display_name, username: row.username,
+    bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url,
     publicKey: row.public_key, createdAt: row.created_at, lastSeenAt: row.last_seen_at
   } : null;
 }
