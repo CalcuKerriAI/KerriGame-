@@ -125,6 +125,8 @@ body.minecraft.mc-pink .soc-logout{background:rgba(255,255,255,.45)!important;bo
 #chatsModal .soc-composer{flex:0 0 auto;padding:10px 0 max(2px,env(safe-area-inset-bottom));background:transparent;touch-action:pan-x}
 #chatsModal .soc-composer textarea{min-width:0;touch-action:pan-y;-webkit-user-select:text;user-select:text}
 #chatsModal .soc-messages-exit{display:flex;flex:0 0 auto;width:100%;min-width:0;min-height:42px;box-sizing:border-box;align-self:stretch;margin:10px 0 0;padding:10px 18px;font-size:13px}
+#chatsModal .social-sheet{padding-bottom:22px!important}
+#chatsModal.keyboard-open .social-sheet{padding-bottom:8px!important}
 #chatsModal .soc-view-enter{animation:socViewEnter .42s cubic-bezier(.22,1,.36,1) both;will-change:opacity,transform,filter}
 body:has(#chatsModal.open){overflow:hidden!important;overscroll-behavior:none}
 .soc-unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:#f3f4f6;color:#17181c;font-size:11px;font-weight:750;font-variant-numeric:tabular-nums}
