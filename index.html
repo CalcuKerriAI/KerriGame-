@@ -406,15 +406,15 @@ html.kerri-browser-only,html.kerri-browser-only body{background:#08090c!importan
 })();
 </script>
 <script type="module">
-import * as SB from "./supabase-client.js?v=20261224-stability-security-fixes5";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261224-chat-list-fallback2";
+import * as SB from "./supabase-client.js?v=20261224-room-broadcast-fast1";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261224-game-live-fast1";
 
 (()=>{
 const $=id=>document.getElementById(id);
 const connectionNotice=/соединени|connection|network|failed to fetch|load failed|offline/i;
 const muteConnectionNotice=node=>{const el=node?.nodeType===1?node:node?.parentElement;if(!el)return;const candidates=[el,...(el.querySelectorAll?el.querySelectorAll("*"):[])];for(const item of candidates){const value=(item.textContent||"").trim();if(!value||value.length>240||!connectionNotice.test(value))continue;if(item.id==="toast")item.classList.remove("show");else if(item.id==="errorMessage")$("errorModal")?.classList.remove("open");else if(item.closest?.("#toast"))item.closest("#toast").classList.remove("show");else if(item.closest?.("#errorModal"))item.closest("#errorModal").classList.remove("open");else if(item.childElementCount===0)item.remove()}};
 new MutationObserver(records=>records.forEach(record=>{if(record.type==="characterData")muteConnectionNotice(record.target);else record.addedNodes.forEach(muteConnectionNotice)})).observe(document.body,{subtree:true,childList:true,characterData:true});
-let roomRef=null,roomUnsub=null,presenceUnsub=null,gameChatUnsub=null,gameChatPeer=null,gameChatRoom=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false,movePending=false,roomGeneration=0,guestGraceTimer=0;
+let roomRef=null,roomUnsub=null,roomLiveUnsub=null,presenceUnsub=null,gameChatUnsub=null,gameChatLiveUnsub=null,gameChatPeer=null,gameChatRoom=null,gamePeerUid=null,gameSelfUid=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false,movePending=false,roomGeneration=0,guestGraceTimer=0;
 const motionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',sakuraFrame=0,sakuraParticles=[],sakuraSync=null,sakuraOn=localStorage.getItem('kerri-sakura')==='1',minecraftOn=localStorage.getItem('kerri-minecraft')==='1',minecraftAccent=localStorage.getItem('kerri-minecraft-accent')==='pink'?'pink':'green',kineticTimer=0;
 if(minecraftOn){snowOn=false;sakuraOn=false;localStorage.setItem('kerri-snow','0');localStorage.setItem('kerri-sakura','0')}
@@ -424,7 +424,7 @@ function toast(s){if(/соединени|connection|network|failed to fetch|load
 function showError(message){if(/соединени|connection|network|failed to fetch|load failed|offline/i.test(String(message||''))){console.warn('KerriPlay connection dialog suppressed:',message);return}const dialog=$('errorDialog');if(dialog)dialog.querySelectorAll('button,.error-exit').forEach(button=>button.remove());$('errorMessage').textContent=String(message||'Неизвестная ошибка');$('errorModal').classList.add('open');$('errorModal').setAttribute('aria-hidden','false')}
 function closeError(){$('errorModal').classList.remove('open');$('errorModal').setAttribute('aria-hidden','true')}
 
-$('gameChatForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('gameChatInput'),text=input.value.trim();if(!text||!room)return;const send=$('gameChatSend');send.disabled=true;let optimistic=null;try{if(!gameChatPeer||gameChatRoom!==room){const d=await SB.readGameRoom(room);gameChatPeer=host?d?.guest_uid:d?.host_uid;gameChatRoom=room}if(!gameChatPeer)throw new Error('Собеседник ещё не подключился.');const list=$('gameChatMessages');optimistic=document.createElement('div');optimistic.className='game-chat-message mine';optimistic.textContent=text;list.querySelector('.game-chat-empty')?.remove();list.append(optimistic);list.scrollTop=list.scrollHeight;const payload=await encryptGameMessage(room,gameChatPeer,text);await SB.sendGameMessage(room,payload);input.value=''}catch(err){optimistic?.remove();toast('Не удалось отправить сообщение: '+SB.supabaseError(err))}finally{send.disabled=false;input.focus()}});
+$('gameChatForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('gameChatInput'),text=input.value.trim();if(!text||!room)return;const send=$('gameChatSend');send.disabled=true;let optimistic=null;try{if(!gameChatPeer||gameChatRoom!==room){const d=await SB.readGameRoom(room);gameChatPeer=host?d?.guest_uid:d?.host_uid;gameChatRoom=room}if(!gameChatPeer)throw new Error('Собеседник ещё не подключился.');const list=$('gameChatMessages');optimistic=document.createElement('div');optimistic.className='game-chat-message mine';optimistic.textContent=text;list.querySelector('.game-chat-empty')?.remove();list.append(optimistic);list.scrollTop=list.scrollHeight;const payload=await encryptGameMessage(room,gameChatPeer,text),saved=await SB.sendGameMessage(room,payload);optimistic.dataset.messageId=saved.id;SB.broadcastRoomLive(room,'game_message',{message:saved}).catch(error=>console.warn('Fast game chat broadcast:',error));input.value=''}catch(err){optimistic?.remove();toast('Не удалось отправить сообщение: '+SB.supabaseError(err))}finally{send.disabled=false;input.focus()}});
 
 function setToggle(el,on){el.setAttribute('aria-checked',String(!!on))}
 function openSettings(){$('settingsModal').classList.add('open');$('settingsModal').setAttribute('aria-hidden','false')}
@@ -465,12 +465,12 @@ function initSnow(){
  snowSync=()=>{canvas.classList.toggle('active',snowOn);if(snowOn&&!document.hidden&&!snowFrame)snowFrame=requestAnimationFrame(draw);else if(!snowOn&&snowFrame){cancelAnimationFrame(snowFrame);snowFrame=0;ctx.clearRect(0,0,innerWidth,innerHeight)}};
  document.addEventListener('visibilitychange',snowSync);snowSync();
 }
-function syncThemeSettings(){const body=document.body;body.classList.add('theme-switching');if(minecraftOn){snowOn=false;sakuraOn=false}else if(sakuraOn)snowOn=false;body.classList.toggle('sakura',!minecraftOn&&sakuraOn);body.classList.toggle('minecraft',minecraftOn);body.classList.toggle('mc-pink',minecraftOn&&minecraftAccent==='pink');setToggle($('snowToggle'),snowOn);setToggle($('sakuraToggle'),sakuraOn);setToggle($('minecraftToggle'),minecraftOn);$('snowToggle').disabled=sakuraOn||minecraftOn;$('sakuraToggle').disabled=snowOn||minecraftOn;$('minecraftToggle').disabled=false;const picker=$('minecraftAccentPicker');if(picker){picker.classList.toggle('open',minecraftOn);picker.setAttribute('aria-hidden',minecraftOn?'false':'true');picker.querySelectorAll('[data-minecraft-accent]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.minecraftAccent===minecraftAccent)))}if(sakuraSync)sakuraSync();requestAnimationFrame(()=>requestAnimationFrame(()=>body.classList.remove('theme-switching')));}
+function syncThemeSettings(){const body=document.body;body.classList.add('theme-switching');if(minecraftOn){snowOn=false;sakuraOn=false}else if(sakuraOn)snowOn=false;body.classList.toggle('sakura',!minecraftOn&&sakuraOn);body.classList.toggle('minecraft',minecraftOn);body.classList.toggle('mc-pink',minecraftOn&&minecraftAccent==='pink');setToggle($('snowToggle'),snowOn);setToggle($('sakuraToggle'),sakuraOn);setToggle($('minecraftToggle'),minecraftOn);$('snowToggle').disabled=sakuraOn||minecraftOn;$('sakuraToggle').disabled=snowOn||minecraftOn;$('minecraftToggle').disabled=snowOn||sakuraOn;const picker=$('minecraftAccentPicker');if(picker){picker.classList.toggle('open',minecraftOn);picker.setAttribute('aria-hidden',minecraftOn?'false':'true');picker.querySelectorAll('[data-minecraft-accent]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.minecraftAccent===minecraftAccent)))}if(sakuraSync)sakuraSync();requestAnimationFrame(()=>requestAnimationFrame(()=>body.classList.remove('theme-switching')));}
 function updateSnow(on){if(on&&(sakuraOn||minecraftOn)){toast('Сначала выключите активную тему оформления');return}snowOn=!!on;localStorage.setItem('kerri-snow',snowOn?'1':'0');syncThemeSettings();if(snowSync)snowSync();else initSnow();}
 function updateSakura(on){if(on&&(snowOn||minecraftOn)){toast('Сначала выключите снег или тему Minecraft');return}sakuraOn=!!on;localStorage.setItem('kerri-sakura',sakuraOn?'1':'0');syncThemeSettings();}
 $('settingsOpen').addEventListener('click',openSettings);$('settingsClose').addEventListener('click',closeSettings);
 $('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))closeSettings()});
-$('snowToggle').addEventListener('click',()=>updateSnow(!snowOn));$('sakuraToggle').addEventListener('click',()=>updateSakura(!sakuraOn));$('minecraftToggle').addEventListener('click',()=>{minecraftOn=!minecraftOn;if(minecraftOn){snowOn=false;sakuraOn=false;localStorage.setItem('kerri-snow','0');localStorage.setItem('kerri-sakura','0')}localStorage.setItem('kerri-minecraft',minecraftOn?'1':'0');syncThemeSettings();if(snowSync)snowSync();});
+$('snowToggle').addEventListener('click',()=>updateSnow(!snowOn));$('sakuraToggle').addEventListener('click',()=>updateSakura(!sakuraOn));$('minecraftToggle').addEventListener('click',()=>{if(snowOn||sakuraOn){toast('Сначала выключите Сакуру или снег');return}minecraftOn=!minecraftOn;localStorage.setItem('kerri-minecraft',minecraftOn?'1':'0');syncThemeSettings();if(snowSync)snowSync();});
 document.querySelectorAll('[data-minecraft-accent]').forEach(button=>button.addEventListener('click',()=>{minecraftAccent=button.dataset.minecraftAccent==='pink'?'pink':'green';localStorage.setItem('kerri-minecraft-accent',minecraftAccent);syncThemeSettings()}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
 document.addEventListener('selectstart',e=>e.preventDefault());
@@ -587,20 +587,21 @@ function render(){
 function syncGameChat(d){
  const panel=$('gameChat');if(!panel)return;
  const peer=host?d?.guest_uid:d?.host_uid;
- if(!connected||!peer){panel.classList.remove('active');gameChatPeer=null;gameChatRoom=null;if(gameChatUnsub){gameChatUnsub();gameChatUnsub=null}return}
- if(gameChatPeer===peer&&gameChatRoom===room&&gameChatUnsub){panel.classList.add('active');return}
- if(gameChatUnsub){gameChatUnsub();gameChatUnsub=null}
+ if(!connected||!peer){panel.classList.remove('active');gameChatPeer=null;gameChatRoom=null;if(gameChatUnsub){gameChatUnsub();gameChatUnsub=null}if(gameChatLiveUnsub){gameChatLiveUnsub();gameChatLiveUnsub=null}return}
+ if(gameChatPeer===peer&&gameChatRoom===room&&gameChatUnsub&&gameChatLiveUnsub){panel.classList.add('active');return}
+ if(gameChatUnsub){gameChatUnsub();gameChatUnsub=null}if(gameChatLiveUnsub){gameChatLiveUnsub();gameChatLiveUnsub=null}
  gameChatPeer=peer;gameChatRoom=room;panel.classList.add('active');
  const list=$('gameChatMessages'),seen=new Set();let userId=null,refreshBusy=false;
  const append=async m=>{if(!m?.id||seen.has(m.id)||!list)return;seen.add(m.id);const el=document.createElement('div');el.className='game-chat-message'+(m.sender_uid===userId?' mine':'');el.dataset.messageId=m.id;try{el.textContent=await decryptGameMessage(room,peer,m.payload)}catch(e){el.textContent='Не удалось расшифровать'}if(!list.isConnected||gameChatRoom!==room)return;list.querySelector('.game-chat-empty')?.remove();list.append(el);list.scrollTop=list.scrollHeight};
  const refresh=async()=>{if(refreshBusy||gameChatRoom!==room)return;refreshBusy=true;try{const [rows,user]=await Promise.all([SB.listGameMessages(room,80),SB.currentUser()]);userId=user?.id;for(const m of rows)await append(m);if(!rows.length&&!list.children.length)list.innerHTML='<div class="game-chat-empty">Начните общение</div>'}catch(e){console.warn('Game chat:',e);toast('Не удалось загрузить чат комнаты')}finally{refreshBusy=false}};
- refresh();gameChatUnsub=SB.subscribeToTable('game_messages','room_code=eq.'+room,p=>{if(p.eventType==='INSERT'&&p.new){append(p.new);return}if(p.eventType==='DELETE'&&p.old?.id){seen.delete(p.old.id);list.querySelector('[data-message-id="'+p.old.id+'"]')?.remove()}});
+ refresh();gameChatLiveUnsub=SB.subscribeRoomLive(room,(event,payload)=>{if(event==='game_message'&&payload?.message?.sender_uid===peer)append(payload.message)});gameChatUnsub=SB.subscribeToTable('game_messages','room_code=eq.'+room,p=>{if(p.eventType==='INSERT'&&p.new){append(p.new);return}if(p.eventType==='DELETE'&&p.old?.id){seen.delete(p.old.id);list.querySelector('[data-message-id="'+p.old.id+'"]')?.remove()}});
 }
 function listenRoom(){
- if(roomUnsub)roomUnsub();if(presenceUnsub)presenceUnsub();
- const refresh=async row=>{try{const d=row||await SB.readGameRoom(room);if(!d){if(!leaving)toast("Комната закрыта");return}board=Array.isArray(d.board)&&d.board.length===9?d.board:Array(9).fill("");turn=d.turn==="O"?"O":"X";const presence=window.__kerriPresence||{hostConnected:false,guestConnected:false};connected=host?!!presence.guestConnected:!!presence.hostConnected;if(host&&d.guest_uid&&!presence.guestConnected){clearTimeout(guestGraceTimer);guestGraceTimer=setTimeout(async()=>{try{const latest=await SB.readGameRoom(room);if(latest?.guest_uid&&!window.__kerriPresence?.guestConnected)await SB.releaseGuestSlot(room)}catch(e){console.warn("Guest slot cleanup:",e)}},12000)}else if(presence.guestConnected)clearTimeout(guestGraceTimer);render();syncGameChat(d)}catch(e){if(!leaving)toast("Ошибка комнаты: "+SB.supabaseError(e))}};
+ if(roomUnsub)roomUnsub();if(roomLiveUnsub)roomLiveUnsub();if(presenceUnsub)presenceUnsub();
+ const refresh=async row=>{try{const d=row||await SB.readGameRoom(room);if(!d){if(!leaving)toast("Комната закрыта");return}gameSelfUid=host?d.host_uid:d.guest_uid;gamePeerUid=host?d.guest_uid:d.host_uid;board=Array.isArray(d.board)&&d.board.length===9?d.board:Array(9).fill("");turn=d.turn==="O"?"O":"X";const presence=window.__kerriPresence||{hostConnected:false,guestConnected:false};connected=host?!!presence.guestConnected:!!presence.hostConnected;if(host&&d.guest_uid&&!presence.guestConnected){clearTimeout(guestGraceTimer);guestGraceTimer=setTimeout(async()=>{try{const latest=await SB.readGameRoom(room);if(latest?.guest_uid&&!window.__kerriPresence?.guestConnected)await SB.releaseGuestSlot(room)}catch(e){console.warn("Guest slot cleanup:",e)}},12000)}else if(presence.guestConnected)clearTimeout(guestGraceTimer);render();syncGameChat(d)}catch(e){if(!leaving)toast("Ошибка комнаты: "+SB.supabaseError(e))}};
  window.__kerriPresence={hostConnected:false,guestConnected:false};
  roomUnsub=SB.subscribeToTable("game_rooms","room_code=eq."+room,p=>{if(p.eventType==="DELETE"){if(!leaving)toast("Комната закрыта");return}refresh(p.new)});
+ roomLiveUnsub=SB.subscribeRoomLive(room,(event,payload)=>{if(event==="game_move"&&payload?.sender_uid===gamePeerUid&&payload.room?.board)refresh(payload.room)});
  SB.subscribeRoomPresence(room,host?"host":"guest",presence=>{window.__kerriPresence=presence;refresh()}).then(unsub=>{presenceUnsub=unsub;if(leaving&&presenceUnsub){presenceUnsub();presenceUnsub=null}}).catch(e=>toast(SB.supabaseError(e)));
  refresh();
 }
@@ -610,13 +611,14 @@ async function move(i){
  const previousBoard=board.slice(),previousTurn=turn,next=board.slice();next[i]=turn;
  const nextTurn=turn==="X"?"O":"X",finished=wins.some(line=>next[line[0]]&&next[line[0]]===next[line[1]]&&next[line[1]]===next[line[2]])||next.every(Boolean);
  board=next;turn=nextTurn;movePending=true;render();
- try{await SB.updateGameRoom(room,{board:next,turn:nextTurn,status:finished?"finished":"playing"});
+ try{const saved=await SB.updateGameRoom(room,{board:next,turn:nextTurn,status:finished?"finished":"playing"});
+ SB.broadcastRoomLive(room,"game_move",{sender_uid:gameSelfUid,room:saved}).catch(e=>console.warn("Fast game move broadcast:",e));
  if(finished){try{await SB.recordGameResult(room,next)}catch(saveError){console.warn("KerriPlay game result:",saveError);toast("Партия завершена, статистика синхронизируется")}}}
  catch(e){board=previousBoard;turn=previousTurn;render();toast("Не удалось отправить ход: "+SB.supabaseError(e))}
  finally{movePending=false;render()}
 }
 async function reset(){
- if(!connected||!ended)return;const empty=Array(9).fill("");board=empty;turn="X";movePending=false;renderedMarks=Array(9).fill(null);renderedWin="";boardCells.forEach(cell=>{cell.textContent="";cell.className="cell";cell.disabled=false});if(winOverlay){winOverlay.remove();winOverlay=null}render();if(!roomRef)return;try{await SB.updateGameRoom(room,{board:empty,turn:"X",status:"playing",round_id:crypto.randomUUID()})}catch(e){toast("Не удалось начать реванш: "+SB.supabaseError(e))}
+ if(!connected||!ended)return;const empty=Array(9).fill("");board=empty;turn="X";movePending=false;renderedMarks=Array(9).fill(null);renderedWin="";boardCells.forEach(cell=>{cell.textContent="";cell.className="cell";cell.disabled=false});if(winOverlay){winOverlay.remove();winOverlay=null}render();if(!roomRef)return;try{const saved=await SB.updateGameRoom(room,{board:empty,turn:"X",status:"playing",round_id:crypto.randomUUID()});SB.broadcastRoomLive(room,"game_move",{sender_uid:gameSelfUid,room:saved}).catch(e=>console.warn("Fast rematch broadcast:",e))}catch(e){toast("Не удалось начать реванш: "+SB.supabaseError(e))}
 }
 async function createRoom(){
  if(leaving||$("createBtn").disabled)return;
@@ -647,7 +649,7 @@ $('rematchBtn').onclick=reset;
 $('leaveBtn').onclick=async()=>{
  if(leaving)return;leaving=true;clearTimeout(guestGraceTimer);roomGeneration++;
  const oldRoom=room,oldHost=host,oldUnsub=roomUnsub,oldPresence=presenceUnsub;
- roomUnsub=null;presenceUnsub=null;if(oldUnsub)oldUnsub();if(oldPresence)oldPresence();if(gameChatUnsub)gameChatUnsub();gameChatUnsub=null;gameChatPeer=null;gameChatRoom=null;
+ roomUnsub=null;presenceUnsub=null;if(oldUnsub)oldUnsub();if(oldPresence)oldPresence();if(gameChatUnsub)gameChatUnsub();gameChatUnsub=null;if(gameChatLiveUnsub)gameChatLiveUnsub();gameChatLiveUnsub=null;if(roomLiveUnsub)roomLiveUnsub();roomLiveUnsub=null;gameChatPeer=null;gameChatRoom=null;gamePeerUid=null;gameSelfUid=null;
  roomRef=null;connected=false;host=false;room='';board=Array(9).fill('');turn='X';renderedMarks=Array(9).fill(null);renderedWin='';
  if(winOverlay){winOverlay.remove();winOverlay=null}
  $('leaveBtn').disabled=true;$('lobby').style.display='';$('lobby').classList.add('screen-entering');$('game').classList.add('leaving');setScreenMode('lobby');$('game').hidden=true;$('game').style.display='none';
@@ -658,7 +660,7 @@ $('leaveBtn').onclick=async()=>{
 };
 })();
 </script>
-<script type="module" src="./social.js?v=20261224-chat-list-fallback2"></script>
+<script type="module" src="./social.js?v=20261224-game-live-fast1"></script>
 
 <script>
 /* Re-measure the iOS PWA viewport after Safari finishes its launch and layout animations. */
