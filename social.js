@@ -182,7 +182,7 @@ function renderAccount(){
  }
  const p=state.profile||{};
  body.innerHTML=profileCardMarkup(p,true)+'<div class="soc-account-actions"><button class="soc-btn" id="editProfile">Настроить профиль</button><button class="soc-btn" id="addFriend">Добавить друга</button><button class="soc-btn" id="accountNotifications">Уведомления</button></div><section class="soc-friends-section"><div class="soc-section-head"><div><div class="soc-section-title">Друзья</div><div class="soc-section-sub">Ваш круг общения</div></div><span class="soc-friends-count" id="friendsCount">…</span></div><div id="friendsList" class="soc-list"></div></section>';
- bindProfileBanner();loadProfileStats(p.uid);$("editProfile").onclick=editProfile;$("addFriend").onclick=addFriend;$("accountNotifications").onclick=renderNotifications;$("logout").onclick=async()=>{if(!confirm("Выйти из аккаунта? Для повторного входа понадобятся логин и пароль."))return;try{await SB.signOutAccount();close("accountModal")}catch(e){toast(authError(e))}};loadFriends();
+ bindProfileBanner();loadProfileStats(p.uid);$("editProfile").onclick=editProfile;$("addFriend").onclick=addFriend;$("accountNotifications").onclick=renderNotifications;loadFriends();
 }
 async function signInWithProvider(){toast("Вход через Google и Apple пока не подключён.")}
 async function ensureOAuthProfile(){throw Error("OAuth отключён в текущей миграции.")}
