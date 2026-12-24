@@ -494,6 +494,45 @@ export async function subscribeRoomPresence(roomCode, role, callback) {
 
 // Password-derived, per-user encrypted ECDH private-key backup.
 // The plaintext private key and the wrapping key never leave the browser.
+export async function savePrivateKeyRecoveryBackup({ encryptedPrivateKey, salt, iv }) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.from("private_key_recovery_backups").upsert({
+    user_id: user.id, encrypted_private_key: encryptedPrivateKey, salt, iv,
+    updated_at: new Date().toISOString()
+  }, { onConflict: "user_id" }));
+}
+export async function readPrivateKeyRecoveryBackup() {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.from("private_key_recovery_backups")
+    .select("encrypted_private_key,salt,iv").eq("user_id", user.id).maybeSingle());
+}
+export async function createPasswordRecoveryCode(code) {
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  const token = sessionData.session?.access_token;
+  if (!token) throw new Error("Сначала войдите в аккаунт.");
+  const response = await fetch(SUPABASE_URL + "/functions/v1/kerriplay-password-recovery", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + token },
+    body: JSON.stringify({ action: "create", code })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "Не удалось создать секретный код.");
+  return result.code;
+}
+export async function resetPasswordWithRecoveryCode({ loginId, code, newPassword }) {
+  const response = await fetch(SUPABASE_URL + "/functions/v1/kerriplay-password-recovery", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: SUPABASE_PUBLISHABLE_KEY },
+    body: JSON.stringify({ action: "reset", loginId, code, newPassword })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "Не удалось восстановить пароль.");
+  return result;
+}
+
 export async function savePrivateKeyBackup({ encryptedPrivateKey, salt, iv }) {
   const user = await currentUser();
   if (!user) throw new Error("Сначала войдите в аккаунт.");
