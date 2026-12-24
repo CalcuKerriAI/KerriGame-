@@ -215,7 +215,7 @@ export async function listMyChats() {
     .order("last_message_at", { ascending: false }));
 }
 
-export async function listMessages(chatId, count = 100) {
+export async function listMessages(chatId, count = 200) {
   const rows = await unwrap(supabase.from("messages").select("*").eq("chat_id", chatId)
     .order("created_at", { ascending: false }).limit(Math.min(200, Math.max(1, count))));
   return rows.reverse();
@@ -365,8 +365,9 @@ export async function leaveGameRoom(roomCode) {
     return unwrap(supabase.from("game_rooms").delete().eq("room_code", roomCode));
   }
   if (room.guest_uid === user.id) {
-    return unwrap(supabase.from("game_rooms").update({ guest_uid: null, status: "waiting" })
-      .eq("room_code", roomCode).eq("guest_uid", user.id).select("*").single());
+    return unwrap(supabase.from("game_rooms").update({
+      guest_uid: null, status: "waiting", board: ["","","","","","","","",""], turn: "X", round_id: crypto.randomUUID()
+    }).eq("room_code", roomCode).eq("guest_uid", user.id).select("*").single());
   }
   throw new Error("Вы не участник этой комнаты.");
 }
@@ -465,8 +466,9 @@ export async function readGameRoom(roomCode) {
 export async function releaseGuestSlot(roomCode) {
   const user = await currentUser();
   if (!user) throw new Error("Сначала войдите в аккаунт.");
-  return unwrap(supabase.from("game_rooms").update({ guest_uid: null, status: "waiting" })
-    .eq("room_code", roomCode).eq("host_uid", user.id).select("*").single());
+  return unwrap(supabase.from("game_rooms").update({
+    guest_uid: null, status: "waiting", board: ["","","","","","","","",""], turn: "X", round_id: crypto.randomUUID()
+  }).eq("room_code", roomCode).eq("host_uid", user.id).select("*").single());
 }
 
 export async function subscribeRoomPresence(roomCode, role, callback) {
