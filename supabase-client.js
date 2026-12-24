@@ -291,8 +291,6 @@ export async function sendChatMessage(chatId, payload, messageId = null) {
   if (!user) throw new Error("Сначала войдите в аккаунт.");
   const message = await unwrap(supabase.from("messages")
     .insert({ ...(messageId ? { id: messageId } : {}), chat_id: chatId, sender_uid: user.id, payload }).select("*").single());
-  supabase.from("chats").update({ last_message_at: new Date().toISOString() }).eq("id", chatId)
-    .then(({ error }) => { if (error) console.warn("Chat timestamp update:", error); });
   return message;
 }
 
