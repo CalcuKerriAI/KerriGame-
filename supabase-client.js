@@ -225,6 +225,12 @@ export async function listMyChats() {
     .order("last_message_at", { ascending: false }));
 }
 
+export async function listMyChatSummaries() {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.rpc("get_my_chat_summaries"));
+}
+
 export async function listMessages(chatId, count = 200) {
   const rows = await unwrap(supabase.from("messages").select("*").eq("chat_id", chatId)
     .order("created_at", { ascending: false }).limit(Math.min(200, Math.max(1, count))));
