@@ -341,7 +341,7 @@ body.minecraft:not(.mc-pink){--room-shine-base:#fff;--room-shine-highlight:#a8e6
 </style>
 <style id="motion-styles">
 .settings-sheet{max-height:88svh;overflow-y:auto;transition:opacity .35s ease,transform .6s cubic-bezier(.34,1.4,.5,1),color .5s,border-color .5s,box-shadow .5s,background-color .5s!important}
-#intro{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(circle at 50% 45%,#1d1f2a,#050506 70%);color:#fff;animation:inOut 1.2s cubic-bezier(.76,0,.24,1) 3s forwards}
+#intro{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(circle at 50% 45%,#1d1f2a,#050506 70%);color:#fff;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;animation:inOut 1.2s cubic-bezier(.76,0,.24,1) 3s forwards}
 #intro svg{width:min(70vw,300px);overflow:visible;fill:none;stroke:currentColor;stroke-width:9;stroke-linecap:round;filter:drop-shadow(0 0 14px rgba(255,255,255,.45));animation:inPulse .9s ease 1.7s}
 #intro svg *{stroke-dasharray:1;stroke-dashoffset:1;animation:inDraw .9s cubic-bezier(.65,0,.3,1) calc(var(--d)*1.5) forwards}
 #intro .nm{display:flex;font-size:44px;font-weight:850;letter-spacing:-1.5px}
@@ -826,7 +826,7 @@ const ease='cubic-bezier(.16,1,.3,1)';
 const enter=(sel,delay=0,step=110)=>doc.querySelectorAll(sel).forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(26px) scale(.95)',filter:'blur(10px)'},{opacity:1,transform:'none',filter:'blur(0px)'}],{duration:1200,delay:delay+i*step,easing:ease,fill:'backwards'}));
 enter('.hero-logo,.hero .eyebrow,.hero p,#lobby,.below-panel',3300,160);
 enter('#lobby .actions>*',3700,140);
-intro.addEventListener('click',()=>{drop();doc.getAnimations().forEach(a=>{if(a.effect?.getTiming().delay>=3000)a.finish()})});
+/* Заставка завершается только по таймеру; касания не могут пропустить анимацию. */
 const shown=el=>el.getClientRects().length>0;
 const screens=[['#lobby .actions','#lobby .actions>*'],['#game','#game>*'],['#waitingRoom','#waitingRoom>*'],['#board','#board>*',35]].map(([root,kids,step])=>({el:doc.querySelector(root),kids,step,on:false})).filter(o=>o.el);
 screens.forEach(o=>o.on=shown(o.el));
