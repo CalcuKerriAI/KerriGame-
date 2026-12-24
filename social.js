@@ -1,4 +1,4 @@
-import * as SB from "./supabase-client.js?v=20261224-stability-security-fixes5";
+import * as SB from "./supabase-client.js?v=20261224-room-broadcast-fast1";
 const $=id=>document.getElementById(id),state={user:null,profile:null,key:null,aes:null,chat:null,replyTo:null,objectUrls:[],unsubMessages:null,unsubIncomingMessages:null,unsubChats:null,unsubRequests:null,unsubInvites:null,press:null,lastMenuAt:0,messageRenderSeq:0,renderedMessageIds:new Set(),messageRefreshTimer:null,readReceiptTimer:null,presenceUnsub:null,presenceHeartbeat:null,presenceVisibilityHandler:null,onlineUsers:new Set()};
 const enc=new TextEncoder(),dec=new TextDecoder();
 const gameKeyCache=new Map(),chatKeyCache=new Map();
