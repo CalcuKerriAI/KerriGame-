@@ -308,6 +308,21 @@ body.minecraft.mc-pink .game-chat-form input{border-color:rgba(218,145,166,.45);
 body.minecraft.mc-pink .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color:#633b49}
 
 html.kerri-browser-only,html.kerri-browser-only body{background:#08090c!important;min-height:100%;height:100%;overflow:hidden}html.kerri-browser-only body>*:not(#installGate){display:none!important}#installGate{display:none}html.kerri-browser-only #installGate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:28px;background:radial-gradient(ellipse at 50% 15%,rgba(255,255,255,.09),transparent 55%),#08090c;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;text-align:center}#installGate .install-card{width:min(100%,390px);padding:30px 24px;border:1px solid rgba(255,255,255,.13);border-radius:26px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:0 24px 80px rgba(0,0,0,.32)}#installGate .install-logo{font-size:30px;font-weight:750;letter-spacing:-1.3px;margin-bottom:24px}#installGate h1{font-size:22px;letter-spacing:-.6px;margin:0 0 12px}#installGate p{font-size:14px;line-height:1.6;color:#a6a8b1;margin:0}#installGate .install-steps{margin-top:22px;padding:15px;border-radius:16px;background:rgba(255,255,255,.045);font-size:13px;line-height:1.8;color:#e6e7eb}#installGate .install-note{margin-top:18px;font-size:11px;color:#777b85}html.kerri-standalone #installGate{display:none!important}</style>
+
+<style id="room-code-shine">
+:root{--room-shine-base:#fff;--room-shine-highlight:#fff}
+body.sakura{--room-shine-base:#e99bb1;--room-shine-highlight:#fff}
+body.minecraft.mc-pink{--room-shine-base:#e99bb1;--room-shine-highlight:#fff}
+body.minecraft:not(.mc-pink){--room-shine-base:#fff;--room-shine-highlight:#a8e6b1}
+.btn-shine{display:inline-block;color:var(--room-shine-base);background:linear-gradient(to right,var(--room-shine-base) 0%,var(--room-shine-base) 10%,var(--room-shine-highlight) 20%,var(--room-shine-base) 32%);background-size:180px 100%;background-repeat:no-repeat;background-position:0 50%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:roomCodeShine 3s linear infinite;animation-fill-mode:forwards}
+@keyframes roomCodeShine{0%{background-position:0 50%}60%,100%{background-position:180px 50%}}
+.waiting-code.btn-shine{font-size:clamp(42px,13vw,64px);font-weight:800;letter-spacing:7px;line-height:1.05}
+.room strong.btn-shine{font-weight:800;letter-spacing:1.8px}
+.game-content{opacity:1;transform:translateY(0) scale(1);filter:blur(0);transition:opacity .68s cubic-bezier(.22,1,.36,1),transform .78s cubic-bezier(.22,1,.36,1),filter .78s cubic-bezier(.22,1,.36,1);will-change:opacity,transform,filter}
+.game-content.opponent-left{opacity:0;transform:translateY(18px) scale(.975);filter:blur(14px);pointer-events:none}
+.game-content.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){.btn-shine{animation:none;background:none;-webkit-text-fill-color:var(--room-shine-base);color:var(--room-shine-base)}.game-content{transition:none!important}}
+</style>
 </head>
 <body>
 <div id="installGate" role="main" aria-labelledby="installGateTitle"><div class="install-card"><div class="install-logo">KerriPlay</div><h1 id="installGateTitle">Установите приложение</h1><p>Полная версия KerriPlay доступна после добавления на экран «Домой».</p><div class="install-steps"><strong>Как установить на iPhone:</strong><br>1. Нажмите «Поделиться» в Safari.<br>2. Выберите «На экран Домой».<br>3. Нажмите «Добавить» и откройте KerriPlay с иконки.</div><div class="install-note">Откройте приложение с рабочего стола, чтобы играть и общаться.</div></div></div>
@@ -331,7 +346,7 @@ html.kerri-browser-only,html.kerri-browser-only body{background:#08090c!importan
 <p class="hint" id="lobbyHint">Для онлайн-игры, друзей и чатов войдите в аккаунт.</p>
 </section>
 <section class="panel game" id="game" hidden>
-<div class="waiting-room" id="waitingRoom"><button class="waiting-exit" id="waitingExit" type="button">Выйти</button><div class="waiting-label">КОМНАТА ДЛЯ ИГРЫ</div><div class="waiting-code" id="waitingCode">——----</div><button class="waiting-copy" id="waitingCopy">Скопировать</button><div class="waiting-message">Ожидаем захода второго игрока</div></div><div class="game-content" id="gameContent"><div class="game-top"><div class="room">КОМНАТА <strong id="roomCode">———</strong></div><button class="copy" id="copyBtn">Скопировать код ↗</button></div>
+<div class="waiting-room" id="waitingRoom"><button class="waiting-exit" id="waitingExit" type="button">Выйти</button><div class="waiting-label">КОМНАТА ДЛЯ ИГРЫ</div><div class="waiting-code btn-shine" id="waitingCode">——----</div><button class="waiting-copy" id="waitingCopy">Скопировать</button><div class="waiting-message">Ожидаем захода второго игрока</div></div><div class="game-content" id="gameContent"><div class="game-top"><div class="room">КОМНАТА <strong class="btn-shine" id="roomCode">———</strong></div><button class="copy" id="copyBtn">Скопировать код</button></div>
 <div class="players"><div class="player" id="playerX"><div><small>ИГРОК 1</small><div>Вы <span class="xo-divider">/</span> <span class="xo-mark">X</span></div></div><div class="symbol">×</div></div><div class="player" id="playerO"><div><small>ИГРОК 2</small><div>Друг <span class="xo-divider">/</span> <span class="xo-mark">O</span></div></div><div class="symbol">○</div></div></div>
 <div class="status" id="status">Ожидание второго игрока…</div>
 <div class="board" id="board" aria-label="Игровое поле"></div><section class="game-chat" id="gameChat" aria-label="Чат игры"><div class="game-chat-title">Чат комнаты</div><div class="game-chat-messages" id="gameChatMessages" aria-live="polite"><div class="game-chat-empty">Сообщения появятся здесь</div></div><form class="game-chat-form" id="gameChatForm"><input id="gameChatInput" maxlength="1000" autocomplete="off" placeholder="Написать сообщение…" aria-label="Сообщение"><button type="submit" id="gameChatSend">Отправить</button></form></section>
@@ -407,7 +422,7 @@ html.kerri-browser-only,html.kerri-browser-only body{background:#08090c!importan
 </script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261224-room-broadcast-fast1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261224-game-live-fast1";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261224-game-live-shine1";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -536,7 +551,7 @@ function setScreenMode(mode){
  game.style.pointerEvents=inGame?'auto':'none';
 }
 function showGame(){setScreenMode('game');$('lobby').style.display='none';$('game').hidden=false;$('game').style.display='block';$('game').classList.remove('leaving');$('game').classList.add('show');$('roomCode').textContent=room;$('waitingCode').textContent=room;$('waitingRoom').classList.toggle('show',!connected);$('gameContent').classList.toggle('hidden',!connected);render() }
-let boardCells=[],renderedMarks=Array(9).fill(null),winOverlay=null,renderedWin='';
+let boardCells=[],renderedMarks=Array(9).fill(null),winOverlay=null,renderedWin='',gameWasConnected=false,disconnectAnimationTimer=0;
 function ensureBoard(){
  if(boardCells.length)return;
  const boardEl=$('board'),fragment=document.createDocumentFragment();
@@ -549,7 +564,11 @@ function ensureBoard(){
  boardEl.appendChild(fragment);
 }
 function render(){
- $('waitingRoom').classList.toggle('show',!connected);$('gameContent').classList.toggle('hidden',!connected);
+ const gameContent=$('gameContent'),waitingRoom=$('waitingRoom');
+ clearTimeout(disconnectAnimationTimer);
+ if(connected){gameWasConnected=true;gameContent.classList.remove('hidden','opponent-left');waitingRoom.classList.remove('show')}
+ else{waitingRoom.classList.add('show');if(gameWasConnected&&!gameContent.classList.contains('hidden')){gameContent.classList.add('opponent-left');disconnectAnimationTimer=setTimeout(()=>gameContent.classList.add('hidden'),720)}else gameContent.classList.add('hidden')}
+
  const winner=wins.find(line=>board[line[0]]&&board[line[0]]===board[line[1]]&&board[line[1]]===board[line[2]]);
  const draw=!winner&&board.every(Boolean);ended=!!winner||draw;
  $('status').textContent=!connected?'Ожидание второго игрока…':winner?(winner[0]===(host?'X':'O')?'Вы победили':'Победил друг'):draw?'Ничья':(turn===(host?'X':'O')?'Ваш ход':'Ход друга');
