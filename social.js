@@ -20,6 +20,18 @@ function renderProfileStatsSnapshot(snapshot,uid,statsEl,historyEl){
  if(!games.length){historyEl.innerHTML='<div class="soc-empty">Завершённых партий пока нет.</div>';return}
  games.forEach((game,index)=>{const peer=peers[index],outcome=!game.winner_uid?"Ничья":game.winner_uid===uid?"Победа":"Поражение",row=document.createElement("div");row.className="soc-history-row";const date=game.finished_at?new Date(game.finished_at).toLocaleDateString("ru",{day:"numeric",month:"short"}):"";row.innerHTML='<div class="soc-history-main"><div class="soc-history-opponent">'+safe(peer?.displayName||"Соперник")+'</div><div class="soc-history-date">'+safe(date)+'</div></div><span class="soc-history-result '+(outcome==="Победа"?"win":outcome==="Поражение"?"loss":"draw")+'">'+outcome+'</span>';historyEl.append(row)});
 }
+async function warmProfileStatsCache(uid){
+ if(!state.user||state.user.uid!==uid)return;
+ try{
+  const [stats,games,streakGames]=await Promise.all([SB.getPlayerStats(uid),SB.listGameResults(uid,5),SB.listGameResults(uid,20)]);
+  const peerIds=[...new Set(games.map(game=>game.host_uid===uid?game.guest_uid:game.host_uid).filter(Boolean))];
+  const peerRows=await SB.readProfiles(peerIds).catch(()=>[]),peerMap=new Map(peerRows.map(profile=>[profile.uid,profile]));
+  const peers=games.map(game=>peerMap.get(game.host_uid===uid?game.guest_uid:game.host_uid)||null);
+  let streak=0;for(const game of streakGames){if(game.winner_uid===uid)streak++;else break}
+  const snapshot={stats,games,streak,peers,updatedAt:Date.now()};
+  try{localStorage.setItem("kerri-profile-stats-"+uid,JSON.stringify(snapshot))}catch(e){}
+ }catch(error){console.warn("KerriPlay profile stats warmup:",error)}
+}
 async function loadProfileStats(uid){
  const statsEl=$("publicStats"),historyEl=$("publicHistory");if(!uid||!statsEl||!historyEl)return;
  const cacheKey="kerri-profile-stats-"+uid;let cached=null;try{cached=JSON.parse(localStorage.getItem(cacheKey)||"null")}catch(e){}
@@ -371,7 +383,7 @@ export async function decryptGameMessage(roomCode,peerUid,payload){
  const key=await getGameChatKey(roomCode,peerUid);
  const raw=await decrypt(key,payload);return JSON.parse(dec.decode(raw)).text||"";
 }
-SB.onAccountChange(async user=>{gameKeyCache.clear();stopUserPresence();state.user=user?{...user,uid:user.id}:null;[state.unsubChats,state.unsubRequests,state.unsubInvites,state.unsubMessages,state.unsubIncomingMessages].forEach(fn=>fn&&fn());state.unsubIncomingMessages=null;state.profile=null;state.key=null;state.aes=null;state.chat=null;if(!user){close("chatsModal");close("inviteModal")}state.objectUrls.forEach(URL.revokeObjectURL);state.objectUrls=[];if(user){startUserPresence(user.id);try{state.profile=await SB.readProfile(user.id);if(!state.key)state.key=await loadKey(user.id);if(state.profile){listenRequests();listenInvites();listenIncomingMessages();warmChatListCache(user.id).catch(e=>console.warn("Chat cache warmup:",e))}}catch(e){console.error(e);toast(authError(e))}}setAccountLabel();if($("accountModal")?.classList.contains("open"))renderAccount()});
+SB.onAccountChange(async user=>{gameKeyCache.clear();stopUserPresence();state.user=user?{...user,uid:user.id}:null;[state.unsubChats,state.unsubRequests,state.unsubInvites,state.unsubMessages,state.unsubIncomingMessages].forEach(fn=>fn&&fn());state.unsubIncomingMessages=null;state.profile=null;state.key=null;state.aes=null;state.chat=null;if(!user){close("chatsModal");close("inviteModal")}state.objectUrls.forEach(URL.revokeObjectURL);state.objectUrls=[];if(user){startUserPresence(user.id);try{state.profile=await SB.readOwnProfile();if(!state.key)state.key=await loadKey(user.id);if(state.profile){listenRequests();listenInvites();listenIncomingMessages();warmChatListCache(user.id).catch(e=>console.warn("Chat cache warmup:",e));warmProfileStatsCache(user.id).catch(e=>console.warn("Stats cache warmup:",e))}}catch(e){console.error(e);toast(authError(e))}}setAccountLabel();if($("accountModal")?.classList.contains("open"))renderAccount()});
 function syncChatViewport(){const modal=$("chatsModal");if(!modal)return;const vv=window.visualViewport,focused=$("messageText")===document.activeElement,keyboardOpen=!!(focused&&vv&&vv.height<window.innerHeight-110),height=keyboardOpen?vv.height:window.innerHeight,top=keyboardOpen?Math.max(0,vv.offsetTop):0;modal.style.setProperty("--kerri-chat-height",Math.max(1,Math.round(height))+"px");modal.style.setProperty("--kerri-chat-top",Math.round(top)+"px");modal.classList.toggle("keyboard-open",keyboardOpen)}
 function installChatViewportSync(){const schedule=()=>{syncChatViewport();[100,260,520,900,1400].forEach(delay=>setTimeout(syncChatViewport,delay))};document.addEventListener("focusin",event=>{if(event.target?.id==="messageText")schedule()});document.addEventListener("focusout",event=>{if(event.target?.id==="messageText")schedule()});window.visualViewport?.addEventListener("resize",syncChatViewport,{passive:true});window.visualViewport?.addEventListener("scroll",syncChatViewport,{passive:true});window.addEventListener("resize",syncChatViewport,{passive:true});window.addEventListener("orientationchange",schedule,{passive:true});window.addEventListener("pageshow",schedule);document.addEventListener("visibilitychange",()=>{if(!document.hidden)schedule()});schedule()}
 installChatViewportSync();setup();setAccountLabel();
