@@ -406,8 +406,8 @@ html.kerri-browser-only,html.kerri-browser-only body{background:#08090c!importan
 })();
 </script>
 <script type="module">
-import * as SB from "./supabase-client.js?v=20261224-secret-recovery1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261224-instant-ui-smooth-send1";
+import * as SB from "./supabase-client.js?v=20261224-stability-security-fixes1";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261224-stability-security-fixes1";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -607,11 +607,16 @@ function listenRoom(){
 function findTacticalMove(mark){for(const line of wins){const cells=line.map(i=>board[i]);if(cells.filter(v=>v===mark).length===2&&cells.includes(''))return line[cells.indexOf('')]}return -1}
 async function move(i){
  if(!connected||ended||movePending||board[i]||turn!==(host?"X":"O")||!roomRef)return;
- const previousBoard=board.slice(),previousTurn=turn,next=board.slice();next[i]=turn;const nextTurn=turn==="X"?"O":"X";board=next;turn=nextTurn;movePending=true;render();
- try{await SB.updateGameRoom(room,{board:next,turn:nextTurn});const finished=wins.some(line=>next[line[0]]&&next[line[0]]===next[line[1]]&&next[line[1]]===next[line[2]])||next.every(Boolean);if(finished){try{await SB.recordGameResult(room,next)}catch(saveError){console.warn("KerriPlay game result:",saveError);toast("Партия завершена, но статистику сохранить не удалось")}}}catch(e){board=previousBoard;turn=previousTurn;render();toast("Не удалось отправить ход: "+SB.supabaseError(e))}finally{movePending=false;render()}
+ const previousBoard=board.slice(),previousTurn=turn,next=board.slice();next[i]=turn;
+ const nextTurn=turn==="X"?"O":"X",finished=wins.some(line=>next[line[0]]&&next[line[0]]===next[line[1]]&&next[line[1]]===next[line[2]])||next.every(Boolean);
+ board=next;turn=nextTurn;movePending=true;render();
+ try{await SB.updateGameRoom(room,{board:next,turn:nextTurn,status:finished?"finished":"playing"});
+ if(finished){try{await SB.recordGameResult(room,next)}catch(saveError){console.warn("KerriPlay game result:",saveError);toast("Партия завершена, статистика синхронизируется")}}}
+ catch(e){board=previousBoard;turn=previousTurn;render();toast("Не удалось отправить ход: "+SB.supabaseError(e))}
+ finally{movePending=false;render()}
 }
 async function reset(){
- if(!connected||!ended)return;const empty=Array(9).fill("");board=empty;turn="X";movePending=false;renderedMarks=Array(9).fill(null);renderedWin="";boardCells.forEach(cell=>{cell.textContent="";cell.className="cell";cell.disabled=false});if(winOverlay){winOverlay.remove();winOverlay=null}render();if(!roomRef)return;try{await SB.updateGameRoom(room,{board:empty,turn:"X",round_id:crypto.randomUUID()})}catch(e){toast("Не удалось начать реванш: "+SB.supabaseError(e))}
+ if(!connected||!ended)return;const empty=Array(9).fill("");board=empty;turn="X";movePending=false;renderedMarks=Array(9).fill(null);renderedWin="";boardCells.forEach(cell=>{cell.textContent="";cell.className="cell";cell.disabled=false});if(winOverlay){winOverlay.remove();winOverlay=null}render();if(!roomRef)return;try{await SB.updateGameRoom(room,{board:empty,turn:"X",status:"playing",round_id:crypto.randomUUID()})}catch(e){toast("Не удалось начать реванш: "+SB.supabaseError(e))}
 }
 async function createRoom(){
  if(leaving||$("createBtn").disabled)return;
@@ -653,7 +658,7 @@ $('leaveBtn').onclick=async()=>{
 };
 })();
 </script>
-<script type="module" src="./social.js?v=20261224-instant-ui-smooth-send1"></script>
+<script type="module" src="./social.js?v=20261224-stability-security-fixes1"></script>
 
 <script>
 /* Re-measure the iOS PWA viewport after Safari finishes its launch and layout animations. */
