@@ -60,17 +60,27 @@ export async function currentUser() {
 }
 
 export async function readProfile(uid) {
-  const row = await unwrap(supabase.from("profiles").select("*").eq("id", uid).maybeSingle());
+  const row = await unwrap(supabase.from("profiles")
+    .select("id,display_name,username,bio,avatar_url,banner_url,public_key,created_at,last_seen_at")
+    .eq("id", uid).maybeSingle());
   return row ? {
-    uid: row.id, loginId: row.login_id, displayName: row.display_name,
-    username: row.username, bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url,
-    publicKey: row.public_key, createdAt: row.created_at, lastSeenAt: row.last_seen_at
+    uid: row.id, displayName: row.display_name, username: row.username, bio: row.bio,
+    avatarUrl: row.avatar_url, bannerUrl: row.banner_url, publicKey: row.public_key,
+    createdAt: row.created_at, lastSeenAt: row.last_seen_at
+  } : null;
+}
+export async function readOwnProfile() {
+  const row = await unwrap(supabase.rpc("get_my_private_profile"));
+  return row ? {
+    uid: row.id, displayName: row.display_name, username: row.username,
+    bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, publicKey: row.public_key,
+    createdAt: row.created_at, lastSeenAt: row.last_seen_at
   } : null;
 }
 
 export async function findProfileByUsername(username) {
   const normalized = normalizeUsername(username);
-  const row = await unwrap(supabase.from("profiles").select("*").eq("username", normalized).maybeSingle());
+  const row = await unwrap(supabase.from("profiles").select("id,display_name,username,bio,avatar_url,banner_url,public_key,created_at,last_seen_at").eq("username", normalized).maybeSingle());
   return row ? {
     uid: row.id, loginId: row.login_id, displayName: row.display_name,
     username: row.username, bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url,
@@ -88,7 +98,7 @@ export async function updateOwnProfile({ displayName, username, bio, publicKey, 
   if (publicKey !== undefined) patch.public_key = publicKey;
   if (avatarUrl !== undefined) patch.avatar_url = avatarUrl;
   if (bannerUrl !== undefined) patch.banner_url = bannerUrl;
-  return unwrap(supabase.from("profiles").update(patch).eq("id", user.id).select("*").single());
+  return unwrap(supabase.from("profiles").update(patch).eq("id", user.id).select("id,display_name,username,bio,avatar_url,banner_url,public_key,created_at,updated_at,last_seen_at").single());
 }
 
 export async function touchLastSeen() {
@@ -150,8 +160,8 @@ export async function listFriends() {
   if (!user) throw new Error("Сначала войдите в аккаунт.");
   const links = await unwrap(supabase.from("friendships").select("friend_id").eq("user_id", user.id));
   if (!links.length) return [];
-  const rows = await unwrap(supabase.from("profiles").select("*").in("id", links.map(x => x.friend_id)));
-  return rows.map(row => ({ uid: row.id, loginId: row.login_id, displayName: row.display_name, username: row.username, bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, publicKey: row.public_key, createdAt: row.created_at, lastSeenAt: row.last_seen_at }));
+  const rows = await unwrap(supabase.from("profiles").select("id,display_name,username,bio,avatar_url,banner_url,public_key,created_at,last_seen_at").in("id", links.map(x => x.friend_id)));
+  return rows.map(row => ({ uid: row.id, displayName: row.display_name, username: row.username, bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, publicKey: row.public_key, createdAt: row.created_at, lastSeenAt: row.last_seen_at }));
 }
 
 export async function listIncomingRequests() {
@@ -404,7 +414,7 @@ export async function registerWithLogin({ loginId, password, displayName, userna
   const row = { id: authUser.id, login_id: String(loginId).toUpperCase(), display_name: cleanName, username: cleanUsername, bio: String(bio).slice(0, 160), public_key: publicKey };
   try { await unwrap(supabase.from("profiles").insert(row)); }
   catch (profileError) { await supabase.auth.signOut(); throw profileError; }
-  return { user: authUser, profile: await readProfile(authUser.id) };
+  return { user: authUser, profile: await readOwnProfile() };
 }
 export async function signInWithLogin(loginId, password) {
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -412,7 +422,7 @@ export async function signInWithLogin(loginId, password) {
     password
   });
   if (error) throw error;
-  return { user: data.user, profile: await readProfile(data.user.id) };
+  return { user: data.user, profile: await readOwnProfile() };
 }
 
 export async function signOutAccount() {
