@@ -126,7 +126,7 @@ body.minecraft.mc-pink .soc-logout{background:rgba(255,255,255,.45)!important;bo
 #chatsModal #messages{flex:1 1 auto;min-height:0;max-height:none;height:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-behavior:auto;padding:8px 2px 14px}
 #chatsModal .soc-composer{flex:0 0 auto;padding:10px 0 max(2px,env(safe-area-inset-bottom));background:transparent;touch-action:pan-x}
 #chatsModal .soc-composer textarea{min-width:0;touch-action:pan-y;-webkit-user-select:text;user-select:text}
-#chatsModal .soc-messages-exit{position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;display:flex;flex:0 0 auto;width:100%;min-width:0;min-height:46px;box-sizing:border-box;align-self:stretch;margin:10px 0 0;padding:10px 18px;font-size:13px;cursor:pointer}
+#chatsModal .soc-messages-exit{position:relative;z-index:20;pointer-events:auto!important;touch-action:manipulation;display:flex;flex:0 0 auto;width:100%;min-width:0;min-height:46px;box-sizing:border-box;align-self:stretch;margin:10px 0 0;padding:10px 18px;font-size:13px;cursor:pointer}
 #chatsModal .social-sheet{padding-bottom:22px!important}
 #chatsModal.keyboard-open .social-sheet{padding-bottom:8px!important}
 #chatsModal .soc-view-enter{animation:socViewEnter .42s cubic-bezier(.22,1,.36,1) both;will-change:opacity,transform,filter}
@@ -213,7 +213,7 @@ body.minecraft.mc-pink .soc-logout{color:#704657}
 
  const root=document.createElement("div");root.id="socialRoot";root.innerHTML=
  '<div class="social-overlay" id="accountModal" aria-hidden="true"><section class="social-sheet"><div class="soc-head"><div><div class="soc-title">Аккаунт</div><div class="soc-sub" id="accountSub">Вход и регистрация</div></div><button class="soc-profile-exit" id="accountHeaderExit" type="button">Закрыть</button></div><div id="accountBody"></div></section></div>'+
- '<div class="social-overlay" id="chatsModal" aria-hidden="true"><section class="social-sheet"><div class="soc-head"><div><div class="soc-title">Сообщения</div><div class="soc-sub">Личные переписки с друзьями</div></div></div><div id="chatsBody"></div><button class="soc-btn ghost soc-messages-exit" id="messagesExit">Выйти</button></section></div>'+
+ '<div class="social-overlay" id="chatsModal" aria-hidden="true"><section class="social-sheet"><div class="soc-head"><div><div class="soc-title">Сообщения</div><div class="soc-sub">Личные переписки с друзьями</div></div></div><div id="chatsBody"></div><button class="soc-btn soc-messages-exit" id="messagesExit">Выйти</button></section></div>'+
  '<div class="soc-context" id="messageContext"><div class="soc-context-preview" id="contextPreview"></div><div class="soc-context-card" id="contextCard"></div></div>'+
  '<div class="social-overlay" id="inviteModal" aria-hidden="true"><section class="social-sheet"><div class="soc-head"><div class="soc-title">Пригласить в игру</div><button class="soc-close" data-close="inviteModal">×</button></div><div id="inviteBody"></div></section></div>'+
  '<input hidden id="avatarPicker" type="file" accept="image/*"><input hidden id="mediaPicker" type="file" accept="image/*,video/*">';
