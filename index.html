@@ -545,7 +545,7 @@ body.nothing-ui .hero,body.nothing-ui .panel{filter:none!important}
 </script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261224-room-broadcast-fast1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261224-minecraft-green-social1";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261224-pwa-refresh1";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -820,7 +820,7 @@ $('leaveBtn').onclick=async()=>{
 };
 })();
 </script>
-<script type="module" src="./social.js?v=20261224-minecraft-green-social1"></script>
+<script type="module" src="./social.js?v=20261224-pwa-refresh1"></script>
 
 <script>
 /* Re-measure the iOS PWA viewport after Safari finishes its launch and layout animations. */
@@ -864,5 +864,31 @@ $('leaveBtn').onclick=async()=>{
  if(document.fonts?.ready)document.fonts.ready.then(scheduleViewportSync).catch(()=>{});
 })();
 </script>
+
+<script>
+/* KerriPlay PWA updater: bypass HTTP cache, activate new worker and reload old clients once. */
+(function(){
+ if(!("serviceWorker" in navigator))return;
+ const workerUrl="./service-worker.js?v=20261224-pwa-refresh1";
+ let hadController=!!navigator.serviceWorker.controller;
+ let reloading=false;
+ navigator.serviceWorker.addEventListener("controllerchange",function(){
+  if(!hadController||reloading)return;
+  reloading=true;
+  location.reload();
+ });
+ window.addEventListener("load",function(){
+  navigator.serviceWorker.register(workerUrl,{scope:"./",updateViaCache:"none"})
+   .then(function(registration){
+    registration.update().catch(function(){});
+    document.addEventListener("visibilitychange",function(){
+     if(!document.hidden)registration.update().catch(function(){});
+    });
+   })
+   .catch(function(error){console.warn("KerriPlay PWA update:",error)});
+ });
+})();
+</script>
+
 </body>
 </html>
