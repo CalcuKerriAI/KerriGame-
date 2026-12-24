@@ -16,9 +16,9 @@ async function loadProfileStats(uid){
  const statsEl=$("publicStats"),historyEl=$("publicHistory");
  if(!uid||!statsEl||!historyEl)return;
  try{
-  const [stats,games]=await Promise.all([SB.getPlayerStats(uid),SB.listGameResults(uid,5)]);
+  const [stats,games,streakGames]=await Promise.all([SB.getPlayerStats(uid),SB.listGameResults(uid,5),SB.listGameResults(uid,20)]);
   if(!statsEl.isConnected||!historyEl.isConnected)return;
-  let streak=0;for(const game of games){if(game.winner_uid===uid)streak++;else break}const values=[["Игры",stats.games_played],["Победы",stats.wins],["Поражения",stats.losses],["Ничьи",stats.draws],["Винрейт",(Number(stats.win_rate)||0)+"%"],["Серия побед",streak]];
+  let streak=0;for(const game of streakGames){if(game.winner_uid===uid)streak++;else break}const values=[["Игры",stats.games_played],["Победы",stats.wins],["Поражения",stats.losses],["Ничьи",stats.draws],["Винрейт",(Number(stats.win_rate)||0)+"%"],["Серия побед",streak]];
   statsEl.innerHTML=values.map(([label,value])=>'<div class="soc-stat-card"><div class="soc-stat-value">'+safe(value??0)+'</div><div class="soc-stat-label">'+safe(label)+'</div></div>').join("");
   historyEl.innerHTML="";
   if(!games.length){historyEl.innerHTML='<div class="soc-empty">Завершённых партий пока нет.</div>';return}
