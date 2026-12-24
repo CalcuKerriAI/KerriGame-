@@ -352,13 +352,13 @@ body.minecraft:not(.mc-pink){--room-shine-base:#fff;--room-shine-highlight:#a8e6
 @keyframes inPulse{50%{transform:scale(1.09)}}
 @keyframes inRing{0%{opacity:.7;transform:scale(.3)}100%{opacity:0;transform:scale(9)}}
 @keyframes inOut{from{clip-path:inset(0 0 0 0 round 0)}to{clip-path:inset(0 0 100% 0 round 0 0 50% 50%);filter:blur(10px);visibility:hidden}}
-.modal-backdrop,.modal-backdrop.open{transition:opacity .6s ease,background-color .6s ease,backdrop-filter .6s ease,-webkit-backdrop-filter .6s ease,visibility .6s!important}
-.modal-backdrop:not(.open){pointer-events:none}
-.modal-backdrop .settings-sheet{transition:opacity .6s ease,transform .95s cubic-bezier(.22,1.25,.36,1),filter .7s ease,color .6s,border-color .6s,box-shadow .6s,background-color .6s!important}
-.modal-backdrop:not(.open) .settings-sheet{transform:translateY(140px) scale(.88)!important;filter:blur(9px)!important}
+#settingsModal,#settingsModal.open{transition:opacity .6s ease,background-color .6s ease,backdrop-filter .6s ease,-webkit-backdrop-filter .6s ease,visibility .6s!important}
+#settingsModal:not(.open){pointer-events:none}
+#settingsModal .settings-sheet{transition:opacity .6s ease,transform .95s cubic-bezier(.22,1.25,.36,1),filter .7s ease,color .6s,border-color .6s,box-shadow .6s,background-color .6s!important}
+#settingsModal:not(.open) .settings-sheet{transform:translateY(140px) scale(.88)!important;filter:blur(9px)!important}
 .toggle .toggle-thumb{transition:transform .85s cubic-bezier(.34,1.4,.4,1),width .45s ease!important}
-.modal-backdrop:not(.open){transition:opacity .75s ease .1s,background-color .75s,backdrop-filter .75s,-webkit-backdrop-filter .75s,visibility .85s!important}
-.modal-backdrop:not(.open) .settings-sheet{transition:opacity .65s ease .08s,transform .8s cubic-bezier(.55,0,.2,1),filter .7s ease!important;transform:translateY(90px) scale(.9)!important}
+#settingsModal:not(.open){transition:opacity .75s ease .1s,background-color .75s,backdrop-filter .75s,-webkit-backdrop-filter .75s,visibility .85s!important}
+#settingsModal:not(.open) .settings-sheet{transition:opacity .65s ease .08s,transform .8s cubic-bezier(.55,0,.2,1),filter .7s ease!important;transform:translateY(90px) scale(.9)!important}
 .ghost,.ghost *{animation:none!important;transition:none!important;pointer-events:none!important}
 @media(prefers-reduced-motion:reduce){#intro{display:none}}
 </style>
@@ -830,7 +830,7 @@ intro.addEventListener('click',()=>{drop();doc.getAnimations().forEach(a=>{if(a.
 const shown=el=>el.getClientRects().length>0;
 const screens=[['#lobby .actions','#lobby .actions>*'],['#game','#game>*'],['#waitingRoom','#waitingRoom>*'],['#board','#board>*',35]].map(([root,kids,step])=>({el:doc.querySelector(root),kids,step,on:false})).filter(o=>o.el);
 screens.forEach(o=>o.on=shown(o.el));
-const overlays=[...doc.querySelectorAll('.modal-backdrop,.social-overlay,.error-backdrop')].map(el=>({el,on:false}));
+const overlays=[...doc.querySelectorAll('#settingsModal,.error-backdrop')].map(el=>({el,on:false}));
 let queued=false;
 const check=()=>{queued=false;
  screens.forEach(o=>{const v=shown(o.el);if(v&&!o.on){if(o.step)doc.querySelectorAll(o.kids).forEach((c,i)=>c.animate([{opacity:0,transform:'perspective(600px) rotateX(-95deg) scale(.7)',filter:'blur(7px)'},{opacity:1,transform:'none',filter:'blur(0px)'}],{duration:1100,delay:150+(i%3+Math.floor(i/3))*140,easing:ease,fill:'backwards'}));else enter(o.kids,80)}o.on=v});
@@ -842,14 +842,13 @@ const leave=(el,copy,rect,tops)=>{
  const game=el.id==='game';
  copy.classList.add('ghost');[copy,...copy.querySelectorAll('[id]')].forEach(n=>n.removeAttribute('id'));
  if(game)Object.assign(copy.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',margin:'0',zIndex:'18'});
- else{const old=[el.style.transition,el.style.opacity];el.style.transition='none';el.style.opacity='0';setTimeout(()=>{el.style.transition=old[0];el.style.opacity=old[1]},900)}
  doc.body.appendChild(copy);[copy,...copy.querySelectorAll('*')].forEach((n,i)=>{if(tops[i])n.scrollTop=tops[i]});
  const opts={duration:850,easing:'cubic-bezier(.55,0,.2,1)',fill:'forwards'},part=game?copy:copy.firstElementChild;
  part?.animate([{transform:'none',filter:'blur(0px)'},{transform:`translateY(${game?70:100}px) scale(.9)`,filter:'blur(13px)'}],opts);
  copy.animate([{opacity:1},{opacity:0}],opts).onfinish=()=>copy.remove();
 };
 doc.addEventListener('click',()=>{
- doc.querySelectorAll('#game,.social-overlay:not(.ghost)').forEach(el=>{
+ doc.querySelectorAll('#game').forEach(el=>{
   if(!visible(el))return;
   const copy=el.cloneNode(true),rect=el.getBoundingClientRect(),tops=[el,...el.querySelectorAll('*')].map(n=>n.scrollTop),wasOpen=el.classList.contains('open');
   const watch=new MutationObserver(()=>{if(!el.isConnected||el.hidden||!shown(el)||el.style.visibility==='hidden'||(wasOpen&&!el.classList.contains('open'))){stop();leave(el,copy,rect,tops)}});
@@ -861,7 +860,7 @@ doc.addEventListener('click',()=>{
 const board=doc.getElementById('board'),marks=new WeakMap();
 if(board)new MutationObserver(()=>[...board.children].forEach(c=>{const t=c.textContent.trim();if(t&&marks.get(c)!==t)c.animate([{translate:'0 -28px',scale:'1.7',filter:'blur(8px)'},{translate:'0 3px',scale:'.9',filter:'blur(0px)',offset:.65},{translate:'0 0',scale:'1',filter:'blur(0px)'}],{duration:850,easing:'ease-out'});marks.set(c,t)})).observe(board,{subtree:true,childList:true,characterData:true});
 doc.addEventListener('pointerdown',e=>{
- const b=e.target.closest?.('button');if(!b||b.disabled)return;
+ const b=e.target.closest?.('button');if(!b||b.disabled||b.closest('.social-overlay,.social-sheet'))return;
  if(b.classList.contains('toggle'))b.firstElementChild?.animate({filter:['blur(0px)','blur(2px)','blur(0px)']},{duration:850,easing:'ease-in-out'});else b.animate({scale:['1','.94','1.025','1'],filter:['blur(0px)','blur(1.5px)','blur(.5px)','blur(0px)']},{duration:700,easing:'ease-out'});
  const d=doc.createElement('div');d.style.cssText=`position:fixed;left:${e.clientX-30}px;top:${e.clientY-30}px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.45),rgba(160,170,200,.18) 50%,transparent 70%);pointer-events:none;z-index:99998`;
  doc.body.appendChild(d);d.animate({transform:['scale(.2)','scale(2.8)'],opacity:[1,0]},{duration:950,easing:ease,fill:'forwards'}).onfinish=()=>d.remove();
