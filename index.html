@@ -13,6 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <title>KerriPlay — играй вместе</title>
 <script>try{if(localStorage.getItem("kerri-sakura")==="1"&&localStorage.getItem("kerri-snow")!=="1")document.documentElement.classList.add("sakura-preload")}catch(e){}</script>
+<script>(function(){var standalone=!!(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches);try{standalone=standalone||window.navigator.standalone===true}catch(e){}document.documentElement.classList.add(standalone?"kerri-standalone":"kerri-browser-only")})();</script>
 <style>
 :root{color-scheme:dark;--bg:#08090c;--panel:rgba(255,255,255,.065);--line:rgba(255,255,255,.12);--muted:#92949d;--white:#f5f5f7;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{ -webkit-user-select:none;user-select:none}html{margin:0;width:100%;height:var(--kerri-viewport-height,100dvh);min-height:var(--kerri-viewport-height,100dvh);background:#08090c}body{position:relative;margin:0;width:100%;height:var(--kerri-viewport-height,100dvh);min-height:var(--kerri-viewport-height,100dvh);overflow-x:hidden;overflow-y:auto;background:#08090c;color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,Arial,sans-serif;-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto}
@@ -305,9 +306,11 @@ body.minecraft.mc-pink .game-chat-message.mine{background:#f4c2d0;color:#633b49}
 body.minecraft.mc-pink .game-chat-form{border-color:rgba(217,135,161,.3)}
 body.minecraft.mc-pink .game-chat-form input{border-color:rgba(218,145,166,.45);background:rgba(255,255,255,.82);color:#573846}
 body.minecraft.mc-pink .game-chat-form button{border-color:#e9a1b3;background:#f4c2d0;color:#633b49}
-</style>
+
+html.kerri-browser-only,html.kerri-browser-only body{background:#08090c!important;min-height:100%;height:100%;overflow:hidden}html.kerri-browser-only body>*:not(#installGate){display:none!important}#installGate{display:none}html.kerri-browser-only #installGate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:28px;background:radial-gradient(ellipse at 50% 15%,rgba(255,255,255,.09),transparent 55%),#08090c;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;text-align:center}#installGate .install-card{width:min(100%,390px);padding:30px 24px;border:1px solid rgba(255,255,255,.13);border-radius:26px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:0 24px 80px rgba(0,0,0,.32)}#installGate .install-logo{font-size:30px;font-weight:750;letter-spacing:-1.3px;margin-bottom:24px}#installGate h1{font-size:22px;letter-spacing:-.6px;margin:0 0 12px}#installGate p{font-size:14px;line-height:1.6;color:#a6a8b1;margin:0}#installGate .install-steps{margin-top:22px;padding:15px;border-radius:16px;background:rgba(255,255,255,.045);font-size:13px;line-height:1.8;color:#e6e7eb}#installGate .install-note{margin-top:18px;font-size:11px;color:#777b85}html.kerri-standalone #installGate{display:none!important}</style>
 </head>
 <body>
+<div id="installGate" role="main" aria-labelledby="installGateTitle"><div class="install-card"><div class="install-logo">KerriPlay</div><h1 id="installGateTitle">Установите приложение</h1><p>Полная версия KerriPlay доступна после добавления на экран «Домой».</p><div class="install-steps"><strong>Как установить на iPhone:</strong><br>1. Нажмите «Поделиться» в Safari.<br>2. Выберите «На экран Домой».<br>3. Нажмите «Добавить» и откройте KerriPlay с иконки.</div><div class="install-note">Откройте приложение с рабочего стола, чтобы играть и общаться.</div></div></div>
 <main class="app">
 
 <section class="hero">
@@ -404,7 +407,7 @@ body.minecraft.mc-pink .game-chat-form button{border-color:#e9a1b3;background:#f
 </script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261224-stats1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261224-reaction-under-text1";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261224-install-profile1";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -650,7 +653,7 @@ $('leaveBtn').onclick=async()=>{
 };
 })();
 </script>
-<script type="module" src="./social.js?v=20261224-reaction-under-text1"></script>
+<script type="module" src="./social.js?v=20261224-install-profile1"></script>
 
 <script>
 /* Re-measure the iOS PWA viewport after Safari finishes its launch and layout animations. */
