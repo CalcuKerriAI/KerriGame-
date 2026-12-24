@@ -207,7 +207,7 @@ body.minecraft .players .xo-mark{display:inline-block;margin-left:7px;transform:
 body.minecraft .xo-divider{transform:translateY(-1px) scaleX(.85);margin:0 2px}
 body.minecraft:not(.mc-pink) .minecraft-accent-option[data-minecraft-accent="pink"] span:nth-child(2){color:#fff!important}
 body.minecraft.mc-pink .minecraft-accent-option[data-minecraft-accent="pink"] span:nth-child(2){color:#111!important}
-body.theme-switching,body.theme-switching *{transition:none!important;animation:none!important}
+body.theme-switching,body.theme-switching *:not(.toggle):not(.toggle-thumb){transition:none!important;animation:none!important}
 </style>
 <style id="ios-tap-recovery">
 /* Reliable iOS hit-testing: keep the interactive app above decorative layers. */
