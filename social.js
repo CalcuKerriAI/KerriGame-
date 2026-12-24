@@ -156,6 +156,60 @@ body.sakura .soc-reply-preview{border-color:rgba(217,135,161,.42);background:rgb
  css.textContent += "#generateRecoveryCode{display:block;margin-top:16px!important}#recoveryCurrentPassword{display:block;margin-bottom:0!important}.soc-private-login #generateRecoveryCode{margin-top:16px!important}";
   css.textContent += ".soc-public-stats{margin-top:20px;padding:17px;border:1px solid #ffffff18;border-radius:20px;background:#ffffff06}.soc-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.soc-stat-card{min-width:0;padding:12px 8px;border:1px solid #ffffff12;border-radius:13px;background:#ffffff08;text-align:center}.soc-stat-value{font-size:21px;font-weight:750;letter-spacing:-.6px;font-variant-numeric:tabular-nums}.soc-stat-label{margin-top:4px;color:#a1a3ad;font-size:10px}.soc-history-title{margin-top:18px}.soc-history-list{margin-top:8px}.soc-history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-top:1px solid #ffffff12}.soc-history-main{min-width:0}.soc-history-opponent{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis}.soc-history-date{margin-top:3px;color:#92949d;font-size:10px}.soc-history-result{flex:0 0 auto;font-size:11px;font-weight:700}.soc-history-result.win{color:#8ed6a5}.soc-history-result.loss{color:#ff9999}.soc-history-result.draw{color:#b9bbc4}body.sakura .soc-public-stats{border-color:rgba(232,155,177,.45);background:#fff8fa}body.sakura .soc-stat-card{border-color:rgba(232,155,177,.4);background:#fff}body.sakura .soc-stat-label,body.sakura .soc-history-date{color:#987784}body.sakura .soc-history-result.win{color:#438c60}body.sakura .soc-history-result.loss{color:#c45c72} /* NOTHING UI SOCIAL SKIN */ body.nothing-ui #socialRoot,body.nothing-ui #socialRoot *{font-family:'IBM Plex Mono',monospace!important} body.nothing-ui .social-overlay{background:rgba(0,0,0,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);transition:opacity .55s cubic-bezier(.16,1,.3,1),background .55s ease,backdrop-filter .65s ease,visibility 0s .65s} body.nothing-ui .social-overlay.open{background:rgba(0,0,0,.78);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);transition:opacity .55s cubic-bezier(.16,1,.3,1),background .55s ease,backdrop-filter .65s ease} body.nothing-ui .social-sheet{border:1px solid rgba(255,255,255,.22);border-radius:20px;background:linear-gradient(145deg,rgba(18,18,18,.985),rgba(4,4,4,.99));box-shadow:0 35px 120px rgba(0,0,0,.88),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);transition:opacity .55s ease,transform .72s cubic-bezier(.16,1,.3,1),filter .65s ease} body.nothing-ui .social-overlay.open .social-sheet{animation:nothingPanelIn .75s cubic-bezier(.16,1,.3,1) both} body.nothing-ui .soc-title{font-size:16px;letter-spacing:.1em;text-transform:uppercase} body.nothing-ui .soc-sub,body.nothing-ui .soc-meta,body.nothing-ui .soc-hint,body.nothing-ui .soc-small,body.nothing-ui .soc-section-sub{color:#929292} body.nothing-ui .soc-close,body.nothing-ui .soc-profile-exit,body.nothing-ui .soc-messages-exit{border:1px solid rgba(255,255,255,.22);border-radius:10px;background:rgba(255,255,255,.045);color:#fff} body.nothing-ui .soc-input,body.nothing-ui .soc-composer input,body.nothing-ui .soc-composer textarea{border:1px solid rgba(255,255,255,.22);border-radius:10px;background:#080808;color:#fff} body.nothing-ui .soc-input:focus,body.nothing-ui .soc-composer input:focus,body.nothing-ui .soc-composer textarea:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.1)} body.nothing-ui .soc-btn,body.nothing-ui .soc-tab,body.nothing-ui .soc-row,body.nothing-ui .soc-action-arrow{border:1px solid rgba(255,255,255,.18);border-radius:11px;background:rgba(255,255,255,.045);color:#eee;transition:transform .45s cubic-bezier(.16,1,.3,1),background .4s ease,border-color .4s ease,box-shadow .45s ease} body.nothing-ui .soc-btn.primary,body.nothing-ui .soc-tab.active{background:#f5f5f5;border-color:#fff;color:#050505;box-shadow:0 6px 24px rgba(255,255,255,.08)} body.nothing-ui .soc-btn:active,body.nothing-ui .soc-tab:active,body.nothing-ui .soc-row:active{transform:scale(.975)} body.nothing-ui .soc-profile-card,body.nothing-ui .soc-public-stats,body.nothing-ui .soc-chat-pinned,body.nothing-ui .soc-context-card,body.nothing-ui .soc-chat-actions-card{border:1px solid rgba(255,255,255,.17);border-radius:14px;background:rgba(255,255,255,.035);color:#f5f5f5} body.nothing-ui .soc-profile-banner{filter:grayscale(1) contrast(1.12)} body.nothing-ui .soc-avatar{border:1px solid rgba(255,255,255,.35);background:#111;box-shadow:0 0 0 4px rgba(255,255,255,.04)} body.nothing-ui .soc-avatar-letter{color:#fff} body.nothing-ui .soc-list{gap:8px} body.nothing-ui .soc-bubble{border:1px solid rgba(255,255,255,.15);border-radius:13px;background:rgba(255,255,255,.055);color:#eee;box-shadow:0 6px 24px rgba(0,0,0,.16)} body.nothing-ui .soc-bubble.mine,body.nothing-ui .soc-bubble.outgoing{background:#f4f4f4;border-color:#fff;color:#050505} body.nothing-ui .soc-message-time,body.nothing-ui .soc-edited-label,body.nothing-ui .soc-read-meta{color:#8e8e8e} body.nothing-ui .soc-reaction{border:1px solid rgba(255,255,255,.2);background:#171717;color:#fff} body.nothing-ui .soc-reply-preview,body.nothing-ui .soc-context-preview{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.055);color:#eee} body.nothing-ui .soc-reply-accent{background:#fff} body.nothing-ui .soc-send{border:1px solid #fff;background:#fff;color:#050505;transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s ease} body.nothing-ui .soc-send:active{transform:scale(.9);box-shadow:0 0 24px rgba(255,255,255,.25)} body.nothing-ui .soc-stat-card,body.nothing-ui .soc-history-row{border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.035)} body.nothing-ui .soc-stat-value,body.nothing-ui .soc-section-title,body.nothing-ui .soc-history-opponent{color:#fff} body.nothing-ui .soc-stat-label,body.nothing-ui .soc-history-date{color:#888} body.nothing-ui .soc-history-result.win,body.nothing-ui .soc-history-result.loss,body.nothing-ui .soc-history-result.draw{color:#fff} body.nothing-ui .soc-empty{color:#929292} body.nothing-ui .soc-notifications-content,body.nothing-ui .soc-context,body.nothing-ui .soc-chat-actions-overlay{color:#f5f5f5} body.nothing-ui .soc-logout{border-color:rgba(255,255,255,.25);background:#101010;color:#fff} body.nothing-ui .soc-badge{border:1px solid rgba(255,255,255,.35);background:#fff;color:#050505} body.nothing-ui .soc-presence{filter:grayscale(1)} body.nothing-ui .soc-new-message{animation:nothingPanelIn .48s cubic-bezier(.16,1,.3,1) both} body.nothing-ui .soc-message-sent{animation:nothingPanelIn .42s cubic-bezier(.16,1,.3,1) both} ";
  document.head.append(css);
+
+ const minecraftGreenTheme=document.createElement("style");
+ minecraftGreenTheme.id="minecraft-green-social-theme";
+ minecraftGreenTheme.textContent=`
+/* Minecraft green accent: carry the green palette through the entire account UI. */
+body.minecraft:not(.mc-pink) .social-overlay.open{background:rgba(5,18,10,.48)}
+body.minecraft:not(.mc-pink) .social-sheet{border-color:rgba(164,207,137,.42);background:linear-gradient(145deg,rgba(26,48,33,.985),rgba(15,31,22,.99));color:#f0f0d7;box-shadow:0 28px 100px rgba(0,0,0,.42)}
+body.minecraft:not(.mc-pink) .soc-title,
+body.minecraft:not(.mc-pink) .soc-profile-name,
+body.minecraft:not(.mc-pink) .soc-section-title{color:#f0f0d7}
+body.minecraft:not(.mc-pink) .soc-sub,
+body.minecraft:not(.mc-pink) .soc-meta,
+body.minecraft:not(.mc-pink) .soc-hint,
+body.minecraft:not(.mc-pink) .soc-section-sub,
+body.minecraft:not(.mc-pink) .soc-preview-person span:last-child,
+body.minecraft:not(.mc-pink) .soc-preview-empty{color:#c0cba9}
+body.minecraft:not(.mc-pink) .soc-close,
+body.minecraft:not(.mc-pink) .soc-profile-exit{border-color:rgba(164,207,137,.38);background:rgba(28,53,35,.58);color:#eaf4d8}
+body.minecraft:not(.mc-pink) .soc-input{border-color:rgba(164,207,137,.42);background:rgba(16,31,21,.78);color:#f0f0d7}
+body.minecraft:not(.mc-pink) .soc-input::placeholder{color:#aab99b}
+body.minecraft:not(.mc-pink) .soc-input:focus{border-color:#b5dc8c;box-shadow:0 0 0 4px rgba(163,207,126,.18)}
+body.minecraft:not(.mc-pink) .soc-btn,
+body.minecraft:not(.mc-pink) .soc-small,
+body.minecraft:not(.mc-pink) .soc-tab{border-color:rgba(164,207,137,.4);background:rgba(28,53,35,.76);color:#f0f0d7}
+body.minecraft:not(.mc-pink) .soc-btn.primary,
+body.minecraft:not(.mc-pink) .soc-tab.active{border-color:#b5dc8c;background:linear-gradient(135deg,#9dcc79,#d4d69a);color:#203522}
+body.minecraft:not(.mc-pink) .soc-btn.ghost{background:rgba(28,53,35,.42)}
+body.minecraft:not(.mc-pink) .soc-row{border-color:rgba(164,207,137,.22)}
+body.minecraft:not(.mc-pink) .soc-avatar{border-color:rgba(164,207,137,.35);background:linear-gradient(145deg,#a9d183,#526f49);color:#203522}
+body.minecraft:not(.mc-pink) .soc-profile-card,
+body.minecraft:not(.mc-pink) .soc-friends-section,
+body.minecraft:not(.mc-pink) .soc-friends-preview{border-color:rgba(164,207,137,.32);background-color:rgba(25,47,31,.62)}
+body.minecraft:not(.mc-pink) .soc-profile-bio{color:#d0d5b5}
+body.minecraft:not(.mc-pink) .soc-creator-status{color:#dff0c7;border-color:rgba(181,220,140,.42);background:rgba(145,190,103,.13)}
+body.minecraft:not(.mc-pink) .soc-friends-count{background:rgba(169,209,131,.18);color:#eaf4d8}
+body.minecraft:not(.mc-pink) .soc-bubble{border-color:rgba(164,207,137,.24);background:rgba(31,56,37,.78);color:#f0f0d7}
+body.minecraft:not(.mc-pink) .soc-bubble.mine{border-color:#b5dc8c;background:#a9d183;color:#203522}
+body.minecraft:not(.mc-pink) .soc-composer{border-color:rgba(164,207,137,.3)}
+body.minecraft:not(.mc-pink) .soc-icon{border-color:rgba(164,207,137,.4);background:rgba(28,53,35,.72);color:#f0f0d7}
+body.minecraft:not(.mc-pink) .soc-send{background:#a9d183;color:#203522}
+body.minecraft:not(.mc-pink) .soc-logout{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ border:1px solid rgba(181,220,140,.62)!important;
+ background:rgba(145,190,103,.09)!important;
+ text-shadow:0 0 7px rgba(181,223,142,.92),0 0 17px rgba(143,199,126,.68),0 0 30px rgba(143,199,126,.32)!important;
+ box-shadow:0 0 17px rgba(143,199,126,.12),inset 0 0 14px rgba(143,199,126,.06)!important;
+ transition:color .35s ease,text-shadow .45s ease,border-color .35s ease,box-shadow .45s ease,background .35s ease
+}
+body.minecraft:not(.mc-pink) .soc-logout:active{background:rgba(145,190,103,.2)!important;box-shadow:0 0 24px rgba(143,199,126,.25)!important}
+body.minecraft.mc-pink .soc-logout{color:#704657}
+@media(prefers-reduced-motion:reduce){body.minecraft:not(.mc-pink) .soc-logout{transition:none}}
+`;
+ document.head.append(minecraftGreenTheme);
+
  const root=document.createElement("div");root.id="socialRoot";root.innerHTML=
  '<div class="social-overlay" id="accountModal" aria-hidden="true"><section class="social-sheet"><div class="soc-head"><div><div class="soc-title">Аккаунт</div><div class="soc-sub" id="accountSub">Вход и регистрация</div></div><button class="soc-profile-exit" id="accountHeaderExit" type="button">Закрыть</button></div><div id="accountBody"></div></section></div>'+
  '<div class="social-overlay" id="chatsModal" aria-hidden="true"><section class="social-sheet"><div class="soc-head"><div><div class="soc-title">Сообщения</div><div class="soc-sub">Личные переписки с друзьями</div></div></div><div id="chatsBody"></div><button class="soc-btn ghost soc-messages-exit" id="messagesExit">Выйти</button></section></div>'+
