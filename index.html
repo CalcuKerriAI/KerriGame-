@@ -339,6 +339,53 @@ body.minecraft:not(.mc-pink){--room-shine-base:#fff;--room-shine-highlight:#a8e6
 .modal-backdrop.open .settings-sheet{filter:none!important}
 @media(prefers-reduced-motion:reduce){.app{animation:none!important;will-change:auto!important;opacity:1!important;transform:none!important}}
 </style>
+<style id="aurora-theme-styles">
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+body.booted .app{animation:none!important}
+.settings-sheet{max-height:88svh;overflow-y:auto}
+body.aurora {color-scheme:light;--line:rgba(0,0,0,.08);--muted:#6e6e73;--white:#1d1d1f;--spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.16,1,.3,1);background:#f5f5f7;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;font-weight:600}
+body.aurora:before{content:"";position:fixed;inset:-25%;width:auto;height:auto;border-radius:0;opacity:1;pointer-events:none;background:radial-gradient(circle at 25% 28%,rgba(90,200,250,.5),transparent 32%),radial-gradient(circle at 76% 30%,rgba(191,90,242,.36),transparent 30%),radial-gradient(circle at 68% 76%,rgba(255,55,95,.28),transparent 32%),radial-gradient(circle at 24% 74%,rgba(255,159,10,.28),transparent 30%);animation:auDrift 14s ease-in-out infinite alternate}
+body.aurora:after{opacity:0}
+body.aurora .panel,body.aurora .settings-sheet,body.aurora .social-sheet,body.aurora .install-card,body.aurora .game-chat{background:rgba(255,255,255,.72)!important;border-color:rgba(255,255,255,.9)!important;color:#1d1d1f;border-radius:32px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 60px rgba(30,30,80,.12);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%)}
+body.aurora .btn,body.aurora .player,body.aurora .cell,body.aurora .settings-trigger,body.aurora .soc-btn,body.aurora .soc-tab,body.aurora .soc-row,body.aurora .soc-bubble,body.aurora .setting-row,body.aurora .sheet-close{background:rgba(255,255,255,.85)!important;border-color:rgba(0,0,0,.06)!important;color:#1d1d1f!important;font-weight:700}
+body.aurora .btn{border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.06);transition:transform .5s var(--spring),box-shadow .4s var(--out)}
+body.aurora .btn:active,body.aurora .cell:active{transform:scale(.94)}
+body.aurora .btn.primary,body.aurora .game-chat-form button{background:#0071e3!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 26px rgba(0,113,227,.32)}
+body.aurora .btn:disabled{opacity:.4}
+body.aurora .field,body.aurora .soc-input,body.aurora input,body.aurora textarea{background:#fff!important;color:#1d1d1f!important;border-color:rgba(0,0,0,.1)!important;border-radius:16px;font-weight:600}
+body.aurora input:focus{border-color:#0071e3!important;box-shadow:0 0 0 4px rgba(0,113,227,.18)}
+body.aurora .player{border-radius:22px;transition:transform .55s var(--spring),box-shadow .4s}
+body.aurora .player.active{transform:scale(1.04);box-shadow:0 0 0 3px #0071e3,0 12px 28px rgba(0,113,227,.22)}
+body.aurora .cell{border-radius:24px;box-shadow:0 8px 20px rgba(30,30,80,.08);transition:transform .45s var(--spring)}
+body.aurora .cell.x{color:#0071e3!important}body.aurora .cell.o{color:#ff375f!important}
+body.aurora .cell.win{background:#e3f1ff!important;animation:auWin .9s var(--spring) both}
+body.aurora .cell .xo-mark,body.aurora .cell.marked>*{animation:auPop .55s var(--spring) both}
+body.aurora .win-strike line{stroke:#1d1d1f}
+body.aurora .hero p,body.aurora .hint,body.aurora .version,body.aurora .eyebrow,body.aurora .brand span,body.aurora .room,body.aurora .player small,body.aurora .waiting-label,body.aurora .setting-description,body.aurora .settings-group-label,body.aurora .game-chat-empty{color:#6e6e73!important}
+body.aurora .hero p{font-size:15px;font-weight:600}
+body.aurora .status,body.aurora .symbol,body.aurora .waiting-code,body.aurora .copy,body.aurora .waiting-copy,body.aurora .setting-name,body.aurora .sheet-title,body.aurora .game-chat-title,body.aurora .game-chat-message,body.aurora .logo-symbols{color:#1d1d1f!important;font-weight:750}
+body.aurora .waiting-exit{color:#1d1d1f;-webkit-text-fill-color:#1d1d1f;text-shadow:none;background:#fff}
+body.aurora .settings-text{color:#0071e3;font-size:16px;font-weight:700}
+body.aurora .toast{background:rgba(255,255,255,.95);color:#1d1d1f;font-weight:700}
+body.aurora .logo-x{color:#0071e3;animation:auFloat 4s ease-in-out infinite}
+body.aurora .logo-o{color:#ff375f;animation:auFloat 4s ease-in-out -2s infinite}
+body.aurora .logo-name{background-image:linear-gradient(100deg,#0071e3,#af52de,#ff375f,#ff9f0a,#0071e3);background-size:300% 100%;animation:auFlow 6s linear infinite;font-weight:900}
+body.aurora .setting-row{border-radius:20px;padding:14px 16px;margin-bottom:8px}
+body.aurora .modal-backdrop{background:rgba(40,40,60,.24)}
+body.aurora .modal-backdrop.open .setting-row{animation:auRise .7s var(--out) both}
+body.aurora .setting-row:nth-of-type(3){animation-delay:.05s}body.aurora .setting-row:nth-of-type(4){animation-delay:.1s}body.aurora .setting-row:nth-of-type(5){animation-delay:.15s}body.aurora .setting-row:nth-of-type(6){animation-delay:.2s}
+body.aurora .toggle{background:#d1d1d6;border-color:transparent}
+body.aurora .toggle[aria-checked="true"]{background:#34c759;box-shadow:0 0 18px rgba(52,199,89,.4)}
+body.aurora .toggle[aria-checked="true"] .toggle-thumb{background:#fff}
+body.aurora .toggle:focus-visible{outline-color:#0071e3}
+@keyframes auDrift{from{transform:translate3d(-6%,-3%,0) rotate(-8deg)}to{transform:translate3d(6%,4%,0) rotate(14deg) scale(1.12)}}
+@keyframes auFloat{50%{transform:translateY(-8px) rotate(3deg)}}
+@keyframes auFlow{to{background-position:300% 50%}}
+@keyframes auRise{from{transform:translateY(22px) scale(.95)}}
+@keyframes auPop{from{opacity:0;transform:scale(.2) rotate(-25deg);filter:blur(8px)}}
+@keyframes auWin{50%{transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){body.aurora:before,body.aurora *{animation:none!important}}
+</style>
 </head>
 <body>
 <div id="installGate" role="main" aria-labelledby="installGateTitle"><div class="install-card"><div class="install-logo">KerriPlay</div><h1 id="installGateTitle">Установите приложение</h1><p>Полная версия KerriPlay доступна после добавления на экран «Домой».</p><div class="install-steps"><strong>Как установить на iPhone:</strong><br>1. Нажмите «Поделиться» в Safari.<br>2. Выберите «На экран Домой».<br>3. Нажмите «Добавить» и откройте KerriPlay с иконки.</div><div class="install-note">Откройте приложение с рабочего стола, чтобы играть и общаться.</div></div></div>
@@ -373,7 +420,7 @@ body.minecraft:not(.mc-pink){--room-shine-base:#fff;--room-shine-highlight:#a8e6
 </main>
 <canvas id="snowCanvas" aria-hidden="true"></canvas>
 <canvas id="sakuraCanvas" aria-hidden="true"></canvas>
-<div class="modal-backdrop" id="settingsModal" aria-hidden="true"><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sheet-head"><div class="sheet-title" id="settingsTitle">Настройки</div><button class="sheet-close" id="settingsClose" aria-label="Закрыть">×</button></div><div class="settings-group-label">Оформление</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Снег</div><div class="setting-description">Лёгкие анимированные частицы поверх интерфейса</div></div><button class="toggle" id="snowToggle" role="switch" aria-checked="false" aria-label="Включить снег"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Сакура</div><div class="setting-description">Ярко-розовое оформление</div></div><button class="toggle" id="sakuraToggle" role="switch" aria-checked="false" aria-label="Включить оформление Сакура"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Minecraft</div><div class="setting-description">Блочная тема, обои главного меню и пиксельный шрифт</div></div><button class="toggle" id="minecraftToggle" role="switch" aria-checked="false" aria-label="Включить тему Minecraft"><span class="toggle-thumb"></span></button></div><div class="minecraft-accent-picker" id="minecraftAccentPicker" aria-hidden="true"><div class="minecraft-accent-options"><button type="button" class="minecraft-accent-option green" data-minecraft-accent="green" aria-pressed="true"><span class="accent-swatch"></span><span>Зелёный</span><span class="accent-check">✓</span></button><button type="button" class="minecraft-accent-option pink" data-minecraft-accent="pink" aria-pressed="false"><span class="accent-swatch"></span><span>Нежно-розовый</span><span class="accent-check">✓</span></button></div></div></section></div>
+<div class="modal-backdrop" id="settingsModal" aria-hidden="true"><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sheet-head"><div class="sheet-title" id="settingsTitle">Настройки</div><button class="sheet-close" id="settingsClose" aria-label="Закрыть">×</button></div><div class="settings-group-label">Оформление</div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Снег</div><div class="setting-description">Лёгкие анимированные частицы поверх интерфейса</div></div><button class="toggle" id="snowToggle" role="switch" aria-checked="false" aria-label="Включить снег"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Сакура</div><div class="setting-description">Ярко-розовое оформление</div></div><button class="toggle" id="sakuraToggle" role="switch" aria-checked="false" aria-label="Включить оформление Сакура"><span class="toggle-thumb"></span></button></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Minecraft</div><div class="setting-description">Блочная тема, обои главного меню и пиксельный шрифт</div></div><button class="toggle" id="minecraftToggle" role="switch" aria-checked="false" aria-label="Включить тему Minecraft"><span class="toggle-thumb"></span></button></div><div class="minecraft-accent-picker" id="minecraftAccentPicker" aria-hidden="true"><div class="minecraft-accent-options"><button type="button" class="minecraft-accent-option green" data-minecraft-accent="green" aria-pressed="true"><span class="accent-swatch"></span><span>Зелёный</span><span class="accent-check">✓</span></button><button type="button" class="minecraft-accent-option pink" data-minecraft-accent="pink" aria-pressed="false"><span class="accent-swatch"></span><span>Нежно-розовый</span><span class="accent-check">✓</span></button></div></div><div class="setting-row"><div class="setting-copy"><div class="setting-name">Аврора</div><div class="setting-description">Светлое стекло, жирный шрифт и живое сияние</div></div><button class="toggle" id="auroraToggle" role="switch" aria-checked="false" aria-label="Включить тему Аврора"><span class="toggle-thumb"></span></button></div></section></div>
 <div class="toast" id="toast"></div>
 <div class="error-backdrop" id="errorModal" aria-hidden="true"><section class="error-dialog" id="errorDialog" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle"><div class="error-title" id="errorTitle">Ошибка подключения</div><div class="error-message" id="errorMessage"></div></section></div>
 
@@ -447,7 +494,7 @@ const muteConnectionNotice=node=>{const el=node?.nodeType===1?node:node?.parentE
 new MutationObserver(records=>records.forEach(record=>{if(record.type==="characterData")muteConnectionNotice(record.target);else record.addedNodes.forEach(muteConnectionNotice)})).observe(document.body,{subtree:true,childList:true,characterData:true});
 let roomRef=null,roomUnsub=null,roomLiveUnsub=null,presenceUnsub=null,gameChatUnsub=null,gameChatLiveUnsub=null,gameChatPeer=null,gameChatRoom=null,gamePeerUid=null,gameSelfUid=null,host=false,room='',board=Array(9).fill(''),turn='X',ended=false,connected=false,toastTimer,leaving=false,movePending=false,roomGeneration=0,guestGraceTimer=0;
 const motionOK=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',sakuraFrame=0,sakuraParticles=[],sakuraSync=null,sakuraOn=localStorage.getItem('kerri-sakura')==='1',minecraftOn=localStorage.getItem('kerri-minecraft')==='1',minecraftAccent=localStorage.getItem('kerri-minecraft-accent')==='pink'?'pink':'green',kineticTimer=0;
+let snowFrame=0,snowParticles=[],snowCtx=null,snowSync=null,snowOn=localStorage.getItem('kerri-snow')==='1',sakuraFrame=0,sakuraParticles=[],sakuraSync=null,sakuraOn=localStorage.getItem('kerri-sakura')==='1',minecraftOn=localStorage.getItem('kerri-minecraft')==='1',auroraOn=localStorage.getItem('kerri-aurora')==='1',themeShown=false,tapX=0,tapY=0,minecraftAccent=localStorage.getItem('kerri-minecraft-accent')==='pink'?'pink':'green',kineticTimer=0;
 if(minecraftOn){snowOn=false;sakuraOn=false;localStorage.setItem('kerri-snow','0');localStorage.setItem('kerri-sakura','0')}
 if(snowOn&&sakuraOn){sakuraOn=false;localStorage.setItem('kerri-sakura','0')}
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -497,26 +544,46 @@ function initSnow(){
  document.addEventListener('visibilitychange',snowSync);snowSync();
 }
 function syncThemeSettings(){
+ if(!themeShown||matchMedia('(prefers-reduced-motion: reduce)').matches){themeShown=true;applyThemeSettings();return}
+ const root=document.documentElement,r=Math.hypot(Math.max(tapX,innerWidth-tapX),Math.max(tapY,innerHeight-tapY));
+ const path=[`circle(0px at ${tapX}px ${tapY}px)`,`circle(${r}px at ${tapX}px ${tapY}px)`],opts={duration:950,easing:'cubic-bezier(.65,0,.2,1)',fill:'both'};
+ if(document.startViewTransition){document.startViewTransition(applyThemeSettings).ready.then(()=>{
+   root.animate({clipPath:path},{...opts,pseudoElement:'::view-transition-new(root)'});
+   root.animate({transform:['scale(1)','scale(.94)'],filter:['blur(0)','blur(10px)']},{...opts,pseudoElement:'::view-transition-old(root)'});
+ }).catch(()=>{});return}
+ const veil=document.createElement('div');
+ veil.style.cssText='position:fixed;inset:0;z-index:999;pointer-events:none;background:'+(auroraOn?'#f5f5f7':sakuraOn?'#fff5f8':minecraftOn?'#17251d':'#08090c');
+ document.body.appendChild(veil);
+ veil.animate({clipPath:path},{...opts,duration:600}).onfinish=()=>{applyThemeSettings();veil.animate({opacity:[1,0]},{duration:450,fill:'both'}).onfinish=()=>veil.remove()};
+}
+function applyThemeSettings(){
  const body=document.body;body.classList.add('theme-switching');
+ if(auroraOn){snowOn=false;sakuraOn=false;minecraftOn=false}
  if(minecraftOn){snowOn=false;sakuraOn=false}
  else if(sakuraOn)snowOn=false;
  body.classList.toggle('sakura',!minecraftOn&&sakuraOn);
  body.classList.toggle('minecraft',minecraftOn);
+ body.classList.toggle('aurora',auroraOn);setToggle($('auroraToggle'),auroraOn);$('auroraToggle').disabled=snowOn||sakuraOn||minecraftOn;
+ document.querySelector('meta[name="theme-color"]')?.setAttribute('content',auroraOn?'#f5f5f7':themeColor);
  body.classList.toggle('mc-pink',minecraftOn&&minecraftAccent==='pink');
  setToggle($('snowToggle'),snowOn);setToggle($('sakuraToggle'),sakuraOn);setToggle($('minecraftToggle'),minecraftOn);
- $('snowToggle').disabled=sakuraOn||minecraftOn;
- $('sakuraToggle').disabled=snowOn||minecraftOn;
- $('minecraftToggle').disabled=snowOn||sakuraOn;
+ $('snowToggle').disabled=sakuraOn||minecraftOn||auroraOn;
+ $('sakuraToggle').disabled=snowOn||minecraftOn||auroraOn;
+ $('minecraftToggle').disabled=snowOn||sakuraOn||auroraOn;
  const picker=$('minecraftAccentPicker');
  if(picker){picker.classList.toggle('open',minecraftOn);picker.setAttribute('aria-hidden',minecraftOn?'false':'true');picker.querySelectorAll('[data-minecraft-accent]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.minecraftAccent===minecraftAccent)))}
  if(sakuraSync)sakuraSync();
  requestAnimationFrame(()=>requestAnimationFrame(()=>body.classList.remove('theme-switching')));
 }
-function updateSnow(on){if(on&&(sakuraOn||minecraftOn)){toast('Сначала выключите активную тему оформления');return}snowOn=!!on;localStorage.setItem('kerri-snow',snowOn?'1':'0');syncThemeSettings();if(snowSync)snowSync();else initSnow();}
-function updateSakura(on){if(on&&(snowOn||minecraftOn)){toast('Сначала выключите снег или другую тему');return}sakuraOn=!!on;localStorage.setItem('kerri-sakura',sakuraOn?'1':'0');syncThemeSettings();}
+function updateSnow(on){if(on&&(sakuraOn||minecraftOn||auroraOn)){toast('Сначала выключите активную тему оформления');return}snowOn=!!on;localStorage.setItem('kerri-snow',snowOn?'1':'0');syncThemeSettings();if(snowSync)snowSync();else initSnow();}
+function updateSakura(on){if(on&&(snowOn||minecraftOn||auroraOn)){toast('Сначала выключите снег или другую тему');return}sakuraOn=!!on;localStorage.setItem('kerri-sakura',sakuraOn?'1':'0');syncThemeSettings();}
+const themeColor=document.querySelector('meta[name="theme-color"]')?.content||'#08090c';
+$('auroraToggle').addEventListener('click',()=>{if(snowOn||sakuraOn||minecraftOn){toast('Сначала выключите активную тему оформления');return}auroraOn=!auroraOn;localStorage.setItem('kerri-aurora',auroraOn?'1':'0');syncThemeSettings()});
+document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b){const q=b.getBoundingClientRect();tapX=q.left+q.width/2;tapY=q.top+q.height/2}},true);
+document.querySelector('.app').addEventListener('animationend',e=>{if(e.animationName==='appStartupOnce')document.body.classList.add('booted')});
 $('settingsOpen').addEventListener('click',openSettings);$('settingsClose').addEventListener('click',closeSettings);
 $('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))closeSettings()});
-$('snowToggle').addEventListener('click',()=>updateSnow(!snowOn));$('sakuraToggle').addEventListener('click',()=>updateSakura(!sakuraOn));$('minecraftToggle').addEventListener('click',()=>{if(snowOn||sakuraOn){toast('Сначала выключите активную тему оформления');return}minecraftOn=!minecraftOn;localStorage.setItem('kerri-minecraft',minecraftOn?'1':'0');syncThemeSettings();if(snowSync)snowSync();});
+$('snowToggle').addEventListener('click',()=>updateSnow(!snowOn));$('sakuraToggle').addEventListener('click',()=>updateSakura(!sakuraOn));$('minecraftToggle').addEventListener('click',()=>{if(snowOn||sakuraOn||auroraOn){toast('Сначала выключите активную тему оформления');return}minecraftOn=!minecraftOn;localStorage.setItem('kerri-minecraft',minecraftOn?'1':'0');syncThemeSettings();if(snowSync)snowSync();});
 localStorage.removeItem('kerri-nothing-ui');document.querySelectorAll('[data-minecraft-accent]').forEach(button=>button.addEventListener('click',()=>{minecraftAccent=button.dataset.minecraftAccent==='pink'?'pink':'green';localStorage.setItem('kerri-minecraft-accent',minecraftAccent);syncThemeSettings()}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
 document.addEventListener('selectstart',e=>e.preventDefault());
