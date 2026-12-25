@@ -4,7 +4,31 @@ const enc=new TextEncoder(),dec=new TextDecoder();
 const gameKeyCache=new Map(),chatKeyCache=new Map();
 const avatarBlobCache=(()=>{let dbPromise;const openDb=()=>dbPromise||(dbPromise=new Promise((resolve,reject)=>{if(!("indexedDB" in window)){reject(Error("IndexedDB unavailable"));return}const request=indexedDB.open("kerriplay-avatar-cache",1);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("images"))db.createObjectStore("images")};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)}));return{async get(key){const db=await openDb();return new Promise((resolve,reject)=>{const request=db.transaction("images","readonly").objectStore("images").get(key);request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error)})},async put(key,blob){const db=await openDb();return new Promise((resolve,reject)=>{const request=db.transaction("images","readwrite").objectStore("images").put(blob,key);request.onsuccess=()=>resolve(true);request.onerror=()=>reject(request.error)})}}})();
 const avatarLoads=new WeakSet();
-async function hydrateAvatar(img){if(!img||avatarLoads.has(img))return;const source=img.dataset.avatarSource;if(!source)return;avatarLoads.add(img);try{let blob=await avatarBlobCache.get(source).catch(()=>null);if(!blob){const response=await fetch(source,{mode:"cors",credentials:"omit",cache:"force-cache"});if(!response.ok)throw Error("Avatar HTTP "+response.status);blob=await response.blob();if(!blob.type.startsWith("image/"))throw Error("Invalid avatar image");avatarBlobCache.put(source,blob).catch(()=>{})}img.src=URL.createObjectURL(blob);img.classList.add("is-loaded")}catch(error){img.src=img.dataset.fallback||source;console.warn("Avatar cache/network fallback:",error)}}
+async function hydrateAvatar(img){
+ if(!img||avatarLoads.has(img))return;
+ const source=img.dataset.avatarSource,fallback=img.dataset.fallback||source;
+ if(!source)return;
+ avatarLoads.add(img);
+ try{
+  /* Use the original avatar URL as a stable cache key, even when the optimized URL changes. */
+  let blob=await avatarBlobCache.get(fallback).catch(()=>null);
+  if(!blob){
+   let response;
+   for(const url of [...new Set([source,fallback])]){
+    try{response=await fetch(url,{mode:"cors",credentials:"omit",cache:"force-cache"});if(response.ok){const candidate=await response.blob();if(candidate.type.startsWith("image/")){blob=candidate;break}}}catch(error){}
+   }
+   if(!blob)throw Error("Avatar could not be fetched from optimized or original URL");
+   await avatarBlobCache.put(fallback,blob).catch(()=>false);
+  }
+  const objectUrl=URL.createObjectURL(blob);
+  img.src=objectUrl;
+  img.classList.add("is-loaded");
+ }catch(error){
+  /* Keep the normal browser image request as the final fallback. */
+  img.src=fallback;
+  console.warn("KerriPlay avatar cache fallback:",error);
+ }
+}
 function observeAvatarImages(root){const scan=node=>{if(node.nodeType!==1)return;if(node.matches?.("img.soc-avatar-photo[data-avatar-source]"))hydrateAvatar(node);node.querySelectorAll?.("img.soc-avatar-photo[data-avatar-source]").forEach(hydrateAvatar)};scan(root)}
 
 const CREATOR_USER_ID="ba195a67-eb6a-4612-af47-e53f45b32dfb";
