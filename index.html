@@ -379,10 +379,10 @@ body.minecraft:not(.mc-pink){--room-shine-base:#fff;--room-shine-highlight:#a8e6
 .cell.win{animation:kpWin .8s var(--kp-ease)}
 @keyframes kpActive{0%{box-shadow:0 0 0 0 var(--kp-glow)}45%{box-shadow:0 0 0 7px var(--kp-glow)}100%{box-shadow:0 0 0 0 transparent}}
 @keyframes kpWin{0%{transform:scale(.94);box-shadow:0 0 0 0 var(--kp-glow)}48%{transform:scale(1.055);box-shadow:0 0 26px 5px var(--kp-glow)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
-.social-overlay.open .social-sheet{animation:kpSheetIn .48s var(--kp-ease) both}
+/* Sheet entrance uses the overlay transition only; no competing keyframe. */
 @keyframes kpSheetIn{from{opacity:0;transform:translateY(22px) scale(.975);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 .soc-view-enter{animation:kpViewIn .42s var(--kp-ease) both}
-@keyframes kpViewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes kpViewIn{from{opacity:0;transform:translateY(10px);filter:none}to{opacity:1;transform:translateY(0);filter:none}}
 .soc-row{animation:kpRowIn .42s var(--kp-ease) both}
 .soc-row:nth-child(2){animation-delay:.035s}.soc-row:nth-child(3){animation-delay:.07s}.soc-row:nth-child(4){animation-delay:.105s}.soc-row:nth-child(5){animation-delay:.14s}.soc-row:nth-child(n+6){animation-delay:.17s}
 @keyframes kpRowIn{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -505,7 +505,7 @@ body.minecraft.mc-pink .soc-btn:active,body.minecraft.mc-pink .btn:active{box-sh
 </script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261225-chat-delete-avatar-theme1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261225-chat-entry-avatar-eager4";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261225-chat-blur-sync5";
 
 (()=>{
 const $=id=>document.getElementById(id);
