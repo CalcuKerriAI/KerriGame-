@@ -370,39 +370,41 @@ body.minecraft:not(.mc-pink){--room-shine-base:#fff;--room-shine-highlight:#a8e6
 @media(prefers-reduced-motion:reduce){#intro{display:none}}
 </style>
 <style id="kerriplay-theme-motion">
-/* Theme-aware micro-interactions: restrained motion, crisp edges, no layout shifts. */
-:root{--motion-ease:cubic-bezier(.22,1,.36,1);--motion-glow:rgba(255,255,255,.12)}
-.btn,.settings-trigger,.player,.cell,.soc-row,.soc-btn,.soc-tab,.soc-avatar,.soc-profile-card,.social-sheet,.soc-bubble{transform:translateZ(0);transition:transform .42s var(--motion-ease),opacity .38s ease,box-shadow .48s var(--motion-ease),border-color .42s ease,background-color .42s ease}
-.btn:active,.soc-btn:active,.soc-tab:active{transform:translateY(1px) scale(.975)}
-.settings-trigger:active{transform:rotate(18deg) scale(.92)}
-.player.active,.cell.win{animation:themePulse .72s var(--motion-ease) both}
-@keyframes themePulse{0%{box-shadow:0 0 0 0 var(--motion-glow);transform:scale(.97)}55%{box-shadow:0 0 22px 2px var(--motion-glow);transform:scale(1.025)}100%{box-shadow:0 0 0 0 transparent;transform:scale(1)}}
+/* Rich theme motion for controls and social views only. App startup animation is intentionally untouched. */
+:root{--kp-ease:cubic-bezier(.2,.8,.2,1);--kp-glow:rgba(255,255,255,.12)}
+.btn,.settings-trigger,.player,.cell,.soc-btn,.soc-tab,.soc-row,.soc-avatar,.soc-profile-card,.social-sheet,.soc-bubble{transition:transform .32s var(--kp-ease),box-shadow .38s var(--kp-ease),border-color .32s ease,background-color .32s ease,filter .32s ease}
+.btn:active,.soc-btn:active,.soc-tab:active{transform:scale(.955);filter:brightness(1.08)}
+.settings-trigger:active{transform:rotate(22deg) scale(.9)}
+.player.active{animation:kpActive .72s var(--kp-ease)}
+.cell.win{animation:kpWin .8s var(--kp-ease)}
+@keyframes kpActive{0%{box-shadow:0 0 0 0 var(--kp-glow)}45%{box-shadow:0 0 0 7px var(--kp-glow)}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes kpWin{0%{transform:scale(.94);box-shadow:0 0 0 0 var(--kp-glow)}48%{transform:scale(1.055);box-shadow:0 0 26px 5px var(--kp-glow)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
+.social-overlay.open .social-sheet{animation:kpSheetIn .48s var(--kp-ease) both}
+@keyframes kpSheetIn{from{opacity:0;transform:translateY(22px) scale(.975);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.soc-view-enter{animation:kpViewIn .42s var(--kp-ease) both}
+@keyframes kpViewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.soc-row{animation:kpRowIn .42s var(--kp-ease) both}
+.soc-row:nth-child(2){animation-delay:.035s}.soc-row:nth-child(3){animation-delay:.07s}.soc-row:nth-child(4){animation-delay:.105s}.soc-row:nth-child(5){animation-delay:.14s}.soc-row:nth-child(n+6){animation-delay:.17s}
+@keyframes kpRowIn{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.soc-row:active{transform:scale(.985)}
+.soc-profile-card{animation:kpProfileIn .55s var(--kp-ease) both}
+@keyframes kpProfileIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 .soc-avatar{overflow:hidden;isolation:isolate}
-.soc-avatar-photo{transition:opacity .32s ease,transform .65s var(--motion-ease);transform:scale(1.015)}
+.soc-avatar-photo{transition:transform .45s var(--kp-ease),opacity .2s ease}
 .soc-avatar-photo.is-loaded{transform:scale(1)}
-.soc-row{animation:softRowIn .42s var(--motion-ease) both}
-@keyframes softRowIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-.soc-row:active{transform:scale(.988)}
-.soc-profile-card{animation:softCardIn .58s var(--motion-ease) both}
-@keyframes softCardIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-.soc-bubble.soc-new-message{animation:messageArrive .34s var(--motion-ease) both}
-@keyframes messageArrive{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-body.sakura{--motion-glow:rgba(236,151,177,.25)}
-body.sakura .btn:active,body.sakura .soc-btn:active{box-shadow:0 5px 22px rgba(220,133,159,.2)}
-body.sakura .soc-row{animation-duration:.52s}
-body.minecraft{--motion-glow:rgba(157,211,119,.24)}
-body.minecraft:not(.mc-pink) .btn:active,body.minecraft:not(.mc-pink) .soc-btn:active{box-shadow:0 0 0 2px rgba(157,211,119,.14),0 6px 18px rgba(0,0,0,.2)}
-body.minecraft.mc-pink{--motion-glow:rgba(235,157,184,.25)}
-body.minecraft.mc-pink .btn:active,body.minecraft.mc-pink .soc-btn:active{box-shadow:0 5px 20px rgba(231,151,180,.2)}
-@media(hover:hover){
- .btn:hover,.soc-btn:hover,.soc-row:hover{transform:translateY(-2px)}
- .cell:not(:disabled):hover{transform:translateY(-2px) scale(1.015)}
- .soc-avatar:hover .soc-avatar-photo{transform:scale(1.06)}
-}
-@media(prefers-reduced-motion:reduce){
- .soc-row,.soc-profile-card,.soc-bubble.soc-new-message,.player.active,.cell.win{animation:none!important}
- .btn,.settings-trigger,.player,.cell,.soc-row,.soc-btn,.soc-tab,.soc-avatar,.soc-profile-card,.social-sheet,.soc-bubble{transition:none!important}
-}
+.soc-bubble.soc-new-message{animation:kpMessageIn .32s var(--kp-ease) both}
+@keyframes kpMessageIn{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+body.sakura{--kp-glow:rgba(236,151,177,.32)}
+body.sakura .social-sheet,body.sakura .soc-profile-card{box-shadow:0 18px 55px rgba(199,116,143,.16)}
+body.sakura .soc-btn:active,body.sakura .btn:active{box-shadow:0 0 0 3px rgba(238,157,179,.22),0 8px 22px rgba(213,125,151,.2)}
+body.minecraft{--kp-glow:rgba(157,211,119,.3)}
+body.minecraft:not(.mc-pink) .social-sheet,body.minecraft:not(.mc-pink) .soc-profile-card{box-shadow:0 18px 55px rgba(93,157,87,.2)}
+body.minecraft:not(.mc-pink) .soc-btn:active,body.minecraft:not(.mc-pink) .btn:active{box-shadow:0 0 0 3px rgba(157,211,119,.2),0 8px 22px rgba(83,144,72,.2)}
+body.minecraft.mc-pink{--kp-glow:rgba(235,157,184,.32)}
+body.minecraft.mc-pink .social-sheet,body.minecraft.mc-pink .soc-profile-card{box-shadow:0 18px 55px rgba(211,126,157,.18)}
+body.minecraft.mc-pink .soc-btn:active,body.minecraft.mc-pink .btn:active{box-shadow:0 0 0 3px rgba(235,157,184,.2),0 8px 22px rgba(211,126,157,.2)}
+@media(hover:hover){.btn:hover,.soc-btn:hover,.soc-row:hover{transform:translateY(-2px)}.cell:not(:disabled):hover{transform:translateY(-2px) scale(1.025)}.soc-avatar:hover .soc-avatar-photo{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){.social-overlay.open .social-sheet,.soc-view-enter,.soc-row,.soc-profile-card,.soc-bubble.soc-new-message,.player.active,.cell.win{animation:none!important}.btn,.settings-trigger,.player,.cell,.soc-btn,.soc-tab,.soc-row,.soc-avatar,.soc-profile-card,.social-sheet,.soc-bubble{transition:none!important}}
 </style>
 </head>
 <body><div id="intro" aria-hidden="true"><b></b><svg viewBox="0 0 220 100"><path pathLength="1" style="--d:.1s" d="M20 20L80 80"/><path pathLength="1" style="--d:.3s" d="M80 20L20 80"/><path pathLength="1" style="--d:.5s;opacity:.35" d="M122 14L98 86"/><circle pathLength="1" style="--d:.65s" cx="170" cy="50" r="32"/></svg><div class="nm"><i style="--i:0">K</i><i style="--i:1">e</i><i style="--i:2">r</i><i style="--i:3">r</i><i style="--i:4">i</i><i style="--i:5">P</i><i style="--i:6">l</i><i style="--i:7">a</i><i style="--i:8">y</i></div></div>
@@ -503,7 +505,7 @@ body.minecraft.mc-pink .btn:active,body.minecraft.mc-pink .soc-btn:active{box-sh
 </script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261225-chat-delete-avatar-theme1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261225-avatar-native-cache1";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261225-avatar-rawsrc-repair3";
 
 (()=>{
 const $=id=>document.getElementById(id);
