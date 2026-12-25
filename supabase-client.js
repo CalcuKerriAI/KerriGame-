@@ -235,6 +235,15 @@ export async function listMyChats() {
     .order("last_message_at", { ascending: false }));
 }
 
+export async function deleteChat(chatId) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  if (!chatId) throw new Error("Не указан чат для удаления.");
+  const deleted = await unwrap(supabase.from("chats").delete().eq("id", chatId).select("id").maybeSingle());
+  if (!deleted?.id) throw new Error("Переписка не удалена: проверьте доступ к чату.");
+  return deleted;
+}
+
 export async function listMyChatSummaries() {
   const user = await currentUser();
   if (!user) throw new Error("Сначала войдите в аккаунт.");
