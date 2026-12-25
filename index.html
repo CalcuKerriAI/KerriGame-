@@ -461,7 +461,7 @@ body.minecraft:not(.mc-pink){--room-shine-base:#fff;--room-shine-highlight:#a8e6
 </script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261224-room-broadcast-fast1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261225-single-module-fix1";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261225-chat-speed-avatar-fix1";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -756,8 +756,11 @@ $('leaveBtn').onclick=async()=>{
  const standalone=window.navigator.standalone===true||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches);
  const syncViewport=()=>{
   const vv=window.visualViewport;
-  /* iOS Home Screen mode can report a shortened visualViewport and leave a blank strip below the app. */
-  const height=standalone?window.innerHeight:(vv?.height||window.innerHeight);
+  const active=document.activeElement;
+  const keyboardOpen=!!(vv&&/^(INPUT|TEXTAREA)$/.test(active?.tagName||"")&&vv.height<window.innerHeight-110);
+  /* In iOS Home Screen mode, innerHeight may omit the safe-area bands. Use the full screen only while the keyboard is closed. */
+  const fullScreenHeight=Number(window.screen?.height)||0;
+  const height=standalone&&!keyboardOpen?Math.max(window.innerHeight,fullScreenHeight):(vv?.height||window.innerHeight);
   if(height>0)root.style.setProperty('--kerri-viewport-height',Math.round(height)+'px');
   root.style.setProperty('--kerri-viewport-offset-top',standalone?'0px':Math.round(vv?.offsetTop||0)+'px');
  };
@@ -797,7 +800,7 @@ $('leaveBtn').onclick=async()=>{
 /* KerriPlay PWA updater: bypass HTTP cache, activate new worker and reload old clients once. */
 (function(){
  if(!("serviceWorker" in navigator))return;
- const workerUrl="./service-worker.js?v=20261225-module-network1";
+ const workerUrl="./service-worker.js?v=20261225-viewport-chat-fix1";
  let hadController=!!navigator.serviceWorker.controller;
  let reloading=false;
  navigator.serviceWorker.addEventListener("controllerchange",function(){
