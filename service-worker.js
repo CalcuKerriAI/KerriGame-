@@ -1,4 +1,4 @@
-const CACHE_NAME="kerriplay-shell-v20261225-2";
+const CACHE_NAME="kerriplay-shell-v20261225-3";
 const APP_SCOPE="/KerriGame-/";
 
 self.addEventListener("install",event=>{
