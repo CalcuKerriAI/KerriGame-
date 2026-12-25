@@ -375,8 +375,9 @@ if(sameChats){
  for(const row of list.querySelectorAll(".soc-row[data-chat-id]")){
   const chat=chats.find(item=>item.id===row.dataset.chatId),profile=cachedProfiles[row.dataset.peerUid];
   if(!chat||!profile)continue;
-  const avatar=row.querySelector(".soc-avatar");
-  if(avatar)avatar.innerHTML=profile.avatarUrl?'<span class="soc-avatar-letter">'+safe((profile.displayName||"U").slice(0,1).toUpperCase())+'</span><img class="soc-avatar-photo" src="'+safe(profile.avatarUrl)+'" alt="" loading="lazy" decoding="async" fetchpriority="auto" referrerpolicy="no-referrer" onload="this.classList.add(\'is-loaded\')" onerror="this.remove()">':'<span class="soc-avatar-letter">'+safe((profile.displayName||"U").slice(0,1).toUpperCase())+'</span>';
+  const avatar=row.querySelector(".soc-avatar"),currentAvatar=avatar?.querySelector(".soc-avatar-photo"),currentSrc=currentAvatar?.getAttribute("src");
+  if(avatar&&profile.avatarUrl&&currentSrc!==profile.avatarUrl)avatar.innerHTML='<span class="soc-avatar-letter">'+safe((profile.displayName||"U").slice(0,1).toUpperCase())+'</span><img class="soc-avatar-photo" src="'+safe(profile.avatarUrl)+'" alt="" loading="lazy" decoding="async" fetchpriority="auto" referrerpolicy="no-referrer" onload="this.classList.add(\'is-loaded\')" onerror="this.remove()">';
+  else if(avatar&&!profile.avatarUrl&&currentAvatar)avatar.innerHTML='<span class="soc-avatar-letter">'+safe((profile.displayName||"U").slice(0,1).toUpperCase())+'</span>';
   const name=row.querySelector(".soc-name");if(name)name.textContent=profile.displayName||"";
   row.onclick=()=>{cacheWrite(chatCacheKey("unread",chat.id),0);openChat(profile,chat)};
   getChatPreview(chat,profile.uid,summaryMap[chat.id]||null).then(preview=>{const target=row.querySelector(".chat-last-message");if(target&&row.isConnected)target.textContent=preview});
