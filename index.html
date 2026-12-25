@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="image" href="https://cdn.imagetourls.com/uploads/tyImg/ursWuroy.jpg" fetchpriority="high">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -17,8 +17,6 @@ try{
  const sakura=localStorage.getItem("kerri-sakura")==="1"&&localStorage.getItem("kerri-snow")!=="1"&&localStorage.getItem("kerri-minecraft")!=="1";
  if(sakura){
   document.documentElement.classList.add("sakura-preload");
-  const status=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-  if(status)status.content="default";
  }
 }catch(e){}
 </script>
@@ -844,8 +842,7 @@ try{
  replayIntro=stamp>0&&now-stamp<30000;
  if(!replayIntro)sessionStorage.setItem('kp-intro-last',String(now));
 }catch(error){}
-const statusBar=doc.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-const finishIntro=()=>{intro?.remove();if(statusBar)statusBar.content="black-translucent"};
+const finishIntro=()=>{intro?.remove()};
 if(replayIntro||calm)finishIntro();
 else setTimeout(finishIntro,4300);
 doc.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b){const r=b.getBoundingClientRect();window.__tapX=r.left+r.width/2;window.__tapY=r.top+r.height/2}},true);
