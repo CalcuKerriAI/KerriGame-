@@ -1,4 +1,4 @@
-const CACHE_NAME="kerriplay-shell-v20261224-1";
+const CACHE_NAME="kerriplay-shell-v20261225-2";
 const APP_SCOPE="/KerriGame-/";
 
 self.addEventListener("install",event=>{
@@ -23,6 +23,11 @@ self.addEventListener("fetch",event=>{
  const url=new URL(request.url);
  if(url.origin!==self.location.origin)return;
  if(!url.pathname.startsWith(APP_SCOPE))return;
+ // JavaScript modules must always come directly from the network, never from an old PWA cache.
+ if(/\.(?:js|mjs)$/.test(url.pathname)){
+  event.respondWith(fetch(new Request(request,{cache:"no-store"})));
+  return;
+ }
 
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE_NAME);
