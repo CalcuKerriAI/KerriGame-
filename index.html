@@ -431,7 +431,7 @@ body.minecraft:not(.mc-pink){--room-shine-base:#fff;--room-shine-highlight:#a8e6
 <!-- KerriPlay PWA update check -->
 <script>
 (function(){
-  var BUILD="20261223-release3";
+  var BUILD="20261224-pwa-refresh1";
   var busy=false;
   async function checkUpdate(){
     if(busy||!navigator.onLine)return;
@@ -824,13 +824,22 @@ $('leaveBtn').onclick=async()=>{
 <script id="motion-script">
 (()=>{
 const doc=document,intro=doc.getElementById('intro'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const drop=()=>intro.remove();setTimeout(drop,calm?0:4300);
+let replayIntro=false;
+try{
+ const stamp=Number(sessionStorage.getItem('kp-intro-last')||0),now=Date.now();
+ replayIntro=stamp>0&&now-stamp<30000;
+ if(!replayIntro)sessionStorage.setItem('kp-intro-last',String(now));
+}catch(error){}
+if(replayIntro)intro?.remove();
+else setTimeout(()=>intro?.remove(),calm?0:4300);
 doc.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b){const r=b.getBoundingClientRect();window.__tapX=r.left+r.width/2;window.__tapY=r.top+r.height/2}},true);
 if(calm)return;
 const ease='cubic-bezier(.16,1,.3,1)';
 const enter=(sel,delay=0,step=110)=>doc.querySelectorAll(sel).forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(26px) scale(.95)',filter:'blur(10px)'},{opacity:1,transform:'none',filter:'blur(0px)'}],{duration:1200,delay:delay+i*step,easing:ease,fill:'backwards'}));
-enter('.hero-logo,.hero .eyebrow,.hero p,#lobby,.below-panel',3300,160);
-enter('#lobby .actions>*',3700,140);
+if(!replayIntro){
+ enter('.hero-logo,.hero .eyebrow,.hero p,#lobby,.below-panel',3300,160);
+ enter('#lobby .actions>*',3700,140);
+}
 /* Заставка завершается только по таймеру; касания не могут пропустить анимацию. */
 const shown=el=>el.getClientRects().length>0;
 const screens=[['#lobby .actions','#lobby .actions>*'],['#game','#game>*'],['#waitingRoom','#waitingRoom>*'],['#board','#board>*',35]].map(([root,kids,step])=>({el:doc.querySelector(root),kids,step,on:false})).filter(o=>o.el);
