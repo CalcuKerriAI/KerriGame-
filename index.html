@@ -475,7 +475,7 @@ body.minecraft.mc-pink .soc-btn:active,body.minecraft.mc-pink .btn:active{box-sh
 <!-- KerriPlay PWA update check -->
 <script>
 (function(){
-  var BUILD="20261226-fullscreen-edge-fix1";
+  var BUILD="20261226-startup-intro-restored1";
   var busy=false;
   async function checkUpdate(){
     if(busy||!navigator.onLine)return;
@@ -874,14 +874,9 @@ $('leaveBtn').onclick=async()=>{
 <script id="motion-script">
 (()=>{
 const doc=document,intro=doc.getElementById('intro'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let replayIntro=false;
-try{
- const stamp=Number(sessionStorage.getItem('kp-intro-last')||0),now=Date.now();
- replayIntro=stamp>0&&now-stamp<30000;
- if(!replayIntro)sessionStorage.setItem('kp-intro-last',String(now));
-}catch(error){}
+const replayIntro=false;
 const finishIntro=()=>{intro?.remove()};
-if(replayIntro||calm)finishIntro();
+if(calm)finishIntro();
 else setTimeout(finishIntro,4300);
 doc.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b){const r=b.getBoundingClientRect();window.__tapX=r.left+r.width/2;window.__tapY=r.top+r.height/2}},true);
 if(calm)return;
