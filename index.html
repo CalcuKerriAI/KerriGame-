@@ -475,7 +475,7 @@ body.minecraft.mc-pink .soc-btn:active,body.minecraft.mc-pink .btn:active{box-sh
 <!-- KerriPlay PWA update check -->
 <script>
 (function(){
-  var BUILD="20261226-avatar-frame-match-avatar1";
+  var BUILD="20261226-avatar-frame-alpha-theme-race1";
   var busy=false;
   async function checkUpdate(){
     if(busy||!navigator.onLine)return;
@@ -505,7 +505,7 @@ body.minecraft.mc-pink .soc-btn:active,body.minecraft.mc-pink .btn:active{box-sh
 </script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261226-avatar-frame1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261226-avatar-frame-match-avatar1";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261226-avatar-frame-alpha-theme-race1";
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -569,6 +569,7 @@ function syncThemeSettings(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const previous=window.__kerriThemeTransition;
  if(previous){clearTimeout(previous.timer);previous.node?.getAnimations?.().forEach(a=>a.cancel());previous.node?.remove();window.__kerriThemeTransition=null}
+ document.querySelectorAll('#themeShow').forEach(node=>{node.getAnimations?.().forEach(animation=>animation.cancel());node.remove()});
  applyThemeSettings();
  if(reduced)return;
  const palette={d:['rgba(109,93,252,.22)','rgba(11,12,20,.14)'],s:['rgba(255,157,187,.30)','rgba(255,240,244,.22)'],mg:['rgba(124,191,106,.28)','rgba(20,40,28,.2)'],mp:['rgba(238,138,166,.3)','rgba(58,24,36,.18)']}[key];
@@ -581,6 +582,7 @@ function syncThemeSettings(){
  reveal.onfinish=()=>{if(window.__kerriThemeTransition!==state)return;const fade=layer.animate([{opacity:1,filter:'blur(0px)'},{opacity:0,filter:'blur(16px)'}],{duration:420,easing:'ease-in-out',fill:'forwards'});fade.onfinish=()=>{if(window.__kerriThemeTransition===state){layer.remove();window.__kerriThemeTransition=null}}};
  state.timer=setTimeout(()=>{if(window.__kerriThemeTransition===state){layer.remove();window.__kerriThemeTransition=null}},1500);
 }
+window.__kerriThemeApplyGeneration=window.__kerriThemeApplyGeneration||0;
 function applyThemeSettings(){
  const body=document.body;body.classList.add('theme-switching');
  if(minecraftOn){snowOn=false;sakuraOn=false}
@@ -595,7 +597,7 @@ function applyThemeSettings(){
  const picker=$('minecraftAccentPicker');
  if(picker){picker.classList.toggle('open',minecraftOn);picker.setAttribute('aria-hidden',minecraftOn?'false':'true');picker.querySelectorAll('[data-minecraft-accent]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.minecraftAccent===minecraftAccent)))}
  if(sakuraSync)sakuraSync();
- requestAnimationFrame(()=>requestAnimationFrame(()=>body.classList.remove('theme-switching')));
+ const themeGeneration=++window.__kerriThemeApplyGeneration;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(themeGeneration===window.__kerriThemeApplyGeneration)body.classList.remove('theme-switching')}));
 }
 function updateSnow(on){if(on&&(sakuraOn||minecraftOn)){toast('Сначала выключите активную тему оформления');return}snowOn=!!on;localStorage.setItem('kerri-snow',snowOn?'1':'0');syncThemeSettings();if(snowSync)snowSync();else initSnow();}
 function updateSakura(on){if(on&&(snowOn||minecraftOn)){toast('Сначала выключите снег или другую тему');return}sakuraOn=!!on;localStorage.setItem('kerri-sakura',sakuraOn?'1':'0');syncThemeSettings();}
