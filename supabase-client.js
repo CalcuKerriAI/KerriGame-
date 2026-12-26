@@ -61,11 +61,11 @@ export async function currentUser() {
 
 export async function readProfile(uid) {
   const row = await unwrap(supabase.from("profiles")
-    .select("id,display_name,username,bio,avatar_url,banner_url,public_key,created_at,last_seen_at")
+    .select("id,display_name,username,bio,avatar_url,banner_url,avatar_frame,public_key,created_at,last_seen_at")
     .eq("id", uid).maybeSingle());
   return row ? {
     uid: row.id, displayName: row.display_name, username: row.username, bio: row.bio,
-    avatarUrl: row.avatar_url, bannerUrl: row.banner_url, publicKey: row.public_key,
+    avatarUrl: row.avatar_url, bannerUrl: row.banner_url, avatarFrame: row.avatar_frame, publicKey: row.public_key,
     createdAt: row.created_at, lastSeenAt: row.last_seen_at
   } : null;
 }
@@ -73,7 +73,7 @@ export async function readOwnProfile() {
   const row = await unwrap(supabase.rpc("get_my_private_profile"));
   return row ? {
     uid: row.id, loginId: row.login_id, displayName: row.display_name, username: row.username,
-    bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, publicKey: row.public_key,
+    bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, avatarFrame: row.avatar_frame, avatarFrame: row.avatar_frame, publicKey: row.public_key,
     createdAt: row.created_at, lastSeenAt: row.last_seen_at
   } : null;
 }
@@ -82,23 +82,23 @@ export async function readProfiles(uids) {
   const ids=[...new Set((uids||[]).filter(Boolean))];
   if(!ids.length)return [];
   const rows=await unwrap(supabase.from("profiles")
-    .select("id,display_name,username,bio,avatar_url,banner_url,public_key,created_at,last_seen_at")
+    .select("id,display_name,username,bio,avatar_url,banner_url,avatar_frame,public_key,created_at,last_seen_at")
     .in("id",ids));
   return rows.map(row=>({uid:row.id,displayName:row.display_name,username:row.username,bio:row.bio,
-    avatarUrl:row.avatar_url,bannerUrl:row.banner_url,publicKey:row.public_key,createdAt:row.created_at,lastSeenAt:row.last_seen_at}));
+    avatarUrl:row.avatar_url,bannerUrl:row.banner_url,avatarFrame:row.avatar_frame,publicKey:row.public_key,createdAt:row.created_at,lastSeenAt:row.last_seen_at}));
 }
 
 export async function findProfileByUsername(username) {
   const normalized = normalizeUsername(username);
-  const row = await unwrap(supabase.from("profiles").select("id,display_name,username,bio,avatar_url,banner_url,public_key,created_at,last_seen_at").eq("username", normalized).maybeSingle());
+  const row = await unwrap(supabase.from("profiles").select("id,display_name,username,bio,avatar_url,banner_url,avatar_frame,public_key,created_at,last_seen_at").eq("username", normalized).maybeSingle());
   return row ? {
     uid: row.id, displayName: row.display_name, username: row.username,
-    bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url,
+    bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, avatarFrame: row.avatar_frame,
     publicKey: row.public_key, createdAt: row.created_at, lastSeenAt: row.last_seen_at
   } : null;
 }
 
-export async function updateOwnProfile({ displayName, username, bio, publicKey, avatarUrl, bannerUrl }) {
+export async function updateOwnProfile({ displayName, username, bio, publicKey, avatarUrl, bannerUrl, avatarFrame }) {
   const user = await currentUser();
   if (!user) throw new Error("Сначала войдите в аккаунт.");
   const patch = {};
@@ -108,7 +108,8 @@ export async function updateOwnProfile({ displayName, username, bio, publicKey, 
   if (publicKey !== undefined) patch.public_key = publicKey;
   if (avatarUrl !== undefined) patch.avatar_url = avatarUrl;
   if (bannerUrl !== undefined) patch.banner_url = bannerUrl;
-  return unwrap(supabase.from("profiles").update(patch).eq("id", user.id).select("id,display_name,username,bio,avatar_url,banner_url,public_key,created_at,updated_at,last_seen_at").single());
+  if (avatarFrame !== undefined) patch.avatar_frame = avatarFrame;
+  return unwrap(supabase.from("profiles").update(patch).eq("id", user.id).select("id,display_name,username,bio,avatar_url,banner_url,avatar_frame,public_key,created_at,updated_at,last_seen_at").single());
 }
 
 export async function touchLastSeen() {
@@ -170,8 +171,8 @@ export async function listFriends() {
   if (!user) throw new Error("Сначала войдите в аккаунт.");
   const links = await unwrap(supabase.from("friendships").select("friend_id").eq("user_id", user.id));
   if (!links.length) return [];
-  const rows = await unwrap(supabase.from("profiles").select("id,display_name,username,bio,avatar_url,banner_url,public_key,created_at,last_seen_at").in("id", links.map(x => x.friend_id)));
-  return rows.map(row => ({ uid: row.id, displayName: row.display_name, username: row.username, bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, publicKey: row.public_key, createdAt: row.created_at, lastSeenAt: row.last_seen_at }));
+  const rows = await unwrap(supabase.from("profiles").select("id,display_name,username,bio,avatar_url,banner_url,avatar_frame,public_key,created_at,last_seen_at").in("id", links.map(x => x.friend_id)));
+  return rows.map(row => ({ uid: row.id, displayName: row.display_name, username: row.username, bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, avatarFrame: row.avatar_frame, avatarFrame: row.avatar_frame, publicKey: row.public_key, createdAt: row.created_at, lastSeenAt: row.last_seen_at }));
 }
 
 export async function listIncomingRequests() {
