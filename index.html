@@ -680,6 +680,7 @@ function ensureBoard(){
  boardEl.appendChild(fragment);
 }
 function render(){
+ document.body.classList.toggle('game-active',connected);
  const gameContent=$('gameContent'),waitingRoom=$('waitingRoom');
  clearTimeout(disconnectAnimationTimer);
  if(connected){gameWasConnected=true;gameContent.classList.remove('hidden','opponent-left');waitingRoom.classList.remove('show')}
