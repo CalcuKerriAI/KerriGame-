@@ -73,7 +73,7 @@ export async function readOwnProfile() {
   const row = await unwrap(supabase.rpc("get_my_private_profile"));
   return row ? {
     uid: row.id, loginId: row.login_id, displayName: row.display_name, username: row.username,
-    bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, avatarFrame: row.avatar_frame, avatarFrame: row.avatar_frame, publicKey: row.public_key,
+    bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, avatarFrame: row.avatar_frame, publicKey: row.public_key,
     createdAt: row.created_at, lastSeenAt: row.last_seen_at
   } : null;
 }
