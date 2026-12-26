@@ -240,7 +240,7 @@ body.theme-switching,body.theme-switching .app *{transition:none!important}
 <style id="minecraft-theme-styles">
 @font-face{font-family:"Minecraft Rus";src:url("./assets/minecraft-rus-regular1.woff2?v=20261223-minecraft-font1") format("woff2");font-style:normal;font-weight:400;font-display:swap}
 body.minecraft{--line:rgba(151,205,133,.48);--muted:#c0c6a9;background:#17251d;color:#f0f0d7}
-body.minecraft:before{inset:0;width:100%;height:100%;left:0;top:0;border-radius:0;opacity:1;background:linear-gradient(180deg,rgba(14,29,20,.48),rgba(17,34,23,.78)),url("https://cdn.imagetourls.com/uploads/tyImg/17wPJKEWS.jpg") center/cover no-repeat}
+body.minecraft:before{inset:0;width:100%;height:100%;left:0;top:0;border-radius:0;opacity:1;background:linear-gradient(180deg,rgba(14,29,20,.48),rgba(17,34,23,.78)),url("./assets/minecraft-green-wallpaper.webp?v=20261226-assets1") center/cover no-repeat}
 body.minecraft:after{width:75vw;height:75vw;right:-24vw;bottom:-24vh;opacity:.24;background:radial-gradient(circle,#9edb83 0,rgba(121,188,100,.18) 40%,transparent 72%)}
 body.minecraft,body.minecraft *{font-family:"Minecraft Rus",sans-serif!important;letter-spacing:0!important}
 body.minecraft .panel{border-color:rgba(158,211,137,.42);background:linear-gradient(145deg,rgba(26,48,33,.88),rgba(15,31,22,.88));box-shadow:0 24px 80px rgba(0,0,0,.32)}
@@ -287,7 +287,7 @@ body.minecraft .game-chat-form button{border-color:#b5dc8c;background:#a9d183;co
 body.minecraft .minecraft-accent-option .accent-check{font-family:"Minecraft Rus",sans-serif!important;font-weight:400!important}
 /* Minecraft keeps its world wallpaper; the pink accent changes the interface palette. */
 body.minecraft.mc-pink{--line:rgba(217,135,161,.48);--muted:#987784;color:#573846}
-body.minecraft.mc-pink:before{background:linear-gradient(180deg,rgba(255,247,250,.62),rgba(255,239,245,.76)),url("https://cdn.imagetourls.com/uploads/tyImg/17wPJKEWS.jpg") center/cover no-repeat}
+body.minecraft.mc-pink:before{background:linear-gradient(180deg,rgba(255,247,250,.62),rgba(255,239,245,.76)),url("./assets/minecraft-pink-wallpaper.webp?v=20261226-assets1") center/cover no-repeat}
 body.minecraft.mc-pink:after{background:radial-gradient(circle,#ffc0cb 0,rgba(255,192,203,.2) 38%,transparent 72%)}
 body.minecraft.mc-pink .panel{border-color:rgba(217,135,161,.48);background:linear-gradient(145deg,rgba(255,250,252,.9),rgba(255,237,243,.88));color:#573846}
 body.minecraft.mc-pink .brand span,body.minecraft.mc-pink .eyebrow,body.minecraft.mc-pink .settings-text{color:#a85f78}
@@ -505,7 +505,7 @@ body.minecraft.mc-pink .soc-btn:active,body.minecraft.mc-pink .btn:active{box-sh
 </script>
 <script type="module">
 import * as SB from "./supabase-client.js?v=20261225-chat-delete-avatar-theme1";
-import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261226-login-avatar-warmup1";
+import { encryptGameMessage, decryptGameMessage } from "./social.js?v=20261226-profile-assets1";
 
 (()=>{
 const $=id=>document.getElementById(id);
