@@ -59,57 +59,69 @@ export async function currentUser() {
   return data.session?.user || null;
 }
 
+// Рамка читается отдельно: без колонки avatar_frame остальной профиль продолжит работать
+async function withFrames(list) {
+  const ids = list.filter(Boolean).map(p => p.uid);
+  if (!ids.length) return list;
+  const { data } = await supabase.from("profiles").select("id,avatar_frame").in("id", ids);
+  (data || []).forEach(r => { const p = list.find(x => x && x.uid === r.id); if (p) p.avatarFrame = r.avatar_frame; });
+  return list;
+}
+
 export async function readProfile(uid) {
   const row = await unwrap(supabase.from("profiles")
-    .select("id,display_name,username,bio,avatar_url,banner_url,avatar_frame,public_key,created_at,last_seen_at")
+    .select("id,display_name,username,bio,avatar_url,banner_url,public_key,created_at,last_seen_at")
     .eq("id", uid).maybeSingle());
-  return row ? {
+  return row ? (await withFrames([{
     uid: row.id, displayName: row.display_name, username: row.username, bio: row.bio,
-    avatarUrl: row.avatar_url, bannerUrl: row.banner_url, avatarFrame: row.avatar_frame, publicKey: row.public_key,
+    avatarUrl: row.avatar_url, bannerUrl: row.banner_url, publicKey: row.public_key,
     createdAt: row.created_at, lastSeenAt: row.last_seen_at
-  } : null;
+  }]))[0] : null;
 }
 export async function readOwnProfile() {
   const row = await unwrap(supabase.rpc("get_my_private_profile"));
-  return row ? {
+  return row ? (await withFrames([{
     uid: row.id, loginId: row.login_id, displayName: row.display_name, username: row.username,
-    bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, avatarFrame: row.avatar_frame, publicKey: row.public_key,
+    bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, publicKey: row.public_key,
     createdAt: row.created_at, lastSeenAt: row.last_seen_at
-  } : null;
+  }]))[0] : null;
 }
 
 export async function readProfiles(uids) {
   const ids=[...new Set((uids||[]).filter(Boolean))];
   if(!ids.length)return [];
   const rows=await unwrap(supabase.from("profiles")
-    .select("id,display_name,username,bio,avatar_url,banner_url,avatar_frame,public_key,created_at,last_seen_at")
+    .select("id,display_name,username,bio,avatar_url,banner_url,public_key,created_at,last_seen_at")
     .in("id",ids));
-  return rows.map(row=>({uid:row.id,displayName:row.display_name,username:row.username,bio:row.bio,
-    avatarUrl:row.avatar_url,bannerUrl:row.banner_url,avatarFrame:row.avatar_frame,publicKey:row.public_key,createdAt:row.created_at,lastSeenAt:row.last_seen_at}));
+  return withFrames(rows.map(row=>({uid:row.id,displayName:row.display_name,username:row.username,bio:row.bio,
+    avatarUrl:row.avatar_url,bannerUrl:row.banner_url,publicKey:row.public_key,createdAt:row.created_at,lastSeenAt:row.last_seen_at})));
 }
 
 export async function findProfileByUsername(username) {
   const normalized = normalizeUsername(username);
-  const row = await unwrap(supabase.from("profiles").select("id,display_name,username,bio,avatar_url,banner_url,avatar_frame,public_key,created_at,last_seen_at").eq("username", normalized).maybeSingle());
-  return row ? {
+  const row = await unwrap(supabase.from("profiles").select("id,display_name,username,bio,avatar_url,banner_url,public_key,created_at,last_seen_at").eq("username", normalized).maybeSingle());
+  return row ? (await withFrames([{
     uid: row.id, displayName: row.display_name, username: row.username,
-    bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, avatarFrame: row.avatar_frame,
+    bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url,
     publicKey: row.public_key, createdAt: row.created_at, lastSeenAt: row.last_seen_at
-  } : null;
+  }]))[0] : null;
 }
 
 export async function updateOwnProfile({ displayName, username, bio, publicKey, avatarUrl, bannerUrl, avatarFrame }) {
   const user = await currentUser();
   if (!user) throw new Error("Сначала войдите в аккаунт.");
   const patch = {};
+  if (avatarFrame !== undefined) {
+    const { error } = await supabase.from("profiles").update({ avatar_frame: avatarFrame }).eq("id", user.id);
+    if (error) throw new Error("Рамка не сохранена: " + error.message);
+  }
   if (displayName !== undefined) patch.display_name = String(displayName).trim();
   if (username !== undefined) patch.username = normalizeUsername(username);
   if (bio !== undefined) patch.bio = String(bio).slice(0, 160);
   if (publicKey !== undefined) patch.public_key = publicKey;
   if (avatarUrl !== undefined) patch.avatar_url = avatarUrl;
   if (bannerUrl !== undefined) patch.banner_url = bannerUrl;
-  if (avatarFrame !== undefined) patch.avatar_frame = avatarFrame;
-  return unwrap(supabase.from("profiles").update(patch).eq("id", user.id).select("id,display_name,username,bio,avatar_url,banner_url,avatar_frame,public_key,created_at,updated_at,last_seen_at").single());
+  return unwrap(supabase.from("profiles").update(patch).eq("id", user.id).select("id,display_name,username,bio,avatar_url,banner_url,public_key,created_at,updated_at,last_seen_at").single());
 }
 
 export async function touchLastSeen() {
@@ -171,8 +183,8 @@ export async function listFriends() {
   if (!user) throw new Error("Сначала войдите в аккаунт.");
   const links = await unwrap(supabase.from("friendships").select("friend_id").eq("user_id", user.id));
   if (!links.length) return [];
-  const rows = await unwrap(supabase.from("profiles").select("id,display_name,username,bio,avatar_url,banner_url,avatar_frame,public_key,created_at,last_seen_at").in("id", links.map(x => x.friend_id)));
-  return rows.map(row => ({ uid: row.id, displayName: row.display_name, username: row.username, bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, avatarFrame: row.avatar_frame, avatarFrame: row.avatar_frame, publicKey: row.public_key, createdAt: row.created_at, lastSeenAt: row.last_seen_at }));
+  const rows = await unwrap(supabase.from("profiles").select("id,display_name,username,bio,avatar_url,banner_url,public_key,created_at,last_seen_at").in("id", links.map(x => x.friend_id)));
+  return withFrames(rows.map(row => ({ uid: row.id, displayName: row.display_name, username: row.username, bio: row.bio, avatarUrl: row.avatar_url, bannerUrl: row.banner_url, publicKey: row.public_key, createdAt: row.created_at, lastSeenAt: row.last_seen_at })));
 }
 
 export async function listIncomingRequests() {
@@ -325,7 +337,7 @@ function getRoomLiveChannel(roomCode) {
   const channel = supabase.channel("kerriplay-room-live-" + roomCode, {
     config: { broadcast: { self: false } }
   });
-  for (const event of ["game_move", "game_message"]) {
+  for (const event of ["game_move", "game_message", "game_reaction"]) {
     channel.on("broadcast", { event }, message => {
       for (const callback of callbacks) {
         try { callback(event, message.payload); }
@@ -358,7 +370,7 @@ export function subscribeRoomLive(roomCode, callback) {
   };
 }
 export async function broadcastRoomLive(roomCode, event, payload) {
-  if (!["game_move", "game_message"].includes(event)) throw new Error("Unsupported room event.");
+  if (!["game_move", "game_message", "game_reaction"].includes(event)) throw new Error("Unsupported room event.");
   const entry = getRoomLiveChannel(roomCode);
   const ready = await entry.ready;
   if (!ready) throw new Error("Room live channel is not connected.");
@@ -650,4 +662,31 @@ export async function sendGameMessage(roomCode, payload) {
   if (!user) throw new Error("Сначала войдите в аккаунт.");
   return unwrap(supabase.from("game_messages")
     .insert({ room_code: roomCode, sender_uid: user.id, payload }).select("*").single());
+}
+
+export async function deleteChatMessage(messageId) {
+  const user = await currentUser();
+  if (!user) throw new Error("Сначала войдите в аккаунт.");
+  return unwrap(supabase.from("messages").delete().eq("id", messageId).eq("sender_uid", user.id).select("id"));
+}
+
+export async function listUnreadMessages() {
+  const user = await currentUser();
+  if (!user) return [];
+  return unwrap(supabase.from("messages").select("chat_id,deleted,deleted_for")
+    .neq("sender_uid", user.id).is("read_at", null).order("created_at", { ascending: false }).limit(1000));
+}
+
+export async function setGameMessageReaction(messageId, on) {
+  return unwrap(supabase.rpc("set_game_reaction", { p_id: String(messageId), p_on: !!on }));
+}
+
+export async function listIncomingFriendRequests() {
+  const user = await currentUser();
+  if (!user) return [];
+  return unwrap(supabase.from("friend_requests").select("*").eq("to_uid", user.id).eq("status", "pending"));
+}
+
+export async function removeFriend(friendUid) {
+  return unwrap(supabase.rpc("remove_friend", { p_friend: friendUid }));
 }
